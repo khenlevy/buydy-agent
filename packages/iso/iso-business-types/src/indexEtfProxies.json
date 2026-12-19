@@ -1,0 +1,1014 @@
+{
+  "GSPC.INDX": [
+    {
+      "name": "SPDR S&P 500 ETF Trust",
+      "symbol": "SPY.US",
+      "yahooSymbol": "SPY"
+    },
+    {
+      "name": "iShares Core S&P 500 ETF",
+      "symbol": "IVV.US",
+      "yahooSymbol": "IVV"
+    }
+  ],
+  "DJI.INDX": [
+    {
+      "name": "SPDR Dow Jones Industrial Average ETF",
+      "symbol": "DIA.US",
+      "yahooSymbol": "DIA"
+    },
+    {
+      "name": "iShares Dow Jones U.S. ETF",
+      "symbol": "IYY.US",
+      "yahooSymbol": "IYY"
+    }
+  ],
+  "IXIC.INDX": [
+    {
+      "name": "Invesco QQQ Trust",
+      "symbol": "QQQ.US",
+      "yahooSymbol": "QQQ"
+    },
+    {
+      "name": "Invesco NASDAQ 100 ETF",
+      "symbol": "QQQM.US",
+      "yahooSymbol": "QQQM"
+    }
+  ],
+  "RUT.INDX": [
+    {
+      "name": "iShares Russell 2000 ETF",
+      "symbol": "IWM.US",
+      "yahooSymbol": "IWM"
+    },
+    {
+      "name": "Vanguard Russell 2000 ETF",
+      "symbol": "VTWO.US",
+      "yahooSymbol": "VTWO"
+    }
+  ],
+  "UKX.INDX": [
+    {
+      "name": "iShares Core FTSE 100 UCITS ETF",
+      "symbol": "ISF.L",
+      "yahooSymbol": "ISF.L"
+    },
+    {
+      "name": "Vanguard FTSE 100 UCITS ETF",
+      "symbol": "VUKE.L",
+      "yahooSymbol": "VUKE.L"
+    }
+  ],
+  "IETP.INDX": [
+    {
+      "name": "iShares MSCI Ireland ETF",
+      "symbol": "EIRL.US",
+      "yahooSymbol": "EIRL"
+    },
+    {
+      "name": "Franklin FTSE Ireland ETF",
+      "symbol": "FLIE.US",
+      "yahooSymbol": "FLIE"
+    }
+  ],
+  "FCHI.INDX": [
+    {
+      "name": "iShares MSCI France ETF",
+      "symbol": "EWQ.US",
+      "yahooSymbol": "EWQ"
+    },
+    {
+      "name": "Amundi CAC 40 UCITS ETF",
+      "symbol": "CAC.PA",
+      "yahooSymbol": "CAC.PA"
+    }
+  ],
+  "CACLG.INDX": [
+    {
+      "name": "iShares MSCI France ETF",
+      "symbol": "EWQ.US",
+      "yahooSymbol": "EWQ"
+    },
+    {
+      "name": "SPDR EURO STOXX 50 ETF",
+      "symbol": "FEZ.US",
+      "yahooSymbol": "FEZ"
+    }
+  ],
+  "CACMD.INDX": [
+    {
+      "name": "iShares MSCI France ETF",
+      "symbol": "EWQ.US",
+      "yahooSymbol": "EWQ"
+    },
+    {
+      "name": "iShares Europe ETF",
+      "symbol": "IEV.US",
+      "yahooSymbol": "IEV"
+    }
+  ],
+  "CACT.INDX": [
+    {
+      "name": "iShares MSCI France ETF",
+      "symbol": "EWQ.US",
+      "yahooSymbol": "EWQ"
+    },
+    {
+      "name": "SPDR EURO STOXX 50 ETF",
+      "symbol": "FEZ.US",
+      "yahooSymbol": "FEZ"
+    }
+  ],
+  "AEX.INDX": [
+    {
+      "name": "iShares MSCI Netherlands ETF",
+      "symbol": "EWN.US",
+      "yahooSymbol": "EWN"
+    },
+    {
+      "name": "VanEck AEX UCITS ETF",
+      "symbol": "TDT.AS",
+      "yahooSymbol": "TDT.AS"
+    }
+  ],
+  "AMX.INDX": [
+    {
+      "name": "iShares MSCI Netherlands ETF",
+      "symbol": "EWN.US",
+      "yahooSymbol": "EWN"
+    },
+    {
+      "name": "VanEck AEX UCITS ETF",
+      "symbol": "TDT.AS",
+      "yahooSymbol": "TDT.AS"
+    }
+  ],
+  "ASCX.INDX": [
+    {
+      "name": "iShares MSCI Netherlands ETF",
+      "symbol": "EWN.US",
+      "yahooSymbol": "EWN"
+    },
+    {
+      "name": "VanEck AEX UCITS ETF",
+      "symbol": "TDT.AS",
+      "yahooSymbol": "TDT.AS"
+    }
+  ],
+  "GDAXI.INDX": [
+    {
+      "name": "iShares Core DAX UCITS ETF",
+      "symbol": "EXS1.DE",
+      "yahooSymbol": "EXS1.DE"
+    },
+    {
+      "name": "Xtrackers DAX UCITS ETF",
+      "symbol": "XDAX.DE",
+      "yahooSymbol": "XDAX.DE"
+    }
+  ],
+  "CDAXX.INDX": [
+    {
+      "name": "Xtrackers Germany CDAX UCITS ETF",
+      "symbol": "XDAX.DE",
+      "yahooSymbol": "XDAX.DE"
+    },
+    {
+      "name": "iShares MSCI Germany ETF",
+      "symbol": "EWG.US",
+      "yahooSymbol": "EWG"
+    }
+  ],
+  "MDAXI.INDX": [
+    {
+      "name": "iShares MDAX UCITS ETF (DE)",
+      "symbol": "EXMD.DE",
+      "yahooSymbol": "EXMD.DE"
+    },
+    {
+      "name": "Xtrackers MDAX UCITS ETF",
+      "symbol": "XMDA.DE",
+      "yahooSymbol": "XMDA.DE"
+    }
+  ],
+  "SDAXI.INDX": [
+    {
+      "name": "iShares SDAX UCITS ETF",
+      "symbol": "EXSD.DE",
+      "yahooSymbol": "EXSD.DE"
+    },
+    {
+      "name": "Xtrackers SDAX UCITS ETF",
+      "symbol": "XS7D.DE",
+      "yahooSymbol": "XS7D.DE"
+    }
+  ],
+  "TECDAX.INDX": [
+    {
+      "name": "iShares TecDAX UCITS ETF",
+      "symbol": "EXXT.DE",
+      "yahooSymbol": "EXXT.DE"
+    },
+    {
+      "name": "Xtrackers TecDAX UCITS ETF",
+      "symbol": "XTXD.DE",
+      "yahooSymbol": "XTXD.DE"
+    }
+  ],
+  "FTSEMIB.INDX": [
+    {
+      "name": "iShares MSCI Italy ETF",
+      "symbol": "EWI.US",
+      "yahooSymbol": "EWI"
+    },
+    {
+      "name": "iShares FTSE MIB UCITS ETF",
+      "symbol": "IMIB.MI",
+      "yahooSymbol": "IMIB.MI"
+    }
+  ],
+  "SSMI.INDX": [
+    {
+      "name": "iShares MSCI Switzerland ETF",
+      "symbol": "EWL.US",
+      "yahooSymbol": "EWL"
+    },
+    {
+      "name": "UBS ETF SMI",
+      "symbol": "SMI.SW",
+      "yahooSymbol": "SMI.SW"
+    }
+  ],
+  "SSHI.INDX": [
+    {
+      "name": "iShares MSCI Switzerland ETF",
+      "symbol": "EWL.US",
+      "yahooSymbol": "EWL"
+    },
+    {
+      "name": "UBS ETF SPI",
+      "symbol": "SPI.SW",
+      "yahooSymbol": "SPI.SW"
+    }
+  ],
+  "SLI.INDX": [
+    {
+      "name": "iShares MSCI Switzerland ETF",
+      "symbol": "EWL.US",
+      "yahooSymbol": "EWL"
+    },
+    {
+      "name": "UBS ETF SLI",
+      "symbol": "SLI.SW",
+      "yahooSymbol": "SLI.SW"
+    }
+  ],
+  "SMIM.INDX": [
+    {
+      "name": "iShares MSCI Switzerland ETF",
+      "symbol": "EWL.US",
+      "yahooSymbol": "EWL"
+    },
+    {
+      "name": "UBS ETF SMIM",
+      "symbol": "SMIM.SW",
+      "yahooSymbol": "SMIM.SW"
+    }
+  ],
+  "OMXC25.INDX": [
+    {
+      "name": "iShares MSCI Denmark ETF",
+      "symbol": "EDEN.US",
+      "yahooSymbol": "EDEN"
+    },
+    {
+      "name": "XACT OMXC25 UCITS ETF",
+      "symbol": "XACT-OMXC25.ST",
+      "yahooSymbol": "XACT-OMXC25.ST"
+    }
+  ],
+  "OMXCPI.INDX": [
+    {
+      "name": "iShares MSCI Denmark ETF",
+      "symbol": "EDEN.US",
+      "yahooSymbol": "EDEN"
+    },
+    {
+      "name": "XACT OMXC25 UCITS ETF",
+      "symbol": "XACT-OMXC25.ST",
+      "yahooSymbol": "XACT-OMXC25.ST"
+    }
+  ],
+  "OMXCGI.INDX": [
+    {
+      "name": "iShares MSCI Denmark ETF",
+      "symbol": "EDEN.US",
+      "yahooSymbol": "EDEN"
+    },
+    {
+      "name": "XACT OMXC25 UCITS ETF",
+      "symbol": "XACT-OMXC25.ST",
+      "yahooSymbol": "XACT-OMXC25.ST"
+    }
+  ],
+  "OSEBX.INDX": [
+    {
+      "name": "Global X MSCI Norway ETF",
+      "symbol": "NORW.US",
+      "yahooSymbol": "NORW"
+    },
+    {
+      "name": "iShares MSCI Norway ETF (Stockholm)",
+      "symbol": "ENOR.ST",
+      "yahooSymbol": "ENOR.ST"
+    }
+  ],
+  "OBX.OL": [
+    {
+      "name": "Global X MSCI Norway ETF",
+      "symbol": "NORW.US",
+      "yahooSymbol": "NORW"
+    },
+    {
+      "name": "iShares MSCI Norway ETF (Stockholm)",
+      "symbol": "ENOR.ST",
+      "yahooSymbol": "ENOR.ST"
+    }
+  ],
+  "BVSP.INDX": [
+    {
+      "name": "iShares MSCI Brazil ETF",
+      "symbol": "EWZ.US",
+      "yahooSymbol": "EWZ"
+    },
+    {
+      "name": "Franklin FTSE Brazil ETF",
+      "symbol": "FLBR.US",
+      "yahooSymbol": "FLBR"
+    },
+    {
+      "name": "iShares MSCI Brazil Small-Cap ETF",
+      "symbol": "EWZS.US",
+      "yahooSymbol": "EWZS"
+    },
+    {
+      "name": "VanEck Brazil Small-Cap ETF",
+      "symbol": "BRF.US",
+      "yahooSymbol": "BRF"
+    }
+  ],
+  "IBX50.INDX": [
+    {
+      "name": "iShares MSCI Brazil ETF",
+      "symbol": "EWZ.US",
+      "yahooSymbol": "EWZ"
+    },
+    {
+      "name": "Franklin FTSE Brazil ETF",
+      "symbol": "FLBR.US",
+      "yahooSymbol": "FLBR"
+    },
+    {
+      "name": "iShares MSCI Brazil Small-Cap ETF",
+      "symbol": "EWZS.US",
+      "yahooSymbol": "EWZS"
+    },
+    {
+      "name": "VanEck Brazil Small-Cap ETF",
+      "symbol": "BRF.US",
+      "yahooSymbol": "BRF"
+    }
+  ],
+  "IBRA.SA": [
+    {
+      "name": "iShares MSCI Brazil ETF",
+      "symbol": "EWZ.US",
+      "yahooSymbol": "EWZ"
+    },
+    {
+      "name": "Franklin FTSE Brazil ETF",
+      "symbol": "FLBR.US",
+      "yahooSymbol": "FLBR"
+    },
+    {
+      "name": "iShares MSCI Brazil Small-Cap ETF",
+      "symbol": "EWZS.US",
+      "yahooSymbol": "EWZS"
+    },
+    {
+      "name": "VanEck Brazil Small-Cap ETF",
+      "symbol": "BRF.US",
+      "yahooSymbol": "BRF"
+    }
+  ],
+  "MLCX.SA": [
+    {
+      "name": "iShares MSCI Brazil ETF",
+      "symbol": "EWZ.US",
+      "yahooSymbol": "EWZ"
+    },
+    {
+      "name": "Franklin FTSE Brazil ETF",
+      "symbol": "FLBR.US",
+      "yahooSymbol": "FLBR"
+    },
+    {
+      "name": "iShares MSCI Brazil Small-Cap ETF",
+      "symbol": "EWZS.US",
+      "yahooSymbol": "EWZS"
+    },
+    {
+      "name": "VanEck Brazil Small-Cap ETF",
+      "symbol": "BRF.US",
+      "yahooSymbol": "BRF"
+    }
+  ],
+  "SSEC.INDX": [
+    {
+      "name": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+      "symbol": "ASHR.US",
+      "yahooSymbol": "ASHR"
+    },
+    {
+      "name": "iShares MSCI China ETF",
+      "symbol": "MCHI.US",
+      "yahooSymbol": "MCHI"
+    }
+  ],
+  "399001.SHE": [
+    {
+      "name": "iShares MSCI China ETF",
+      "symbol": "MCHI.US",
+      "yahooSymbol": "MCHI"
+    },
+    {
+      "name": "KraneShares CSI China Internet ETF",
+      "symbol": "KWEB.US",
+      "yahooSymbol": "KWEB"
+    }
+  ],
+  "CSI300.INDX": [
+    {
+      "name": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+      "symbol": "ASHR.US",
+      "yahooSymbol": "ASHR"
+    },
+    {
+      "name": "CSOP FTSE China A50 ETF",
+      "symbol": "2822.HK",
+      "yahooSymbol": "2822.HK"
+    }
+  ],
+  "CSI500.INDX": [
+    {
+      "name": "Xtrackers Harvest CSI 500 China A-Shares ETF",
+      "symbol": "ASHS.US",
+      "yahooSymbol": "ASHS"
+    },
+    {
+      "name": "iShares MSCI China ETF",
+      "symbol": "MCHI.US",
+      "yahooSymbol": "MCHI"
+    }
+  ],
+  "N225.INDX": [
+    {
+      "name": "iShares MSCI Japan ETF",
+      "symbol": "EWJ.US",
+      "yahooSymbol": "EWJ"
+    },
+    {
+      "name": "NEXT FUNDS Nikkei 225 ETF",
+      "symbol": "1321.T",
+      "yahooSymbol": "1321.T"
+    }
+  ],
+  "TOPX.INDX": [
+    {
+      "name": "iShares MSCI Japan ETF",
+      "symbol": "EWJ.US",
+      "yahooSymbol": "EWJ"
+    },
+    {
+      "name": "NEXT FUNDS TOPIX ETF",
+      "symbol": "1306.T",
+      "yahooSymbol": "1306.T"
+    }
+  ],
+  "JPXNK400.INDX": [
+    {
+      "name": "iShares JPX-Nikkei 400 ETF",
+      "symbol": "JPXN.US",
+      "yahooSymbol": "JPXN"
+    },
+    {
+      "name": "NEXT FUNDS Nikkei 400 ETF",
+      "symbol": "2558.T",
+      "yahooSymbol": "2558.T"
+    }
+  ],
+  "N300.INDX": [
+    {
+      "name": "iShares MSCI Japan ETF",
+      "symbol": "EWJ.US",
+      "yahooSymbol": "EWJ"
+    },
+    {
+      "name": "NEXT FUNDS Nikkei 300 ETF",
+      "symbol": "1330.T",
+      "yahooSymbol": "1330.T"
+    }
+  ],
+  "GSPTSE.INDX": [
+    {
+      "name": "iShares MSCI Canada ETF",
+      "symbol": "EWC.US",
+      "yahooSymbol": "EWC"
+    },
+    {
+      "name": "iShares Core S&P/TSX Capped Composite ETF",
+      "symbol": "XIC.TO",
+      "yahooSymbol": "XIC.TO"
+    }
+  ],
+  "SPTSX60.INDX": [
+    {
+      "name": "iShares S&P/TSX 60 Index ETF",
+      "symbol": "XIU.TO",
+      "yahooSymbol": "XIU.TO"
+    },
+    {
+      "name": "Vanguard FTSE Canada ETF",
+      "symbol": "VCE.TO",
+      "yahooSymbol": "VCE.TO"
+    }
+  ],
+  "SPCDNX.INDX": [
+    {
+      "name": "iShares MSCI Canada ETF",
+      "symbol": "EWC.US",
+      "yahooSymbol": "EWC"
+    },
+    {
+      "name": "iShares Core S&P/TSX Capped Composite ETF",
+      "symbol": "XIC.TO",
+      "yahooSymbol": "XIC.TO"
+    }
+  ],
+  "AXJO.INDX": [
+    {
+      "name": "iShares MSCI Australia ETF",
+      "symbol": "EWA.US",
+      "yahooSymbol": "EWA"
+    },
+    {
+      "name": "SPDR S&P/ASX 200 ETF",
+      "symbol": "STW.AX",
+      "yahooSymbol": "STW.AX"
+    }
+  ],
+  "AORD.INDX": [
+    {
+      "name": "iShares MSCI Australia ETF",
+      "symbol": "EWA.US",
+      "yahooSymbol": "EWA"
+    },
+    {
+      "name": "Vanguard Australian Shares Index ETF",
+      "symbol": "VAS.AX",
+      "yahooSymbol": "VAS.AX"
+    }
+  ],
+  "ATOI.INDX": [
+    {
+      "name": "iShares MSCI Australia ETF",
+      "symbol": "EWA.US",
+      "yahooSymbol": "EWA"
+    },
+    {
+      "name": "SPDR S&P/ASX 200 ETF",
+      "symbol": "STW.AX",
+      "yahooSymbol": "STW.AX"
+    }
+  ],
+  "AXAT.INDX": [
+    {
+      "name": "iShares MSCI Australia ETF",
+      "symbol": "EWA.US",
+      "yahooSymbol": "EWA"
+    },
+    {
+      "name": "Vanguard Australian Shares Index ETF",
+      "symbol": "VAS.AX",
+      "yahooSymbol": "VAS.AX"
+    }
+  ],
+  "IBEX.INDX": [
+    {
+      "name": "iShares MSCI Spain ETF",
+      "symbol": "EWP.US",
+      "yahooSymbol": "EWP"
+    },
+    {
+      "name": "Xtrackers IBEX 35 UCITS ETF",
+      "symbol": "XIBE.MC",
+      "yahooSymbol": "XIBE.MC"
+    }
+  ],
+  "IBEXTR.INDX": [
+    {
+      "name": "iShares MSCI Spain ETF",
+      "symbol": "EWP.US",
+      "yahooSymbol": "EWP"
+    },
+    {
+      "name": "Xtrackers IBEX 35 UCITS ETF",
+      "symbol": "XIBE.MC",
+      "yahooSymbol": "XIBE.MC"
+    }
+  ],
+  "OMXS30.INDX": [
+    {
+      "name": "iShares MSCI Sweden ETF",
+      "symbol": "EWD.US",
+      "yahooSymbol": "EWD"
+    },
+    {
+      "name": "XACT OMXS30 UCITS ETF",
+      "symbol": "XACT-OMXS30.ST",
+      "yahooSymbol": "XACT-OMXS30.ST"
+    }
+  ],
+  "OMXSPI.INDX": [
+    {
+      "name": "iShares MSCI Sweden ETF",
+      "symbol": "EWD.US",
+      "yahooSymbol": "EWD"
+    },
+    {
+      "name": "XACT OMXS30 UCITS ETF",
+      "symbol": "XACT-OMXS30.ST",
+      "yahooSymbol": "XACT-OMXS30.ST"
+    }
+  ],
+  "OMXSBGI.INDX": [
+    {
+      "name": "iShares MSCI Sweden ETF",
+      "symbol": "EWD.US",
+      "yahooSymbol": "EWD"
+    },
+    {
+      "name": "XACT OMXS30 UCITS ETF",
+      "symbol": "XACT-OMXS30.ST",
+      "yahooSymbol": "XACT-OMXS30.ST"
+    }
+  ],
+  "OMXSMCPI.INDX": [
+    {
+      "name": "iShares MSCI Sweden ETF",
+      "symbol": "EWD.US",
+      "yahooSymbol": "EWD"
+    },
+    {
+      "name": "XACT OMXS30 UCITS ETF",
+      "symbol": "XACT-OMXS30.ST",
+      "yahooSymbol": "XACT-OMXS30.ST"
+    }
+  ],
+  "OMXH25.INDX": [
+    {
+      "name": "iShares MSCI Finland ETF",
+      "symbol": "EFNL.US",
+      "yahooSymbol": "EFNL"
+    },
+    {
+      "name": "Xtrackers OMX Helsinki 25 UCITS ETF",
+      "symbol": "XHEL.HE",
+      "yahooSymbol": "XHEL.HE"
+    }
+  ],
+  "OMXH.INDX": [
+    {
+      "name": "iShares MSCI Finland ETF",
+      "symbol": "EFNL.US",
+      "yahooSymbol": "EFNL"
+    },
+    {
+      "name": "Xtrackers OMX Helsinki UCITS ETF",
+      "symbol": "XHEL.HE",
+      "yahooSymbol": "XHEL.HE"
+    }
+  ],
+  "OMXHPI.INDX": [
+    {
+      "name": "iShares MSCI Finland ETF",
+      "symbol": "EFNL.US",
+      "yahooSymbol": "EFNL"
+    },
+    {
+      "name": "Xtrackers OMX Helsinki UCITS ETF",
+      "symbol": "XHEL.HE",
+      "yahooSymbol": "XHEL.HE"
+    }
+  ],
+  "OMXHGI.INDX": [
+    {
+      "name": "iShares MSCI Finland ETF",
+      "symbol": "EFNL.US",
+      "yahooSymbol": "EFNL"
+    },
+    {
+      "name": "Xtrackers OMX Helsinki UCITS ETF",
+      "symbol": "XHEL.HE",
+      "yahooSymbol": "XHEL.HE"
+    }
+  ],
+  "BEL20.INDX": [
+    {
+      "name": "iShares MSCI Belgium ETF",
+      "symbol": "EWK.US",
+      "yahooSymbol": "EWK"
+    },
+    {
+      "name": "SPDR EURO STOXX 50 ETF",
+      "symbol": "FEZ.US",
+      "yahooSymbol": "FEZ"
+    }
+  ],
+  "BELM.INDX": [
+    {
+      "name": "iShares MSCI Belgium ETF",
+      "symbol": "EWK.US",
+      "yahooSymbol": "EWK"
+    },
+    {
+      "name": "iShares MSCI Europe ETF",
+      "symbol": "IEV.US",
+      "yahooSymbol": "IEV"
+    }
+  ],
+  "BELS.INDX": [
+    {
+      "name": "iShares MSCI Belgium ETF",
+      "symbol": "EWK.US",
+      "yahooSymbol": "EWK"
+    },
+    {
+      "name": "iShares Core MSCI Europe ETF",
+      "symbol": "IEUS.US",
+      "yahooSymbol": "IEUS"
+    }
+  ],
+  "BSPT.INDX": [
+    {
+      "name": "iShares MSCI Belgium ETF",
+      "symbol": "EWK.US",
+      "yahooSymbol": "EWK"
+    },
+    {
+      "name": "iShares Core MSCI Europe ETF",
+      "symbol": "IEUS.US",
+      "yahooSymbol": "IEUS"
+    }
+  ],
+  "ATX.INDX": [
+    {
+      "name": "iShares MSCI Austria ETF",
+      "symbol": "EWO.US",
+      "yahooSymbol": "EWO"
+    },
+    {
+      "name": "WisdomTree Europe SmallCap Dividend Fund",
+      "symbol": "DFE.US",
+      "yahooSymbol": "DFE"
+    }
+  ],
+  "ATXPRIME.INDX": [
+    {
+      "name": "iShares MSCI Austria ETF",
+      "symbol": "EWO.US",
+      "yahooSymbol": "EWO"
+    },
+    {
+      "name": "WisdomTree Europe SmallCap Dividend Fund",
+      "symbol": "DFE.US",
+      "yahooSymbol": "DFE"
+    }
+  ],
+  "PSI20.INDX": [
+    {
+      "name": "Global X MSCI Portugal ETF",
+      "symbol": "PGAL.US",
+      "yahooSymbol": "PGAL"
+    },
+    {
+      "name": "Franklin FTSE Portugal ETF",
+      "symbol": "FLPT.US",
+      "yahooSymbol": "FLPT"
+    }
+  ],
+  "BVLG.INDX": [
+    {
+      "name": "Global X MSCI Portugal ETF",
+      "symbol": "PGAL.US",
+      "yahooSymbol": "PGAL"
+    },
+    {
+      "name": "Franklin FTSE Portugal ETF",
+      "symbol": "FLPT.US",
+      "yahooSymbol": "FLPT"
+    }
+  ],
+  "HSI.INDX": [
+    {
+      "name": "iShares MSCI Hong Kong ETF",
+      "symbol": "EWH.US",
+      "yahooSymbol": "EWH"
+    },
+    {
+      "name": "Tracker Fund of Hong Kong",
+      "symbol": "2800.HK",
+      "yahooSymbol": "2800.HK"
+    }
+  ],
+  "HSCI.INDX": [
+    {
+      "name": "iShares MSCI Hong Kong ETF",
+      "symbol": "EWH.US",
+      "yahooSymbol": "EWH"
+    },
+    {
+      "name": "CSOP Hang Seng Index ETF",
+      "symbol": "3032.HK",
+      "yahooSymbol": "3032.HK"
+    }
+  ],
+  "HSCE.INDX": [
+    {
+      "name": "Hang Seng China Enterprises Index ETF",
+      "symbol": "2828.HK",
+      "yahooSymbol": "2828.HK"
+    },
+    {
+      "name": "CSOP Hang Seng China Enterprises ETF",
+      "symbol": "2823.HK",
+      "yahooSymbol": "2823.HK"
+    }
+  ],
+  "HSTECH.INDX": [
+    {
+      "name": "CSOP Hang Seng TECH Index ETF",
+      "symbol": "3033.HK",
+      "yahooSymbol": "3033.HK"
+    },
+    {
+      "name": "ChinaAMC Hang Seng TECH ETF",
+      "symbol": "3088.HK",
+      "yahooSymbol": "3088.HK"
+    }
+  ],
+  "STI.INDX": [
+    {
+      "name": "SPDR Straits Times Index ETF",
+      "symbol": "ES3.SI",
+      "yahooSymbol": "ES3.SI"
+    },
+    {
+      "name": "Nikko AM Singapore STI ETF",
+      "symbol": "G3B.SI",
+      "yahooSymbol": "G3B.SI"
+    }
+  ],
+  "NSEI.INDX": [
+    {
+      "name": "iShares MSCI India ETF",
+      "symbol": "INDA.US",
+      "yahooSymbol": "INDA"
+    },
+    {
+      "name": "WisdomTree India Earnings Fund",
+      "symbol": "EPI.US",
+      "yahooSymbol": "EPI"
+    }
+  ],
+  "BSESN.INDX": [
+    {
+      "name": "iShares MSCI India ETF",
+      "symbol": "INDA.US",
+      "yahooSymbol": "INDA"
+    },
+    {
+      "name": "WisdomTree India Earnings Fund",
+      "symbol": "EPI.US",
+      "yahooSymbol": "EPI"
+    }
+  ],
+  "CNX100.INDX": [
+    {
+      "name": "iShares MSCI India ETF",
+      "symbol": "INDA.US",
+      "yahooSymbol": "INDA"
+    },
+    {
+      "name": "WisdomTree India Earnings Fund",
+      "symbol": "EPI.US",
+      "yahooSymbol": "EPI"
+    }
+  ],
+  "CRSLDX.INDX": [
+    {
+      "name": "iShares MSCI India ETF",
+      "symbol": "INDA.US",
+      "yahooSymbol": "INDA"
+    },
+    {
+      "name": "WisdomTree India Earnings Fund",
+      "symbol": "EPI.US",
+      "yahooSymbol": "EPI"
+    }
+  ],
+  "KS11.INDX": [
+    {
+      "name": "iShares MSCI South Korea ETF",
+      "symbol": "EWY.US",
+      "yahooSymbol": "EWY"
+    },
+    {
+      "name": "KODEX KOSPI ETF",
+      "symbol": "069500.KS",
+      "yahooSymbol": "069500.KS"
+    }
+  ],
+  "KQ11.INDX": [
+    {
+      "name": "iShares MSCI South Korea ETF",
+      "symbol": "EWY.US",
+      "yahooSymbol": "EWY"
+    },
+    {
+      "name": "TIGER KOSDAQ150 ETF",
+      "symbol": "139230.KS",
+      "yahooSymbol": "139230.KS"
+    }
+  ],
+  "KOSPI200.INDX": [
+    {
+      "name": "iShares MSCI South Korea ETF",
+      "symbol": "EWY.US",
+      "yahooSymbol": "EWY"
+    },
+    {
+      "name": "KODEX 200 ETF",
+      "symbol": "102780.KS",
+      "yahooSymbol": "102780.KS"
+    }
+  ],
+  "TWII.INDX": [
+    {
+      "name": "iShares MSCI Taiwan ETF",
+      "symbol": "EWT.US",
+      "yahooSymbol": "EWT"
+    },
+    {
+      "name": "Yuanta/P-shares Taiwan Top 50 ETF",
+      "symbol": "0050.TW",
+      "yahooSymbol": "0050.TW"
+    }
+  ],
+  "MXX.INDX": [
+    {
+      "name": "iShares MSCI Mexico ETF",
+      "symbol": "EWW.US",
+      "yahooSymbol": "EWW"
+    },
+    {
+      "name": "Franklin FTSE Mexico ETF",
+      "symbol": "FLMX.US",
+      "yahooSymbol": "FLMX"
+    }
+  ],
+  "J200.JSE": [
+    {
+      "name": "iShares MSCI South Africa ETF",
+      "symbol": "EZA.US",
+      "yahooSymbol": "EZA"
+    },
+    {
+      "name": "Satrix Top 40 ETF (tracks J200)",
+      "symbol": "STX40.JSE",
+      "yahooSymbol": "STX40.JO"
+    }
+  ],
+  "TA35.INDX": [
+    {
+      "name": "iShares MSCI Israel ETF",
+      "symbol": "EIS.US",
+      "yahooSymbol": "EIS"
+    },
+    {
+      "name": "VanEck Vectors Israel ETF",
+      "symbol": "ISRA.US",
+      "yahooSymbol": "ISRA"
+    }
+  ]
+}

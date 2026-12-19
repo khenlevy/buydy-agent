@@ -1,0 +1,26 @@
+{
+  "name": "@buydy/se-ollama",
+  "version": "1.0.0",
+  "description": "Zero-inbound local Ollama / OpenAI-compatible tool-calling client for Buydy agents",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "keywords": [
+    "ollama",
+    "llm",
+    "local",
+    "agent",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

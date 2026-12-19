@@ -1,0 +1,106 @@
+import { openMarketBuyPlan } from "../decisions/openMarketBuy.js";
+import {
+  MAX_OPEN_MARKET_BUYS_PER_DAY,
+  normalizeOpenMarketBuyDayState,
+  selectOpenMarketBuysDue,
+} from "../decisions/screenOpenMarketBuys.js";
+import { brokerHaltActive } from "./brokerHalt.js";
+import { readWorkingBuySymbols, refreshHoldingsAndSell } from "./openMarketSells.js";
+import { collectOpenMarketBuyRows, placeDueBuys, publishSeats } from "./openMarketBuys.js";
+
+/** A readiness symbol that is now held or working needs no readiness pass. */
+function clearSeatedReadiness(pass, { heldSymbols, workingSymbols }) {
+  if (
+    pass.readinessSymbol &&
+    (heldSymbols.has(String(pass.readinessSymbol).toUpperCase()) ||
+      workingSymbols.has(String(pass.readinessSymbol).toUpperCase()))
+  ) {
+    pass.readinessSymbol = null;
+  }
+}
+
+/** True (and reported once per venue-open) when today's buy cap is already used. */
+async function dailyCapReached(run) {
+  const { market, opts } = run;
+  if (market.dayState.buys.length < MAX_OPEN_MARKET_BUYS_PER_DAY) return false;
+  if (!market.reportedOpenMarketCheck) {
+    market.reportedOpenMarketCheck = true;
+    await opts.onOpenMarketBuy?.({
+      symbol: null,
+      placed: false,
+      reason: "daily_buy_cap",
+      waiting: [],
+      due: [],
+      buysToday: market.dayState.buys.length,
+    });
+  }
+  return true;
+}
+
+async function reportOpenMarketCheck(run, { plan, due, screenRows, counts }) {
+  const { market, opts } = run;
+  if (market.reportedOpenMarketCheck) return;
+  market.reportedOpenMarketCheck = true;
+  await opts.onOpenMarketBuy?.({
+    symbol: null,
+    placed: false,
+    reason: due.length ? "open_market_check" : "no_open_market",
+    waiting: plan.waiting.map((item) => item.symbol),
+    belowZone: (plan.belowZone || []).map((item) => item.symbol),
+    due: due.map((item) => item.symbol),
+    buysToday: market.dayState.buys.length,
+    screenCount: screenRows.length,
+    ...counts,
+  });
+}
+
+/** Plan and place the open-market buys that are due now. */
+async function buyDueNames(run, book, now) {
+  const { market } = run;
+  const { rows, screenRows, counts } = await collectOpenMarketBuyRows(run, {
+    ...book,
+    now,
+  });
+  const plan = openMarketBuyPlan(rows, now, {
+    buyZone: run.opts.buyZone,
+    heldSymbols: book.heldSymbols,
+    workingSymbols: book.workingSymbols,
+    focusExchanges: market.activePreopen.map((entry) => entry.exchange),
+    presetSymbols: market.activePreopen.flatMap((entry) => entry.symbols || []),
+  });
+  const dueRaw = plan.due.filter((item) => !market.boughtOpenMarkets.has(item.symbol));
+  // Strongest bank seat first. A refused name does not use the exchange's daily slot,
+  // so the next name on that market is tried in this same pass.
+  const due = selectOpenMarketBuysDue(dueRaw, market.dayState, {
+    now,
+    maxPerDay: MAX_OPEN_MARKET_BUYS_PER_DAY,
+  });
+  await reportOpenMarketCheck(run, { plan, due, screenRows, counts });
+  const queue = dueRaw.length ? dueRaw : due;
+  await placeDueBuys(run, queue, book, now);
+}
+
+/**
+ * Once per step, before the model: refresh holdings and working orders, sell broken holdings
+ * on open venues, then buy qualified names on open venues. Code places these orders, never the model.
+ */
+export async function settleOpenMarketBuys(run) {
+  const { opts, market } = run;
+  if (run.aborted()) return;
+  if (brokerHaltActive(market)) return;
+  market.brokerHaltedThisPass = false;
+  const now = new Date();
+  const heldSymbols = new Set(run.pass.heldSymbols);
+  if (typeof opts.readPositions === "function") {
+    if (await refreshHoldingsAndSell(run, heldSymbols, now)) return;
+  }
+  const workingSymbols = await readWorkingBuySymbols(run);
+  const book = { heldSymbols, workingSymbols };
+  publishSeats(run, book);
+  clearSeatedReadiness(run.pass, book);
+
+  if (typeof opts.placeOpenMarketBuy !== "function") return;
+  market.dayState = normalizeOpenMarketBuyDayState(market.dayState, now);
+  if (await dailyCapReached(run)) return;
+  await buyDueNames(run, book, now);
+}

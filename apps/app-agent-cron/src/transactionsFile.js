@@ -1,0 +1,224 @@
+import fs from "node:fs";
+import path from "node:path";
+import { advanceTransaction, transactionRecord, agentTraderLogDir } from "@buydy/se-agent";
+import { bookSource } from "./accountSource.js";
+
+const FILE_NAME = "transactions.json";
+const CAP = 400;
+
+const resolveLogDir = agentTraderLogDir;
+
+/**
+ * @param {string} [dir]
+ */
+function filePath(dir) {
+  return path.join(dir || resolveLogDir(), FILE_NAME);
+}
+
+/**
+ * @param {unknown} value
+ */
+function asRows(value) {
+  return Array.isArray(value) ? value.filter((row) => row && row.id) : [];
+}
+
+/**
+ * @param {string} [dir]
+ */
+export function transactionsFileExists(dir) {
+  return fs.existsSync(filePath(dir));
+}
+
+/**
+ * The only read the page uses.
+ *
+ * @param {string} [dir]
+ * @returns {object[]}
+ */
+export function readTransactions(dir) {
+  const target = filePath(dir);
+  if (!fs.existsSync(target)) return [];
+  try {
+    return asRows(JSON.parse(fs.readFileSync(target, "utf8")));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * @param {object[]} rows
+ * @param {string} [dir]
+ */
+function writeAll(rows, dir) {
+  const folder = dir || resolveLogDir();
+  fs.mkdirSync(folder, { recursive: true });
+  const next = asRows(rows).slice(0, CAP);
+  fs.writeFileSync(path.join(folder, FILE_NAME), `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  return next;
+}
+
+/**
+ * Insert or replace by id. Newest first. Cap 400.
+ *
+ * @param {object|null|undefined} row
+ * @param {string} [dir]
+ */
+export function upsertTransaction(row, dir) {
+  if (!row?.id) return null;
+  ensureSeeded(dir);
+  const prior = readTransactions(dir);
+  const existing = prior.find((item) => item.id === row.id);
+  const { brokerMode, accountId } = bookSource();
+  // A row keeps the book it was first sent on; a new one is stamped with this process's book.
+  const stamped = {
+    ...row,
+    brokerMode: row.brokerMode || existing?.brokerMode || brokerMode,
+    accountId: row.accountId || existing?.accountId || accountId,
+  };
+  const rows = prior.filter((item) => item.id !== row.id);
+  rows.unshift(stamped);
+  writeAll(rows, dir);
+  return stamped;
+}
+
+/**
+ * Advance working rows from a trusted book sync snapshot.
+ *
+ * @param {{
+ *   openOrders?: object[],
+ *   positions?: object[],
+ *   trusted?: boolean,
+ *   dir?: string,
+ * }} [snap]
+ */
+export function advanceStoredTransactions(snap = {}) {
+  if (snap.trusted !== true) return readTransactions(snap.dir);
+  ensureSeeded(snap.dir);
+  const rows = readTransactions(snap.dir);
+  let changed = false;
+  const next = rows.map((row) => {
+    const advanced = advanceTransaction(row, {
+      openOrders: snap.openOrders,
+      positions: snap.positions,
+      trusted: true,
+    });
+    if (advanced !== row && advanced?.status !== row.status) changed = true;
+    return advanced;
+  });
+  if (changed) writeAll(next, snap.dir);
+  return next;
+}
+
+/**
+ * @param {object} rec
+ */
+function seedFromAuditRecord(rec) {
+  const at = rec.timestamp || rec.time || rec.at || null;
+  if (rec.kind === "open_market_buy" || rec.kind === "open_market_sell") {
+    return transactionRecord(
+      {
+        symbol: rec.symbol,
+        placed: rec.placed === true,
+        reason: rec.reason,
+        reasons: rec.reasons,
+        action: rec.kind === "open_market_sell" ? "SELL" : "BUY",
+        side: rec.kind === "open_market_sell" ? "SELL" : "BUY",
+        thesis: rec.thesis || rec.inputs?.order?.thesis || null,
+        order: rec.inputs?.order || null,
+        quantity: rec.inputs?.quantity,
+        limitPrice: rec.inputs?.limitPrice,
+        stopLossPrice: rec.inputs?.stopLossPrice,
+        at,
+      },
+      { now: at || undefined }
+    );
+  }
+  if (rec.kind === "tool" && rec.name === "place_limit_order") {
+    return transactionRecord(
+      {
+        name: "place_limit_order",
+        ok: rec.ok !== false,
+        thesis: rec.arguments?.thesis || rec.thesis || null,
+        arguments: rec.arguments || {},
+        resultSummary: rec.resultSummary || null,
+        error: rec.error || null,
+        reason: rec.reason,
+        at,
+      },
+      { now: at || undefined }
+    );
+  }
+  return null;
+}
+
+/**
+ * @param {string} [dir]
+ */
+function readAuditSeedRows(dir) {
+  const logDir = dir || resolveLogDir();
+  if (!fs.existsSync(logDir)) return [];
+  const files = fs
+    .readdirSync(logDir)
+    .filter((name) => /^agent-trader-\d{4}-\d{2}-\d{2}\.log$/.test(name))
+    .sort()
+    .slice(-7);
+  /** @type {Map<string, object>} */
+  const byId = new Map();
+  for (const name of files) {
+    let text = "";
+    try {
+      text = fs.readFileSync(path.join(logDir, name), "utf8");
+    } catch {
+      continue;
+    }
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      let raw;
+      try {
+        raw = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      const rec =
+        raw && raw.meta && typeof raw.meta === "object"
+          ? {
+              ...raw.meta,
+              time: raw.time,
+              timestamp: raw.time,
+              kind: raw.meta.kind || "cycle",
+              name: raw.meta.tool || raw.meta.name,
+            }
+          : { ...raw, timestamp: raw.timestamp || raw.time };
+      const row = seedFromAuditRecord(rec);
+      if (!row?.id) continue;
+      // Prefer later lines for the same id.
+      byId.set(row.id, row);
+    }
+  }
+  return [...byId.values()].sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+}
+
+/**
+ * Build the file once from retained daily audit lines when it is absent.
+ *
+ * @param {string} [dir]
+ */
+export function ensureSeeded(dir) {
+  const target = filePath(dir);
+  if (fs.existsSync(target)) return readTransactions(dir);
+  const seeded = readAuditSeedRows(dir).slice(0, CAP);
+  writeAll(seeded, dir);
+  return seeded;
+}
+
+/**
+ * Record a buy, sell, or place_limit_order result when it reached the broker.
+ *
+ * @param {object} result
+ * @param {string} [dir]
+ */
+export function recordBrokerTransaction(result, dir) {
+  const row = transactionRecord(result);
+  if (!row) return null;
+  return upsertTransaction(row, dir);
+}

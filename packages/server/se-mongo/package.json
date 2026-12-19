@@ -1,0 +1,23 @@
+{
+  "name": "@buydy/se-mongo",
+  "version": "1.0.0",
+  "description": "MongoDB connection for the trading agent. No product models and no index rules.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@buydy/se-logger": "workspace:*",
+    "mongodb": "^6.10.0",
+    "mongoose": "^8.18.2"
+  }
+}

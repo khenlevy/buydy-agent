@@ -1,0 +1,21 @@
+{
+  "name": "@buydy/se-bybit",
+  "version": "1.0.0",
+  "description": "Bybit V5 REST broker adapter for Buydy agent (testnet and mainnet spot)",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@buydy/se-logger": "workspace:*"
+  }
+}

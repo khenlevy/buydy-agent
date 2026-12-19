@@ -1,0 +1,18 @@
+{
+  "name": "@buydy/se-agent-profile",
+  "version": "0.1.0",
+  "description": "The trading agent's runtime profile (sim, paper, live): the one place that decides broker mode, IBKR account kind, env file, storage dir, Mongo owner scope, launchd label and trace port, and refuses incoherent combinations.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@buydy/se-ibkr": "workspace:*"
+  }
+}

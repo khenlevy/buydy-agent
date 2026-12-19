@@ -1,0 +1,769 @@
+{
+  "name": "verified",
+  "returned": {
+    "cycleId": "5",
+    "memory": {
+      "userId": "snapshot-owner",
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "cycleCount": 24,
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": "DU1",
+        "cash": 60000,
+        "equity": 100000,
+        "buyingPower": 120000,
+        "deployedPct": 0.07,
+        "positionCount": 1
+      },
+      "peakEquityUsd": 120000,
+      "drawdownPct": 16.67,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openPositions": [
+        {
+          "symbol": "CCC.OL",
+          "qty": 1,
+          "avgCost": 70,
+          "mkt": 70,
+          "uPnl": null,
+          "thesisOneLiner": null,
+          "sl": null,
+          "tp": null,
+          "openedAt": null
+        }
+      ],
+      "openOrders": [],
+      "lastCycleSummary": "Pass ended (max_iterations). Investigating TEL.OL. Tools: assess_trade_decision TEL.OL. Stay on TEL.OL. Do not rerun the last screen. Next fact: peer rank or filings.",
+      "lastActions": [],
+      "scorecard": {
+        "previews": 4,
+        "places": 2,
+        "fills": 1,
+        "winCount": 1,
+        "lossCount": 0,
+        "realizedPnlUsd": 12.5,
+        "expectancyUsd": 12.5
+      },
+      "avoidSymbols": [
+        {
+          "symbol": "AAA.OL",
+          "until": "2026-11-17T15:00:00.000Z",
+          "reason": "verified_loss"
+        }
+      ],
+      "lessons": [],
+      "nextFocus": "Stay on TEL.OL. Do not rerun the last screen. Next fact: peer rank or filings.",
+      "pendingCatalogNeed": null,
+      "investigating": "TEL.OL",
+      "trail": [
+        {
+          "tool": "assess_trade_decision",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        }
+      ],
+      "opportunities": [
+        {
+          "symbol": "TEL.OL",
+          "type": "stock",
+          "oneLiner": "",
+          "dcfQuality": "N/A",
+          "upsidePct": null,
+          "filing": null,
+          "etfLabel": null,
+          "etfDuelVector": null,
+          "dcfReason": null,
+          "sector": null,
+          "industry": null,
+          "signs": {
+            "FCFYieldCurrent": 0.05
+          },
+          "researchStatus": "OPEN",
+          "conviction": 0,
+          "metricsAsOf": null,
+          "priceObservedAt": null,
+          "cashQuality": null,
+          "updatedAt": "2026-11-03T15:00:00.000Z",
+          "score": 0,
+          "reason": "Thesis: DCF N/A · Watch. Filled an open spot. Missing here: DCF upside not applicable; Lynch upside raw; EBITDA raw; net debt/EBITDA raw; debt/equity raw; P/E raw.",
+          "compared": [
+            {
+              "metric": "DCF upside not applicable",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "Lynch upside raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "EBITDA raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "net debt/EBITDA raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "debt/equity raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "P/E raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            }
+          ]
+        }
+      ],
+      "droppedOpportunity": null,
+      "lastReadiness": {
+        "symbol": "TEL.OL",
+        "status": "offered",
+        "attempts": 0
+      },
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": 101000
+      },
+      "policy": {
+        "rules": [
+          {
+            "id": "skip:policy_avoid",
+            "if": {
+              "reasonCode": "policy_avoid"
+            },
+            "then": "skip",
+            "n": 0,
+            "sumPnlUsd": 0,
+            "expectancyUsd": 0,
+            "status": "watch",
+            "until": null,
+            "recentPnl": []
+          },
+          {
+            "id": "skip:filing_event_window",
+            "if": {
+              "reasonCode": "filing_event_window"
+            },
+            "then": "skip",
+            "n": 0,
+            "sumPnlUsd": 0,
+            "expectancyUsd": 0,
+            "status": "watch",
+            "until": null,
+            "recentPnl": []
+          }
+        ],
+        "viewStats": {
+          "value-1y": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "archetypeStats": {
+          "BUYBACK_ETF": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "exchangeStats": {
+          "OL": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "sectorStats": {
+          "Energy": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": "paper-local",
+      "positionsVerified": true
+    },
+    "halt": {
+      "active": false,
+      "reason": "none",
+      "until": null,
+      "drawdownPct": 16.666666666666664,
+      "dailyLossUsd": 1000
+    },
+    "bookIntegrity": null,
+    "settledTheses": [
+      {
+        "symbol": "AAA.OL",
+        "result": "no_agent_thesis"
+      },
+      {
+        "symbol": "BBB.OL",
+        "result": "no_agent_thesis"
+      }
+    ]
+  },
+  "memory": [
+    {
+      "userId": "snapshot-owner",
+      "cycleCount": 24,
+      "brokerKind": "paper-local",
+      "positionsVerified": true,
+      "peakEquityUsd": 120000,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": 101000
+      },
+      "nextFocus": "Stay on TEL.OL. Do not rerun the last screen. Next fact: peer rank or filings.",
+      "lastReadiness": {
+        "symbol": "TEL.OL",
+        "status": "offered",
+        "attempts": 0
+      },
+      "openPositions": [
+        {
+          "symbol": "CCC.OL",
+          "qty": 1,
+          "avgCost": 70,
+          "mkt": 70,
+          "uPnl": null,
+          "thesisOneLiner": null,
+          "sl": null,
+          "tp": null,
+          "openedAt": null
+        }
+      ],
+      "opportunities": [
+        {
+          "symbol": "TEL.OL",
+          "type": "stock",
+          "oneLiner": "",
+          "dcfQuality": "N/A",
+          "upsidePct": null,
+          "filing": null,
+          "etfLabel": null,
+          "etfDuelVector": null,
+          "dcfReason": null,
+          "sector": null,
+          "industry": null,
+          "signs": {
+            "FCFYieldCurrent": 0.05
+          },
+          "researchStatus": "OPEN",
+          "conviction": 0,
+          "metricsAsOf": null,
+          "priceObservedAt": null,
+          "cashQuality": null,
+          "updatedAt": "2026-11-03T15:00:00.000Z",
+          "score": 0,
+          "reason": "Thesis: DCF N/A · Watch. Filled an open spot. Missing here: DCF upside not applicable; Lynch upside raw; EBITDA raw; net debt/EBITDA raw; debt/equity raw; P/E raw.",
+          "compared": [
+            {
+              "metric": "DCF upside not applicable",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "Lynch upside raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "EBITDA raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "net debt/EBITDA raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "debt/equity raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            },
+            {
+              "metric": "P/E raw",
+              "value": null,
+              "other": null,
+              "otherSymbol": null,
+              "direction": null,
+              "result": "missing_here"
+            }
+          ]
+        }
+      ],
+      "policy": {
+        "rules": [
+          {
+            "id": "skip:policy_avoid",
+            "if": {
+              "reasonCode": "policy_avoid"
+            },
+            "then": "skip",
+            "n": 0,
+            "sumPnlUsd": 0,
+            "expectancyUsd": 0,
+            "status": "watch",
+            "until": null,
+            "recentPnl": []
+          },
+          {
+            "id": "skip:filing_event_window",
+            "if": {
+              "reasonCode": "filing_event_window"
+            },
+            "then": "skip",
+            "n": 0,
+            "sumPnlUsd": 0,
+            "expectancyUsd": 0,
+            "status": "watch",
+            "until": null,
+            "recentPnl": []
+          }
+        ],
+        "viewStats": {
+          "value-1y": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "archetypeStats": {
+          "BUYBACK_ETF": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "exchangeStats": {
+          "OL": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "sectorStats": {
+          "Energy": {
+            "n": 1,
+            "sumPnlUsd": -5,
+            "expectancyUsd": -5
+          }
+        },
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "scorecard": {
+        "previews": 4,
+        "places": 2,
+        "fills": 1,
+        "winCount": 1,
+        "lossCount": 0,
+        "realizedPnlUsd": 12.5,
+        "expectancyUsd": 12.5
+      },
+      "ibkr": {
+        "accountId": "DU1",
+        "cash": 60000,
+        "equity": 100000,
+        "buyingPower": 120000,
+        "deployedPct": 0.07,
+        "positionCount": 1
+      },
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "playbookId": "continuous-paper-loop",
+      "drawdownPct": 16.67,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openOrders": [],
+      "lastCycleSummary": "Pass ended (max_iterations). Investigating TEL.OL. Tools: assess_trade_decision TEL.OL. Stay on TEL.OL. Do not rerun the last screen. Next fact: peer rank or filings.",
+      "lastActions": [],
+      "avoidSymbols": [
+        {
+          "symbol": "AAA.OL",
+          "until": "2026-11-17T15:00:00.000Z",
+          "reason": "verified_loss"
+        }
+      ],
+      "lessons": [],
+      "pendingCatalogNeed": null,
+      "investigating": "TEL.OL",
+      "trail": [
+        {
+          "tool": "assess_trade_decision",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        }
+      ],
+      "droppedOpportunity": null
+    }
+  ],
+  "journal": [
+    {
+      "_id": "seed-1",
+      "userId": "snapshot-owner",
+      "createdAt": "2026-11-03T14:00:00.000Z",
+      "ibkrOrderId": null,
+      "kind": "decision",
+      "buydySymbol": "AAA.OL",
+      "payload": {
+        "viewId": "value-1y",
+        "reasonCodes": [
+          "x_code"
+        ]
+      }
+    },
+    {
+      "_id": "seed-2",
+      "userId": "snapshot-owner",
+      "createdAt": "2026-11-03T14:00:00.001Z",
+      "ibkrOrderId": null,
+      "kind": "thesis",
+      "buydySymbol": "AAA.OL",
+      "payload": {
+        "side": "SELL",
+        "reasonCodes": [
+          "stop_loss_breached"
+        ],
+        "oneLiner": "Stop hit."
+      }
+    },
+    {
+      "_id": "seed-3",
+      "userId": "snapshot-owner",
+      "createdAt": "2026-11-03T14:00:00.002Z",
+      "ibkrOrderId": null,
+      "kind": "thesis",
+      "buydySymbol": "BBB.OL",
+      "payload": {
+        "side": "BUY",
+        "reasonCodes": []
+      }
+    },
+    {
+      "_id": "seed-4",
+      "userId": "snapshot-owner",
+      "createdAt": "2026-11-03T14:00:00.003Z",
+      "ibkrOrderId": null,
+      "kind": "outcome",
+      "buydySymbol": "OLD.OL",
+      "payload": {
+        "realizedPnlUsd": 12.5
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "cycle",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": null,
+      "ibkrOrderId": null,
+      "payload": {
+        "playbookId": "continuous-paper-loop",
+        "durationMs": 4321,
+        "toolNames": [
+          "assess_trade_decision"
+        ],
+        "stopReason": "max_iterations",
+        "compactSummary": "Pass ended (max_iterations). Investigating TEL.OL. Tools: assess_trade_decision TEL.OL. Stay on TEL.OL. Do not rerun the last screen. Next fact: peer rank or filings.",
+        "equity": 100000,
+        "cash": 60000,
+        "halt": {
+          "active": false,
+          "reason": "none",
+          "until": null,
+          "drawdownPct": 16.666666666666664,
+          "dailyLossUsd": 1000
+        },
+        "usage": null,
+        "allowOrderPlacement": false,
+        "archetype": null,
+        "exchange": null,
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "decision",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "TEL.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "symbol": "TEL.OL",
+        "action": "preview",
+        "viewId": "value-1y",
+        "reasonCodes": [],
+        "playbookId": "continuous-paper-loop",
+        "notionalUsd": null,
+        "dcfQuality": null,
+        "upsidePct": null,
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "outcome",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "AAA.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "entry": 10,
+        "exit": null,
+        "holdingHours": null,
+        "realizedPnlUsd": -5,
+        "rMultiple": null,
+        "lessonOneLiner": "Stop hit.",
+        "archetype": "BUYBACK_ETF",
+        "exchange": "OL",
+        "sector": "Energy",
+        "industry": null,
+        "viewId": "value-1y",
+        "reasonCodes": [
+          "x_code"
+        ],
+        "exitReasonCodes": [
+          "stop_loss_breached"
+        ],
+        "exitReason": "Stop hit.",
+        "decisionId": "seed-1"
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "outcome",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "BBB.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "entry": 50,
+        "exit": null,
+        "holdingHours": null,
+        "realizedPnlUsd": null,
+        "rMultiple": null,
+        "lessonOneLiner": "close unverified — do not invent P&L",
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null,
+        "viewId": "top-triage-6m",
+        "reasonCodes": [],
+        "exitReasonCodes": [],
+        "exitReason": null,
+        "decisionId": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "policy_proposal",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": null,
+      "ibkrOrderId": null,
+      "payload": {
+        "reasonCode": "policy_avoid",
+        "then": "skip",
+        "accepted": false,
+        "reason": "below_promote_bar",
+        "archetype": null,
+        "exchange": null,
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "policy_proposal",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": null,
+      "ibkrOrderId": null,
+      "payload": {
+        "reasonCode": "filing_event_window",
+        "then": "skip",
+        "accepted": false,
+        "reason": "below_promote_bar",
+        "archetype": null,
+        "exchange": null,
+        "sector": null,
+        "industry": null
+      }
+    }
+  ],
+  "files": {
+    "picks": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "opportunities": [
+        {
+          "symbol": "TEL.OL",
+          "type": "stock",
+          "oneLiner": "",
+          "dcfQuality": "N/A",
+          "upsidePct": null,
+          "filing": null,
+          "etfLabel": null,
+          "etfDuelVector": null,
+          "dcfReason": null,
+          "sector": null,
+          "industry": null,
+          "signs": {
+            "FCFYieldCurrent": 0.05
+          },
+          "conviction": 0,
+          "metricsAsOf": null,
+          "priceObservedAt": null,
+          "cashQuality": null,
+          "updatedAt": "2026-11-03T15:00:00.000Z",
+          "score": 2,
+          "reason": "",
+          "compared": null
+        }
+      ],
+      "dropped": null
+    },
+    "book": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "positions": [
+        {
+          "symbol": "CCC.OL",
+          "qty": 1,
+          "avg": 70,
+          "buys": null,
+          "last": 70,
+          "marketValue": 70,
+          "unrealizedPnl": 0
+        }
+      ],
+      "orders": [],
+      "candidates": [
+        {
+          "symbol": "TEL.OL",
+          "score": 2
+        }
+      ],
+      "sales": [
+        {
+          "symbol": "AAA.OL",
+          "at": "2026-11-03T15:00:00.000Z",
+          "pnl": -5,
+          "reason": "stop_loss_breached",
+          "reasonText": "Stop hit."
+        },
+        {
+          "symbol": "OLD.OL",
+          "pnl": 12.5
+        }
+      ],
+      "readiness": {
+        "symbol": "TEL.OL",
+        "status": "offered",
+        "attempts": 0
+      },
+      "source": {
+        "brokerMode": null,
+        "accountId": null,
+        "realMoney": false
+      },
+      "account": null
+    },
+    "problems": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "openAbsentByField": [
+        {
+          "field": "realizedPnlUsd",
+          "path": "sale.realized",
+          "job": "persistTraderCycle",
+          "n": 1,
+          "symbols": [
+            "BBB.OL"
+          ]
+        }
+      ],
+      "problems": [
+        {
+          "id": "TEL.OL:buy:valuationDCF.quality",
+          "symbol": "TEL.OL",
+          "decision": "buy",
+          "kind": "blocks",
+          "field": "valuationDCF.quality",
+          "path": "metrics.valuationDCF.quality",
+          "collection": "metrics",
+          "job": "syncMetricsValuationLargeCap",
+          "reasonCode": null,
+          "problem": "TEL.OL DCF quality is N/A. metrics.valuationDCF.quality is N/A.",
+          "at": "2026-11-03T15:00:00.000Z",
+          "lastSeen": "2026-11-03T15:00:00.000Z",
+          "seen": 1,
+          "resolvedAt": null
+        },
+        {
+          "id": "BBB.OL:sell:realizedPnlUsd",
+          "symbol": "BBB.OL",
+          "decision": "sell",
+          "kind": "absent",
+          "field": "realizedPnlUsd",
+          "path": "sale.realized",
+          "collection": "agent_trader_journal",
+          "job": "persistTraderCycle",
+          "reasonCode": "REALIZED_PNL_UNVERIFIED",
+          "problem": "BBB.OL left the book with no verified realized P&L. The fill number is missing, so the sale is not counted.",
+          "at": "2026-11-03T15:00:00.000Z",
+          "lastSeen": "2026-11-03T15:00:00.000Z",
+          "seen": 1,
+          "resolvedAt": null
+        }
+      ]
+    }
+  }
+}

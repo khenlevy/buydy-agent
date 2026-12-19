@@ -1,0 +1,29 @@
+{
+  "name": "@buydy/se-ibkr",
+  "version": "1.0.0",
+  "description": "Zero-inbound Interactive Brokers Client Portal Web API adapter for Buydy agents",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "keywords": [
+    "ibkr",
+    "broker",
+    "trading",
+    "agent",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@buydy/se-logger": "workspace:*"
+  }
+}

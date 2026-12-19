@@ -1,0 +1,37 @@
+{
+  "name": "buydy-agent",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.9.2",
+  "description": "Local Buydy trading agent. Paper trading by default. No SSH tunnel.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "workspaces": [
+    "apps/app-agent-cron",
+    "apps/app-agent-web",
+    "packages/client/cl-status-pill",
+    "packages/client/cl-table",
+    "packages/iso/iso-business-types",
+    "packages/iso/iso-js",
+    "packages/iso/iso-opening-hours",
+    "packages/server/se-agent",
+    "packages/server/se-agent-gateway",
+    "packages/server/se-agent-profile",
+    "packages/server/se-anthropic",
+    "packages/server/se-bybit",
+    "packages/server/se-etf-catalog",
+    "packages/server/se-ibkr",
+    "packages/server/se-index-catalog",
+    "packages/server/se-logger",
+    "packages/server/se-mongo",
+    "packages/server/se-ollama",
+    "packages/server/se-openai",
+    "packages/server/se-request-context",
+    "packages/server/se-scheduler"
+  ],
+  "scripts": {
+    "start": "AGENT_DEPLOY_MODE=customer AGENT_PROFILE=paper NODE_ENV=development yarn workspace @buydy/app-agent-cron start:customer && AGENT_DEPLOY_MODE=customer AGENT_PROFILE=paper yarn workspace @buydy/app-agent-web release",
+    "trace": "yarn workspace @buydy/app-agent-web trace"
+  }
+}

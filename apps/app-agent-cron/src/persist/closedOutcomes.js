@@ -1,0 +1,184 @@
+import {
+  computeVerifiedClosePnl,
+  DEFAULT_VIEW_ID,
+  journalAttribution,
+  listJournalEntries,
+  sellExitReasonCodes,
+} from "@buydy/se-agent";
+
+const UNVERIFIED_LESSON = "close unverified — do not invent P&L";
+
+function isFiniteNumber(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function upper(value) {
+  return String(value || "").toUpperCase();
+}
+
+/**
+ * A book sale is a verified close only. `Number(null)` is 0, so a missing
+ * P&L must not be stored as a sale at zero.
+ *
+ * @param {Array<{ buydySymbol?: string, symbol?: string, realizedPnlUsd?: number|null }>} outcomes
+ */
+export function bookSalesFromOutcomes(outcomes) {
+  const sales = [];
+  for (const row of outcomes || []) {
+    if (!isFiniteNumber(row?.realizedPnlUsd)) continue;
+    const symbol = row.buydySymbol || row.symbol;
+    if (!symbol) continue;
+    const exitReasonCodes = sellExitReasonCodes(row.exitReasonCodes);
+    sales.push({
+      symbol,
+      at: new Date().toISOString(),
+      pnl: Math.round(row.realizedPnlUsd * 100) / 100,
+      reason: exitReasonCodes[0] || null,
+      reasonText: row.exitReason || null,
+    });
+  }
+  return sales;
+}
+
+/**
+ * The whole previous book disappeared and none of those names has a sell fill.
+ * That is a broker switch or an empty snapshot, not a liquidation.
+ *
+ * @param {Array<{ symbol?: string }>} prevPositions
+ * @param {Array<{ buydySymbol?: string, symbol?: string, realizedPnlUsd?: number|null }>} pricedCloses
+ */
+export function isUnverifiedBookWipe(prevPositions, pricedCloses) {
+  const prevSymbols = (prevPositions || []).map((row) => upper(row?.symbol)).filter(Boolean);
+  if (prevSymbols.length < 2) return false;
+  const closedSymbols = new Set(
+    (pricedCloses || []).map((row) => upper(row?.buydySymbol || row?.symbol)).filter(Boolean)
+  );
+  const allGone = prevSymbols.every((symbol) => closedSymbols.has(symbol));
+  if (!allGone) return false;
+  return !(pricedCloses || []).some((row) => isFiniteNumber(row.realizedPnlUsd));
+}
+
+/** Stored positions missing from the new book, with P&L left null until a fill verifies it. */
+function detectClosedOutcomes(prevPositions, nextPositions) {
+  const nextKeys = new Set(nextPositions.map((p) => p.symbol));
+  const outcomes = [];
+  for (const prev of prevPositions) {
+    if (!prev.symbol || nextKeys.has(prev.symbol)) continue;
+    outcomes.push({
+      buydySymbol: prev.symbol,
+      payload: {
+        entry: prev.avgCost,
+        exit: null,
+        holdingHours: null,
+        realizedPnlUsd: null,
+        rMultiple: null,
+        lessonOneLiner: UNVERIFIED_LESSON,
+      },
+    });
+  }
+  return outcomes;
+}
+
+/**
+ * Closed positions with fill-verified P&L. A broker switch, a stale snapshot, or an unverified
+ * whole-book wipe yields none.
+ *
+ * @param {{ canDetectCloses: boolean, prevPositions: object[]|undefined, mappedPositions: object[], fills: object[] }} input
+ */
+export function pricedCloses({ canDetectCloses, prevPositions, mappedPositions, fills }) {
+  const detected = canDetectCloses
+    ? detectClosedOutcomes(prevPositions || [], mappedPositions)
+    : [];
+  const priced = detected.map((outcome) => {
+    const verifiedPnl = computeVerifiedClosePnl(fills, outcome.buydySymbol);
+    const realizedPnlUsd = isFiniteNumber(verifiedPnl) ? Math.round(verifiedPnl * 100) / 100 : null;
+    return { ...outcome, realizedPnlUsd };
+  });
+  return isUnverifiedBookWipe(prevPositions, priced) ? [] : priced;
+}
+
+/**
+ * For each close: the newest decision row (map by symbol), and the SELL thesis exit reason
+ * written onto the outcome. Reads happen before this pass's decisions are journaled.
+ *
+ * @param {Array<object>} closed mutated: `exitReasonCodes`, `exitReason`
+ * @param {{ userId: string, getDb?: Function }} journalOpts
+ */
+export async function readCloseContext(closed, journalOpts) {
+  const lastDecisionBySymbol = new Map();
+  for (const outcome of closed) {
+    const rows = await listJournalEntries({
+      ...journalOpts,
+      kinds: ["decision"],
+      symbol: outcome.buydySymbol,
+      limit: 8,
+    });
+    lastDecisionBySymbol.set(outcome.buydySymbol, rows[0] || null);
+    const thesisRows = await listJournalEntries({
+      ...journalOpts,
+      kinds: ["thesis"],
+      symbol: outcome.buydySymbol,
+      limit: 8,
+    });
+    const sellThesis = thesisRows.find((row) => upper(row?.payload?.side) === "SELL");
+    const buyThesis = thesisRows.find((row) => upper(row?.payload?.side) === "BUY");
+    outcome.thesisPayload = buyThesis?.payload || null;
+    outcome.exitReasonCodes = sellExitReasonCodes(sellThesis?.payload?.reasonCodes);
+    outcome.exitReason = sellThesis?.payload?.oneLiner || null;
+  }
+  return lastDecisionBySymbol;
+}
+
+function attributionFor(outcome, opportunities) {
+  const known =
+    (opportunities || []).find((row) => upper(row.symbol) === upper(outcome.buydySymbol)) || {};
+  return journalAttribution({
+    buydySymbol: outcome.buydySymbol,
+    archetype: outcome.archetype || outcome.payload?.archetype || known.archetype,
+    exchange: outcome.exchange || outcome.payload?.exchange || known.exchange,
+    sector: outcome.sector || outcome.payload?.sector || known.sector,
+    industry: outcome.industry || outcome.payload?.industry || known.industry,
+  });
+}
+
+/**
+ * The `outcome` journal payload for one close, linked to its last decision.
+ *
+ * @param {object} outcome
+ * @param {object|null} linked newest decision row for the symbol
+ * @param {Array<object>} opportunities stored slate, for attribution
+ */
+export function outcomePayload(outcome, linked, opportunities) {
+  const realizedPnlUsd = isFiniteNumber(outcome.realizedPnlUsd) ? outcome.realizedPnlUsd : null;
+  return {
+    ...outcome.payload,
+    ...attributionFor(outcome, opportunities),
+    realizedPnlUsd,
+    viewId: linked?.payload?.viewId || DEFAULT_VIEW_ID,
+    reasonCodes: Array.isArray(linked?.payload?.reasonCodes) ? linked.payload.reasonCodes : [],
+    exitReasonCodes: sellExitReasonCodes(outcome.exitReasonCodes),
+    exitReason: outcome.exitReason || null,
+    decisionId: linked?._id || null,
+    ...(outcome.benchmarkAttribution ? { attribution: outcome.benchmarkAttribution } : {}),
+    lessonOneLiner:
+      realizedPnlUsd == null ? UNVERIFIED_LESSON : outcome.exitReason || "verified paper close",
+  };
+}
+
+/** The policy-learner row for one journaled outcome. */
+export function verifiedOutcomeRow(symbol, payload) {
+  return {
+    symbol,
+    buydySymbol: symbol,
+    realizedPnlUsd: payload.realizedPnlUsd,
+    viewId: payload.viewId,
+    reasonCodes: payload.reasonCodes,
+    exitReasonCodes: payload.exitReasonCodes,
+    exitReason: payload.exitReason,
+    excessReturnPct: payload.attribution?.benchmarks?.global?.excessReturnPct ?? null,
+    archetype: payload.archetype,
+    exchange: payload.exchange,
+    sector: payload.sector,
+    industry: payload.industry,
+  };
+}

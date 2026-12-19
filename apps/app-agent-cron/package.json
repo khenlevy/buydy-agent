@@ -1,0 +1,40 @@
+{
+  "name": "@buydy/app-agent-cron",
+  "version": "1.0.0",
+  "description": "Zero-inbound scheduled trading orchestrator. Launchd on this Mac only; never a droplet app.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "buydy-agent": "./src/main.js",
+    "buydy-agent-ctl": "./src/release.js"
+  },
+  "scripts": {
+    "start": "AGENT_DEPLOY_MODE=\"${AGENT_DEPLOY_MODE:-owner}\" node src/main.js",
+    "start:once": "AGENT_DEPLOY_MODE=\"${AGENT_DEPLOY_MODE:-owner}\" node src/run-once.js",
+    "start:customer": "node src/customerStart.js",
+    "release": "AGENT_DEPLOY_MODE=\"${AGENT_DEPLOY_MODE:-owner}\" node src/release.js",
+    "release:verify": "AGENT_DEPLOY_MODE=\"${AGENT_DEPLOY_MODE:-owner}\" node src/release.js --verify-only",
+    "release:stop": "AGENT_DEPLOY_MODE=\"${AGENT_DEPLOY_MODE:-owner}\" node src/release.js --stop",
+    "start:timers": "AGENT_DEPLOY_MODE=\"${AGENT_DEPLOY_MODE:-owner}\" node src/release.js --start-timers",
+    "trace": "node src/trace.js",
+    "stop:timers": "node src/release.js --stop-timers",
+    "test": "node --test tests/unit/*.test.js tests/replay/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js tests/replay/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@buydy/iso-opening-hours": "workspace:*",
+    "@buydy/se-agent": "workspace:*",
+    "@buydy/se-agent-profile": "workspace:*",
+    "@buydy/se-bybit": "workspace:*",
+    "@buydy/se-ibkr": "workspace:*",
+    "@buydy/se-index-catalog": "workspace:*",
+    "@buydy/se-logger": "workspace:*",
+    "@buydy/se-mongo": "workspace:*",
+    "@buydy/se-ollama": "workspace:*",
+    "@buydy/se-scheduler": "workspace:*"
+  }
+}

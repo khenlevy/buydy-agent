@@ -1,0 +1,65 @@
+import { renderTransactions } from "../renderTransactions.js";
+import { renderViewBar } from "../viewBar.js";
+import { currentWindow } from "./accountView.js";
+import { renderBoard } from "./boardView.js";
+import { renderConversation } from "./conversation.js";
+import { renderExchangeTimeline } from "./exchangeTimeline.js";
+import { renderHoldings } from "./holdingsView.js";
+import { renderPerformance } from "./performanceView.js";
+import { readTransactions } from "../traderFiles.js";
+import { renderRunIndicator } from "./runIndicator.js";
+import { TRACE_CLIENT_SCRIPT } from "./traceClientScript.js";
+import { findLiveCard } from "./traceRecords.js";
+import { traceStyles } from "./traceStyles.js";
+
+/**
+ * The whole trace.html document.
+ *
+ * @param {{ logDir: string, cards: object[], picks: object|null, book: object|null, records: object[] }} input
+ *   `cards` newest first.
+ */
+export function renderTracePage({ logDir, cards, picks, book, records }) {
+  const window = currentWindow(records);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Buydy agent</title>
+  <style>
+    ${traceStyles()}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div></div>
+      ${renderViewBar(
+        [
+          { id: "agent", label: "Agent" },
+          { id: "portfolio", label: "Portfolio" },
+        ],
+        "agent"
+      )}
+      ${renderRunIndicator(cards[0])}
+    </div>
+    <div data-panel="agent">
+      <div class="layout">
+        <div>
+          ${renderExchangeTimeline()}
+          ${renderBoard(cards, picks, book, records, window)}
+          ${renderTransactions(logDir, { records, window })}
+        </div>
+        ${renderConversation(findLiveCard(cards) || cards[0])}
+      </div>
+    </div>
+    <div data-panel="portfolio" hidden>
+      ${renderPerformance(logDir, book)}
+      ${renderHoldings(book, readTransactions(logDir))}
+    </div>
+  </main>
+  <script>
+    ${TRACE_CLIENT_SCRIPT}
+  </script>
+</body>
+</html>`;
+}

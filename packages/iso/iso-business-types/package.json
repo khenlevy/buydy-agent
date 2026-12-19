@@ -1,0 +1,48 @@
+{
+  "name": "@buydy/iso-business-types",
+  "version": "1.0.0",
+  "description": "Centralized business type definitions for Buydy stocks system - job types and API endpoint types",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./jobs": "./src/jobs.js",
+    "./metrics": "./src/metrics.js",
+    "./percentileTransform": "./src/percentileTransform.js",
+    "./rankingScore": "./src/rankingScore.js",
+    "./peerPercentileMath": "./src/peerPercentileMath.js",
+    "./jobTypes": "./src/jobTypes.json",
+    "./endpointTypes": "./src/endpointTypes.json",
+    "./src/metricsUtils.js": "./src/metricsUtils.js",
+    "./indexThresholds": "./src/indexThresholds.js",
+    "./indexEtfProxies": "./src/indexEtfProxies.js",
+    "./indexQuotesMetadata": "./src/indexQuotesMetadata.json",
+    "./cycleWorkflow": "./src/cycleWorkflow.js",
+    "./appSeoRoutes": "./src/appSeoRoutes.js"
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "test": "node tests/unit/indexSmoke.js && node --test tests/unit/*.test.js",
+    "test:unit": "yarn test",
+    "lint": "eslint src/"
+  },
+  "keywords": [
+    "jobs",
+    "scheduling",
+    "stocks",
+    "cron",
+    "business-logic",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@buydy/iso-js": "workspace:*",
+    "@buydy/iso-opening-hours": "workspace:*"
+  }
+}

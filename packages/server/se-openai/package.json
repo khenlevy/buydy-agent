@@ -1,0 +1,26 @@
+{
+  "name": "@buydy/se-openai",
+  "version": "1.0.0",
+  "description": "OpenAI Chat Completions API client for Buydy server jobs",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "vitest run tests/unit",
+    "test:unit": "vitest run tests/unit"
+  },
+  "keywords": [
+    "openai",
+    "gpt",
+    "llm",
+    "server",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

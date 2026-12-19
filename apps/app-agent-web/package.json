@@ -1,0 +1,33 @@
+{
+  "name": "@buydy/app-agent-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Mac trace page for the trading agent. Launchd on this Mac only; never a droplet app.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "buydy-agent-trace": "./src/trace.js"
+  },
+  "buydy": {
+    "unitTests": false
+  },
+  "scripts": {
+    "trace": "node src/trace.js",
+    "release": "node src/release.js",
+    "release:stop": "node src/release.js --stop",
+    "test": "node -e \"process.exit(0)\"",
+    "test:unit": "node -e \"process.exit(0)\""
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@buydy/cl-status-pill": "workspace:*",
+    "@buydy/cl-table": "workspace:*",
+    "@buydy/iso-business-types": "workspace:*",
+    "@buydy/iso-opening-hours": "workspace:*",
+    "@buydy/se-agent": "workspace:*",
+    "@buydy/se-agent-profile": "workspace:*"
+  }
+}

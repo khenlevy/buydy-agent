@@ -1,0 +1,16 @@
+{
+  "name": "@buydy/cl-status-pill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Status pill: a dot and a label. The trace page and any other Buydy surface use this one.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "yarn test"
+  },
+  "license": "MIT"
+}

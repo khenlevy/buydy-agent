@@ -1,0 +1,27 @@
+{
+  "name": "@buydy/cl-table",
+  "version": "1.0.0",
+  "description": "Table component for Buydy web applications",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./render": "./src/renderDataTable.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "yarn test"
+  },
+  "keywords": [
+    "table",
+    "components",
+    "client",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  }
+}

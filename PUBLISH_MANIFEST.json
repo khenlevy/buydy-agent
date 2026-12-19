@@ -1,0 +1,117 @@
+{
+  "sourceSha": "fe7ffa7197a6fb6311ca9429802d7929f2348b3f",
+  "packages": [
+    {
+      "name": "@buydy/app-agent-cron",
+      "version": "1.0.0",
+      "path": "apps/app-agent-cron"
+    },
+    {
+      "name": "@buydy/app-agent-web",
+      "version": "1.0.0",
+      "path": "apps/app-agent-web"
+    },
+    {
+      "name": "@buydy/cl-status-pill",
+      "version": "1.0.0",
+      "path": "packages/client/cl-status-pill"
+    },
+    {
+      "name": "@buydy/cl-table",
+      "version": "1.0.0",
+      "path": "packages/client/cl-table"
+    },
+    {
+      "name": "@buydy/iso-business-types",
+      "version": "1.0.0",
+      "path": "packages/iso/iso-business-types"
+    },
+    {
+      "name": "@buydy/iso-js",
+      "version": "1.0.0",
+      "path": "packages/iso/iso-js"
+    },
+    {
+      "name": "@buydy/iso-opening-hours",
+      "version": "1.0.0",
+      "path": "packages/iso/iso-opening-hours"
+    },
+    {
+      "name": "@buydy/se-agent",
+      "version": "1.0.0",
+      "path": "packages/server/se-agent"
+    },
+    {
+      "name": "@buydy/se-agent-gateway",
+      "version": "1.0.0",
+      "path": "packages/server/se-agent-gateway"
+    },
+    {
+      "name": "@buydy/se-agent-profile",
+      "version": "0.1.0",
+      "path": "packages/server/se-agent-profile"
+    },
+    {
+      "name": "@buydy/se-anthropic",
+      "version": "1.0.0",
+      "path": "packages/server/se-anthropic"
+    },
+    {
+      "name": "@buydy/se-bybit",
+      "version": "1.0.0",
+      "path": "packages/server/se-bybit"
+    },
+    {
+      "name": "@buydy/se-etf-catalog",
+      "version": "1.0.0",
+      "path": "packages/server/se-etf-catalog"
+    },
+    {
+      "name": "@buydy/se-ibkr",
+      "version": "1.0.0",
+      "path": "packages/server/se-ibkr"
+    },
+    {
+      "name": "@buydy/se-index-catalog",
+      "version": "1.0.0",
+      "path": "packages/server/se-index-catalog"
+    },
+    {
+      "name": "@buydy/se-logger",
+      "version": "1.0.0",
+      "path": "packages/server/se-logger"
+    },
+    {
+      "name": "@buydy/se-mongo",
+      "version": "1.0.0",
+      "path": "packages/server/se-mongo"
+    },
+    {
+      "name": "@buydy/se-ollama",
+      "version": "1.0.0",
+      "path": "packages/server/se-ollama"
+    },
+    {
+      "name": "@buydy/se-openai",
+      "version": "1.0.0",
+      "path": "packages/server/se-openai"
+    },
+    {
+      "name": "@buydy/se-request-context",
+      "version": "1.0.0",
+      "path": "packages/server/se-request-context"
+    },
+    {
+      "name": "@buydy/se-scheduler",
+      "version": "1.0.0",
+      "path": "packages/server/se-scheduler"
+    }
+  ],
+  "gates": {
+    "graph": "pass",
+    "ast": "pass",
+    "symlink": "pass",
+    "secrets": "pass",
+    "install": "pass"
+  }
+}

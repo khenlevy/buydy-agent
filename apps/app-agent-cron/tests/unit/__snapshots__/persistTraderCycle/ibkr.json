@@ -1,0 +1,258 @@
+{
+  "name": "ibkr",
+  "returned": {
+    "cycleId": "1",
+    "memory": {
+      "userId": "snapshot-owner",
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "cycleCount": 6,
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": "DU2",
+        "cash": 20000,
+        "equity": 50000,
+        "buyingPower": 40000,
+        "deployedPct": 0.2,
+        "positionCount": 1
+      },
+      "peakEquityUsd": 50000,
+      "drawdownPct": null,
+      "halt": {
+        "active": true,
+        "reason": "ibkr_expired",
+        "until": null
+      },
+      "openPositions": [
+        {
+          "symbol": "KEEP.US",
+          "qty": 4,
+          "avgCost": 25
+        }
+      ],
+      "openOrders": [
+        {
+          "symbol": "KEEP.US",
+          "side": "BUY",
+          "qty": 1,
+          "lmt": 24,
+          "status": "working"
+        }
+      ],
+      "lastCycleSummary": "Pass ended (quota_tokens_exceeded). Investigating NEXT.US. Tools: get_company_disclosures KEEP.US; screen_stocks_heatmap top-triage-6m. Do not request the saved filings for KEEP.US again. Research NEXT.US.",
+      "lastActions": [],
+      "scorecard": {
+        "previews": 0,
+        "places": 0,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "lessons": [],
+      "nextFocus": "Do not request the saved filings for KEEP.US again. Research NEXT.US.",
+      "pendingCatalogNeed": null,
+      "investigating": "NEXT.US",
+      "trail": [
+        {
+          "tool": "get_company_disclosures",
+          "symbol": "KEEP.US",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "screen_stocks_heatmap",
+          "symbol": null,
+          "viewId": "top-triage-6m",
+          "ok": false
+        }
+      ],
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": 50000
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": "ibkr-paper",
+      "positionsVerified": false
+    },
+    "halt": {
+      "active": true,
+      "reason": "ibkr_expired",
+      "until": null,
+      "drawdownPct": null,
+      "dailyLossUsd": null
+    },
+    "bookIntegrity": null,
+    "settledTheses": []
+  },
+  "memory": [
+    {
+      "userId": "snapshot-owner",
+      "cycleCount": 6,
+      "brokerKind": "ibkr-paper",
+      "positionsVerified": false,
+      "ibkr": {
+        "accountId": "DU2",
+        "cash": 20000,
+        "equity": 50000,
+        "buyingPower": 40000,
+        "deployedPct": 0.2,
+        "positionCount": 1
+      },
+      "openPositions": [
+        {
+          "symbol": "KEEP.US",
+          "qty": 4,
+          "avgCost": 25
+        }
+      ],
+      "openOrders": [
+        {
+          "symbol": "KEEP.US",
+          "side": "BUY",
+          "qty": 1,
+          "lmt": 24,
+          "status": "working"
+        }
+      ],
+      "nextFocus": "Do not request the saved filings for KEEP.US again. Research NEXT.US.",
+      "investigating": "NEXT.US",
+      "trail": [
+        {
+          "tool": "get_company_disclosures",
+          "symbol": "KEEP.US",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "screen_stocks_heatmap",
+          "symbol": null,
+          "viewId": "top-triage-6m",
+          "ok": false
+        }
+      ],
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "playbookId": "continuous-paper-loop",
+      "peakEquityUsd": 50000,
+      "drawdownPct": null,
+      "halt": {
+        "active": true,
+        "reason": "ibkr_expired",
+        "until": null
+      },
+      "lastCycleSummary": "Pass ended (quota_tokens_exceeded). Investigating NEXT.US. Tools: get_company_disclosures KEEP.US; screen_stocks_heatmap top-triage-6m. Do not request the saved filings for KEEP.US again. Research NEXT.US.",
+      "lastActions": [],
+      "scorecard": {
+        "previews": 0,
+        "places": 0,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "lessons": [],
+      "pendingCatalogNeed": null,
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": 50000
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      }
+    }
+  ],
+  "journal": [
+    {
+      "userId": "snapshot-owner",
+      "kind": "cycle",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": null,
+      "ibkrOrderId": null,
+      "payload": {
+        "playbookId": "continuous-paper-loop",
+        "durationMs": 4321,
+        "toolNames": [
+          "get_company_disclosures",
+          "screen_stocks_heatmap"
+        ],
+        "stopReason": "quota_tokens_exceeded",
+        "compactSummary": "Pass ended (quota_tokens_exceeded). Investigating NEXT.US. Tools: get_company_disclosures KEEP.US; screen_stocks_heatmap top-triage-6m. Do not request the saved filings for KEEP.US again. Research NEXT.US.",
+        "equity": 50000,
+        "cash": 20000,
+        "halt": {
+          "active": true,
+          "reason": "ibkr_expired",
+          "until": null,
+          "drawdownPct": null,
+          "dailyLossUsd": null
+        },
+        "usage": null,
+        "allowOrderPlacement": false,
+        "archetype": null,
+        "exchange": null,
+        "sector": null,
+        "industry": null
+      }
+    }
+  ],
+  "files": {
+    "picks": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "opportunities": [],
+      "dropped": null
+    },
+    "book": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "positions": [
+        {
+          "symbol": "KEEP.US",
+          "qty": 4,
+          "avg": 25,
+          "buys": null
+        }
+      ],
+      "orders": [
+        {
+          "symbol": "KEEP.US",
+          "side": "BUY",
+          "qty": 1,
+          "limit": 24,
+          "status": "working"
+        }
+      ],
+      "candidates": [],
+      "sales": [],
+      "readiness": null,
+      "source": {
+        "brokerMode": null,
+        "accountId": null,
+        "realMoney": false
+      },
+      "account": null
+    },
+    "problems": null
+  }
+}

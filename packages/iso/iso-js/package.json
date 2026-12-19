@@ -1,0 +1,20 @@
+{
+  "name": "@buydy/iso-js",
+  "version": "1.0.0",
+  "description": "Isomorphic JavaScript utility functions",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "npx vitest run tests/unit",
+    "test:unit": "npx vitest run tests/unit",
+    "test:coverage": "vitest run tests/unit --coverage"
+  },
+  "keywords": [
+    "utilities",
+    "javascript",
+    "isomorphic",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT"
+}

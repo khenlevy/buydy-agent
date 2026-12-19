@@ -1,0 +1,202 @@
+{
+  "name": "cut",
+  "returned": {
+    "cycleId": "1",
+    "memory": {
+      "userId": "snapshot-owner",
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "cycleCount": 2,
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": null,
+        "cash": null,
+        "equity": null,
+        "buyingPower": null,
+        "deployedPct": 0,
+        "positionCount": 0
+      },
+      "peakEquityUsd": null,
+      "drawdownPct": 0,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openPositions": [],
+      "openOrders": [],
+      "lastCycleSummary": "Pass ended (quota_tool_calls_exceeded). Investigating none. Tools: get_trader_memory. Keep this focus.",
+      "lastActions": [],
+      "scorecard": {
+        "previews": 0,
+        "places": 0,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "lessons": [],
+      "nextFocus": "Keep this focus.",
+      "pendingCatalogNeed": null,
+      "investigating": null,
+      "trail": [
+        {
+          "tool": "get_trader_memory",
+          "symbol": null,
+          "viewId": null,
+          "ok": true
+        }
+      ],
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": null
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": null,
+      "positionsVerified": true
+    },
+    "halt": {
+      "active": false,
+      "reason": "none",
+      "until": null,
+      "drawdownPct": 0,
+      "dailyLossUsd": 0
+    },
+    "bookIntegrity": null,
+    "settledTheses": []
+  },
+  "memory": [
+    {
+      "userId": "snapshot-owner",
+      "cycleCount": 2,
+      "nextFocus": "Keep this focus.",
+      "lessons": [],
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": null,
+        "cash": null,
+        "equity": null,
+        "buyingPower": null,
+        "deployedPct": 0,
+        "positionCount": 0
+      },
+      "peakEquityUsd": null,
+      "drawdownPct": 0,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openPositions": [],
+      "openOrders": [],
+      "lastCycleSummary": "Pass ended (quota_tool_calls_exceeded). Investigating none. Tools: get_trader_memory. Keep this focus.",
+      "lastActions": [],
+      "scorecard": {
+        "previews": 0,
+        "places": 0,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "pendingCatalogNeed": null,
+      "investigating": null,
+      "trail": [
+        {
+          "tool": "get_trader_memory",
+          "symbol": null,
+          "viewId": null,
+          "ok": true
+        }
+      ],
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": null
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": null,
+      "positionsVerified": true
+    }
+  ],
+  "journal": [
+    {
+      "userId": "snapshot-owner",
+      "kind": "cycle",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": null,
+      "ibkrOrderId": null,
+      "payload": {
+        "playbookId": "continuous-paper-loop",
+        "durationMs": 4321,
+        "toolNames": [
+          "get_trader_memory"
+        ],
+        "stopReason": "quota_tool_calls_exceeded",
+        "compactSummary": "Pass ended (quota_tool_calls_exceeded). Investigating none. Tools: get_trader_memory. Keep this focus.",
+        "equity": null,
+        "cash": null,
+        "halt": {
+          "active": false,
+          "reason": "none",
+          "until": null,
+          "drawdownPct": 0,
+          "dailyLossUsd": 0
+        },
+        "usage": null,
+        "allowOrderPlacement": false,
+        "archetype": null,
+        "exchange": null,
+        "sector": null,
+        "industry": null
+      }
+    }
+  ],
+  "files": {
+    "picks": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "opportunities": [],
+      "dropped": null
+    },
+    "book": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "positions": [],
+      "orders": [],
+      "candidates": [],
+      "sales": [],
+      "readiness": null,
+      "source": {
+        "brokerMode": null,
+        "accountId": null,
+        "realMoney": false
+      },
+      "account": null
+    },
+    "problems": null
+  }
+}

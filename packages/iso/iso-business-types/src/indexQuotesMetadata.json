@@ -1,0 +1,1949 @@
+{
+  "GSPC.INDX": {
+    "shortDescription": "S&P 500",
+    "country": "United States",
+    "continent": "Americas",
+    "exchange": "INDX",
+    "exchangeName": "US Major Indexes",
+    "timezone": "America/New_York",
+    "marketCode": "US",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SP500:INDEXSP?hl=en",
+    "etfProxies": [
+      {
+        "name": "SPDR S&P 500 ETF Trust",
+        "symbol": "SPY.US",
+        "yahooSymbol": "SPY",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SPY:NYSE?hl=en"
+      },
+      {
+        "name": "iShares Core S&P 500 ETF",
+        "symbol": "IVV.US",
+        "yahooSymbol": "IVV",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IVV:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "DJI.INDX": {
+    "shortDescription": "Dow Jones Industrial Average",
+    "country": "United States",
+    "continent": "Americas",
+    "exchange": "INDX",
+    "exchangeName": "US Major Indexes",
+    "timezone": "America/New_York",
+    "marketCode": "US",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/.DJI:INDEXDJX?hl=en",
+    "etfProxies": [
+      {
+        "name": "SPDR Dow Jones Industrial Average ETF",
+        "symbol": "DIA.US",
+        "yahooSymbol": "DIA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/DIA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares Dow Jones U.S. ETF",
+        "symbol": "IYY.US",
+        "yahooSymbol": "IYY",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IYY:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "IXIC.INDX": {
+    "shortDescription": "NASDAQ Composite",
+    "country": "United States",
+    "continent": "Americas",
+    "exchange": "INDX",
+    "exchangeName": "US Major Indexes",
+    "timezone": "America/New_York",
+    "marketCode": "US",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/.IXIC:COMP?hl=en",
+    "etfProxies": [
+      {
+        "name": "Invesco QQQ Trust",
+        "symbol": "QQQ.US",
+        "yahooSymbol": "QQQ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/QQQ:NASDAQ?hl=en"
+      },
+      {
+        "name": "Invesco NASDAQ 100 ETF",
+        "symbol": "QQQM.US",
+        "yahooSymbol": "QQQM",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/QQQM:NASDAQ?hl=en"
+      }
+    ]
+  },
+  "RUT.INDX": {
+    "shortDescription": "Russell 2000",
+    "country": "United States",
+    "continent": "Americas",
+    "exchange": "INDX",
+    "exchangeName": "US Major Indexes",
+    "timezone": "America/New_York",
+    "marketCode": "US",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/RUT:INDEXRUSSELL?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares Russell 2000 ETF",
+        "symbol": "IWM.US",
+        "yahooSymbol": "IWM",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IWM:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Vanguard Russell 2000 ETF",
+        "symbol": "VTWO.US",
+        "yahooSymbol": "VTWO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/VTWO:NASDAQ?hl=en"
+      }
+    ]
+  },
+  "UKX.INDX": {
+    "shortDescription": "FTSE 100",
+    "country": "United Kingdom",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "LSE",
+    "exchangeName": "London Stock Exchange",
+    "timezone": "Europe/London",
+    "marketCode": "GB",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/UKX:INDEXFTSE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares Core FTSE 100 UCITS ETF",
+        "symbol": "ISF.L",
+        "yahooSymbol": "ISF.L",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ISF:LON?hl=en"
+      },
+      {
+        "name": "Vanguard FTSE 100 UCITS ETF",
+        "symbol": "VUKE.L",
+        "yahooSymbol": "VUKE.L",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/VUKE:LON?hl=en"
+      }
+    ]
+  },
+  "IETP.INDX": {
+    "shortDescription": "ISEQ 20",
+    "country": "Ireland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "IR",
+    "exchangeName": "Euronext Dublin",
+    "timezone": "Europe/Dublin",
+    "marketCode": "IE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ISEQ20:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Ireland ETF",
+        "symbol": "EIRL.US",
+        "yahooSymbol": "EIRL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EIRL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Ireland ETF",
+        "symbol": "FLIE.US",
+        "yahooSymbol": "FLIE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLIE:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "FCHI.INDX": {
+    "shortDescription": "CAC 40 (price)",
+    "country": "France",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "PA",
+    "exchangeName": "Euronext Paris",
+    "timezone": "Europe/Paris",
+    "marketCode": "FR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FCHI:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI France ETF",
+        "symbol": "EWQ.US",
+        "yahooSymbol": "EWQ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWQ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Amundi CAC 40 UCITS ETF",
+        "symbol": "CAC.PA",
+        "yahooSymbol": "CAC.PA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CAC:EPA?hl=en"
+      }
+    ]
+  },
+  "CACLG.INDX": {
+    "shortDescription": "CAC Large 60",
+    "country": "France",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "PA",
+    "exchangeName": "Euronext Paris",
+    "timezone": "Europe/Paris",
+    "marketCode": "FR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CACLG:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI France ETF",
+        "symbol": "EWQ.US",
+        "yahooSymbol": "EWQ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWQ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "SPDR EURO STOXX 50 ETF",
+        "symbol": "FEZ.US",
+        "yahooSymbol": "FEZ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FEZ:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "CACMD.INDX": {
+    "shortDescription": "CAC Mid 60",
+    "country": "France",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "PA",
+    "exchangeName": "Euronext Paris",
+    "timezone": "Europe/Paris",
+    "marketCode": "FR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CACMD:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI France ETF",
+        "symbol": "EWQ.US",
+        "yahooSymbol": "EWQ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWQ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares Europe ETF",
+        "symbol": "IEV.US",
+        "yahooSymbol": "IEV",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IEV:NYSEARCA?hl=en"
+      }
+    ],
+    "yahooSymbol": "^CM100"
+  },
+  "CACT.INDX": {
+    "shortDescription": "CAC All-Tradable",
+    "country": "France",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "PA",
+    "exchangeName": "Euronext Paris",
+    "timezone": "Europe/Paris",
+    "marketCode": "FR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CACT:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI France ETF",
+        "symbol": "EWQ.US",
+        "yahooSymbol": "EWQ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWQ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "SPDR EURO STOXX 50 ETF",
+        "symbol": "FEZ.US",
+        "yahooSymbol": "FEZ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FEZ:NYSEARCA?hl=en"
+      }
+    ],
+    "yahooSymbol": "^SBF250"
+  },
+  "AEX.INDX": {
+    "shortDescription": "AEX",
+    "country": "Netherlands",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "AS",
+    "exchangeName": "Euronext Amsterdam",
+    "timezone": "Europe/Amsterdam",
+    "marketCode": "NL",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/AEX:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Netherlands ETF",
+        "symbol": "EWN.US",
+        "yahooSymbol": "EWN",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWN:NYSEARCA?hl=en"
+      },
+      {
+        "name": "VanEck AEX UCITS ETF",
+        "symbol": "TDT.AS",
+        "yahooSymbol": "TDT.AS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TDT:AMS?hl=en"
+      }
+    ]
+  },
+  "AMX.INDX": {
+    "shortDescription": "AMX Midkap",
+    "country": "Netherlands",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "AS",
+    "exchangeName": "Euronext Amsterdam",
+    "timezone": "Europe/Amsterdam",
+    "marketCode": "NL",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/AMX:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Netherlands ETF",
+        "symbol": "EWN.US",
+        "yahooSymbol": "EWN",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWN:NYSEARCA?hl=en"
+      },
+      {
+        "name": "VanEck AEX UCITS ETF",
+        "symbol": "TDT.AS",
+        "yahooSymbol": "TDT.AS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TDT:AMS?hl=en"
+      }
+    ]
+  },
+  "ASCX.INDX": {
+    "shortDescription": "AScX",
+    "country": "Netherlands",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "AS",
+    "exchangeName": "Euronext Amsterdam",
+    "timezone": "Europe/Amsterdam",
+    "marketCode": "NL",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ASCX:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Netherlands ETF",
+        "symbol": "EWN.US",
+        "yahooSymbol": "EWN",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWN:NYSEARCA?hl=en"
+      },
+      {
+        "name": "VanEck AEX UCITS ETF",
+        "symbol": "TDT.AS",
+        "yahooSymbol": "TDT.AS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TDT:AMS?hl=en"
+      }
+    ]
+  },
+  "GDAXI.INDX": {
+    "shortDescription": "DAX (total return)",
+    "country": "Germany",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "XETRA",
+    "exchangeName": "XETRA",
+    "timezone": "Europe/Berlin",
+    "marketCode": "DE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/DAX:INDEXDB?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares Core DAX UCITS ETF",
+        "symbol": "EXS1.DE",
+        "yahooSymbol": "EXS1.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EXS1:ETR?hl=en"
+      },
+      {
+        "name": "Xtrackers DAX UCITS ETF",
+        "symbol": "XDAX.DE",
+        "yahooSymbol": "XDAX.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XDAX:ETR?hl=en"
+      }
+    ]
+  },
+  "CDAXX.INDX": {
+    "shortDescription": "CDAX",
+    "country": "Germany",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "XETRA",
+    "exchangeName": "XETRA",
+    "timezone": "Europe/Berlin",
+    "marketCode": "DE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CDAX:INDEXDB?hl=en",
+    "etfProxies": [
+      {
+        "name": "Xtrackers Germany CDAX UCITS ETF",
+        "symbol": "XDAX.DE",
+        "yahooSymbol": "XDAX.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XDAX:ETR?hl=en"
+      },
+      {
+        "name": "iShares MSCI Germany ETF",
+        "symbol": "EWG.US",
+        "yahooSymbol": "EWG",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWG:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "MDAXI.INDX": {
+    "shortDescription": "MDAX",
+    "country": "Germany",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "XETRA",
+    "exchangeName": "XETRA",
+    "timezone": "Europe/Berlin",
+    "marketCode": "DE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/MDAX:INDEXDB?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MDAX UCITS ETF (DE)",
+        "symbol": "EXMD.DE",
+        "yahooSymbol": "EXMD.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EXMD:ETR?hl=en"
+      },
+      {
+        "name": "Xtrackers MDAX UCITS ETF",
+        "symbol": "XMDA.DE",
+        "yahooSymbol": "XMDA.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XMDA:ETR?hl=en"
+      }
+    ]
+  },
+  "SDAXI.INDX": {
+    "shortDescription": "SDAX",
+    "country": "Germany",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "XETRA",
+    "exchangeName": "XETRA",
+    "timezone": "Europe/Berlin",
+    "marketCode": "DE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SDAX:INDEXDB?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares SDAX UCITS ETF",
+        "symbol": "EXSD.DE",
+        "yahooSymbol": "EXSD.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EXSD:ETR?hl=en"
+      },
+      {
+        "name": "Xtrackers SDAX UCITS ETF",
+        "symbol": "XS7D.DE",
+        "yahooSymbol": "XS7D.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XS7D:ETR?hl=en"
+      }
+    ]
+  },
+  "TECDAX.INDX": {
+    "shortDescription": "TecDAX",
+    "country": "Germany",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "XETRA",
+    "exchangeName": "XETRA",
+    "timezone": "Europe/Berlin",
+    "marketCode": "DE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TECDAX:INDEXDB?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares TecDAX UCITS ETF",
+        "symbol": "EXXT.DE",
+        "yahooSymbol": "EXXT.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EXXT:ETR?hl=en"
+      },
+      {
+        "name": "Xtrackers TecDAX UCITS ETF",
+        "symbol": "XTXD.DE",
+        "yahooSymbol": "XTXD.DE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XTXD:ETR?hl=en"
+      }
+    ]
+  },
+  "FTSEMIB.INDX": {
+    "shortDescription": "FTSE MIB",
+    "country": "Italy",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "MI",
+    "exchangeName": "Borsa Italiana",
+    "timezone": "Europe/Rome",
+    "marketCode": "IT",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FTSEMIB:MIL?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Italy ETF",
+        "symbol": "EWI.US",
+        "yahooSymbol": "EWI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWI:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares FTSE MIB UCITS ETF",
+        "symbol": "IMIB.MI",
+        "yahooSymbol": "IMIB.MI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IMIB:MIL?hl=en"
+      }
+    ]
+  },
+  "SSMI.INDX": {
+    "shortDescription": "Swiss Market Index",
+    "country": "Switzerland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "SW",
+    "exchangeName": "SIX Swiss Exchange",
+    "timezone": "Europe/Zurich",
+    "marketCode": "CH",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SSMI:SWX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Switzerland ETF",
+        "symbol": "EWL.US",
+        "yahooSymbol": "EWL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "UBS ETF SMI",
+        "symbol": "SMI.SW",
+        "yahooSymbol": "SMI.SW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SMI:SWX?hl=en"
+      }
+    ]
+  },
+  "SSHI.INDX": {
+    "shortDescription": "Swiss Performance Index",
+    "country": "Switzerland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "SW",
+    "exchangeName": "SIX Swiss Exchange",
+    "timezone": "Europe/Zurich",
+    "marketCode": "CH",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SPI:SWX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Switzerland ETF",
+        "symbol": "EWL.US",
+        "yahooSymbol": "EWL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "UBS ETF SPI",
+        "symbol": "SPI.SW",
+        "yahooSymbol": "SPI.SW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SPI:SWX?hl=en"
+      }
+    ]
+  },
+  "SLI.INDX": {
+    "shortDescription": "Swiss Leader Index",
+    "country": "Switzerland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "SW",
+    "exchangeName": "SIX Swiss Exchange",
+    "timezone": "Europe/Zurich",
+    "marketCode": "CH",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SLI:SWX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Switzerland ETF",
+        "symbol": "EWL.US",
+        "yahooSymbol": "EWL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "UBS ETF SLI",
+        "symbol": "SLI.SW",
+        "yahooSymbol": "SLI.SW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SLI:SWX?hl=en"
+      }
+    ],
+    "yahooSymbol": "SLI.SW"
+  },
+  "SMIM.INDX": {
+    "shortDescription": "Swiss Mid Cap Index",
+    "country": "Switzerland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "SW",
+    "exchangeName": "SIX Swiss Exchange",
+    "timezone": "Europe/Zurich",
+    "marketCode": "CH",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SMIM:SWX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Switzerland ETF",
+        "symbol": "EWL.US",
+        "yahooSymbol": "EWL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "UBS ETF SMIM",
+        "symbol": "SMIM.SW",
+        "yahooSymbol": "SMIM.SW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SMIM:SWX?hl=en"
+      }
+    ]
+  },
+  "OMXC25.INDX": {
+    "shortDescription": "OMX Copenhagen 25",
+    "country": "Denmark",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "CO",
+    "exchangeName": "Copenhagen Exchange",
+    "timezone": "Europe/Copenhagen",
+    "marketCode": "DK",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXC25:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Denmark ETF",
+        "symbol": "EDEN.US",
+        "yahooSymbol": "EDEN",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EDEN:NYSEARCA?hl=en"
+      },
+      {
+        "name": "XACT OMXC25 UCITS ETF",
+        "symbol": "XACT-OMXC25.ST",
+        "yahooSymbol": "XACT-OMXC25.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XACT-OMXC25:STO?hl=en"
+      }
+    ]
+  },
+  "OMXCPI.INDX": {
+    "shortDescription": "OMX Copenhagen All Share PI",
+    "country": "Denmark",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "CO",
+    "exchangeName": "Copenhagen Exchange",
+    "timezone": "Europe/Copenhagen",
+    "marketCode": "DK",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXCPI:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Denmark ETF",
+        "symbol": "EDEN.US",
+        "yahooSymbol": "EDEN",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EDEN:NYSEARCA?hl=en"
+      },
+      {
+        "name": "XACT OMXC25 UCITS ETF",
+        "symbol": "XACT-OMXC25.ST",
+        "yahooSymbol": "XACT-OMXC25.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XACT-OMXC25:STO?hl=en"
+      }
+    ]
+  },
+  "OMXCGI.INDX": {
+    "shortDescription": "OMX Copenhagen All Share GI",
+    "country": "Denmark",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "CO",
+    "exchangeName": "Copenhagen Exchange",
+    "timezone": "Europe/Copenhagen",
+    "marketCode": "DK",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXCGI:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Denmark ETF",
+        "symbol": "EDEN.US",
+        "yahooSymbol": "EDEN",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EDEN:NYSEARCA?hl=en"
+      },
+      {
+        "name": "XACT OMXC25 UCITS ETF",
+        "symbol": "XACT-OMXC25.ST",
+        "yahooSymbol": "XACT-OMXC25.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XACT-OMXC25:STO?hl=en"
+      }
+    ]
+  },
+  "OSEBX.INDX": {
+    "shortDescription": "Oslo Benchmark",
+    "country": "Norway",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "OL",
+    "exchangeName": "Oslo Stock Exchange",
+    "timezone": "Europe/Oslo",
+    "marketCode": "NO",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OSEBX:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "Global X MSCI Norway ETF",
+        "symbol": "NORW.US",
+        "yahooSymbol": "NORW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/NORW:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares MSCI Norway ETF (Stockholm)",
+        "symbol": "ENOR.ST",
+        "yahooSymbol": "ENOR.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ENOR:STO?hl=en"
+      }
+    ]
+  },
+  "OBX.OL": {
+    "shortDescription": "OBX (total return)",
+    "country": "Norway",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "OL",
+    "exchangeName": "Oslo Stock Exchange",
+    "timezone": "Europe/Oslo",
+    "marketCode": "NO",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OBX:OSL?hl=en",
+    "etfProxies": [
+      {
+        "name": "Global X MSCI Norway ETF",
+        "symbol": "NORW.US",
+        "yahooSymbol": "NORW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/NORW:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares MSCI Norway ETF (Stockholm)",
+        "symbol": "ENOR.ST",
+        "yahooSymbol": "ENOR.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ENOR:STO?hl=en"
+      }
+    ]
+  },
+  "BVSP.INDX": {
+    "shortDescription": "Ibovespa",
+    "country": "Brazil",
+    "continent": "Americas",
+    "exchange": "SA",
+    "exchangeName": "Sao Paulo Exchange",
+    "timezone": "America/Sao_Paulo",
+    "marketCode": "BR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/BVSP:INDEXBVMF?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Brazil ETF",
+        "symbol": "EWZ.US",
+        "yahooSymbol": "EWZ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWZ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Brazil ETF",
+        "symbol": "FLBR.US",
+        "yahooSymbol": "FLBR",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLBR:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "IBX50.INDX": {
+    "shortDescription": "IBrX 50",
+    "country": "Brazil",
+    "continent": "Americas",
+    "exchange": "SA",
+    "exchangeName": "Sao Paulo Exchange",
+    "timezone": "America/Sao_Paulo",
+    "marketCode": "BR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IBX50:INDEXBVMF?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Brazil ETF",
+        "symbol": "EWZ.US",
+        "yahooSymbol": "EWZ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWZ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Brazil ETF",
+        "symbol": "FLBR.US",
+        "yahooSymbol": "FLBR",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLBR:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "IBRA.SA": {
+    "shortDescription": "Indice Brasil Amplo",
+    "country": "Brazil",
+    "continent": "Americas",
+    "exchange": "SA",
+    "exchangeName": "Sao Paulo Exchange",
+    "timezone": "America/Sao_Paulo",
+    "marketCode": "BR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IBRA:INDEXBVMF?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Brazil ETF",
+        "symbol": "EWZ.US",
+        "yahooSymbol": "EWZ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWZ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Brazil ETF",
+        "symbol": "FLBR.US",
+        "yahooSymbol": "FLBR",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLBR:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "MLCX.SA": {
+    "shortDescription": "MidLarge Cap Index",
+    "country": "Brazil",
+    "continent": "Americas",
+    "exchange": "SA",
+    "exchangeName": "Sao Paulo Exchange",
+    "timezone": "America/Sao_Paulo",
+    "marketCode": "BR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/MLCX:INDEXBVMF?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Brazil ETF",
+        "symbol": "EWZ.US",
+        "yahooSymbol": "EWZ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWZ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Brazil ETF",
+        "symbol": "FLBR.US",
+        "yahooSymbol": "FLBR",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLBR:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "SSEC.INDX": {
+    "shortDescription": "Shanghai Composite",
+    "country": "China",
+    "continent": "Asia-Pacific",
+    "exchange": "SHG",
+    "exchangeName": "Shanghai and Shenzhen",
+    "timezone": "Asia/Shanghai",
+    "marketCode": "CN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/000001:SHA?hl=en",
+    "etfProxies": [
+      {
+        "name": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+        "symbol": "ASHR.US",
+        "yahooSymbol": "ASHR",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ASHR:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares MSCI China ETF",
+        "symbol": "MCHI.US",
+        "yahooSymbol": "MCHI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/MCHI:NASDAQ?hl=en"
+      }
+    ]
+  },
+  "399001.SHE": {
+    "shortDescription": "Shenzhen Component",
+    "country": "China",
+    "continent": "Asia-Pacific",
+    "exchange": "SHG",
+    "exchangeName": "Shanghai and Shenzhen",
+    "timezone": "Asia/Shanghai",
+    "marketCode": "CN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/399001:SHE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI China ETF",
+        "symbol": "MCHI.US",
+        "yahooSymbol": "MCHI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/MCHI:NASDAQ?hl=en"
+      },
+      {
+        "name": "KraneShares CSI China Internet ETF",
+        "symbol": "KWEB.US",
+        "yahooSymbol": "KWEB",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/KWEB:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "CSI300.INDX": {
+    "shortDescription": "CSI 300",
+    "country": "China",
+    "continent": "Asia-Pacific",
+    "exchange": "SHG",
+    "exchangeName": "Shanghai and Shenzhen",
+    "timezone": "Asia/Shanghai",
+    "marketCode": "CN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/000300:SHA?hl=en",
+    "etfProxies": [
+      {
+        "name": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+        "symbol": "ASHR.US",
+        "yahooSymbol": "ASHR",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ASHR:NYSEARCA?hl=en"
+      },
+      {
+        "name": "CSOP FTSE China A50 ETF",
+        "symbol": "2822.HK",
+        "yahooSymbol": "2822.HK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/2822:HKG?hl=en"
+      }
+    ]
+  },
+  "CSI500.INDX": {
+    "shortDescription": "CSI 500",
+    "country": "China",
+    "continent": "Asia-Pacific",
+    "exchange": "SHG",
+    "exchangeName": "Shanghai and Shenzhen",
+    "timezone": "Asia/Shanghai",
+    "marketCode": "CN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/000905:SHA?hl=en",
+    "etfProxies": [
+      {
+        "name": "Xtrackers Harvest CSI 500 China A-Shares ETF",
+        "symbol": "ASHS.US",
+        "yahooSymbol": "ASHS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ASHS:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares MSCI China ETF",
+        "symbol": "MCHI.US",
+        "yahooSymbol": "MCHI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/MCHI:NASDAQ?hl=en"
+      }
+    ]
+  },
+  "N225.INDX": {
+    "shortDescription": "Nikkei 225",
+    "country": "Japan",
+    "continent": "Asia-Pacific",
+    "exchange": "TSE",
+    "exchangeName": "Tokyo Stock Exchange",
+    "timezone": "Asia/Tokyo",
+    "marketCode": "JP",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/N225:INDEXNIKKEI?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Japan ETF",
+        "symbol": "EWJ.US",
+        "yahooSymbol": "EWJ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWJ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "NEXT FUNDS Nikkei 225 ETF",
+        "symbol": "1321.T",
+        "yahooSymbol": "1321.T",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/1321:TYO?hl=en"
+      }
+    ]
+  },
+  "TOPX.INDX": {
+    "shortDescription": "TOPIX",
+    "country": "Japan",
+    "continent": "Asia-Pacific",
+    "exchange": "TSE",
+    "exchangeName": "Tokyo Stock Exchange",
+    "timezone": "Asia/Tokyo",
+    "marketCode": "JP",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TOPIX:INDEXNIKKEI?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Japan ETF",
+        "symbol": "EWJ.US",
+        "yahooSymbol": "EWJ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWJ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "NEXT FUNDS TOPIX ETF",
+        "symbol": "1306.T",
+        "yahooSymbol": "1306.T",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/1306:TYO?hl=en"
+      }
+    ]
+  },
+  "JPXNK400.INDX": {
+    "shortDescription": "JPX-Nikkei 400",
+    "country": "Japan",
+    "continent": "Asia-Pacific",
+    "exchange": "TSE",
+    "exchangeName": "Tokyo Stock Exchange",
+    "timezone": "Asia/Tokyo",
+    "marketCode": "JP",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/JPXN:INDEXNIKKEI?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares JPX-Nikkei 400 ETF",
+        "symbol": "JPXN.US",
+        "yahooSymbol": "JPXN",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/JPXN:NYSEARCA?hl=en"
+      },
+      {
+        "name": "NEXT FUNDS Nikkei 400 ETF",
+        "symbol": "2558.T",
+        "yahooSymbol": "2558.T",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/2558:TYO?hl=en"
+      }
+    ]
+  },
+  "N300.INDX": {
+    "shortDescription": "Nikkei 300",
+    "country": "Japan",
+    "continent": "Asia-Pacific",
+    "exchange": "TSE",
+    "exchangeName": "Tokyo Stock Exchange",
+    "timezone": "Asia/Tokyo",
+    "marketCode": "JP",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/N300:INDEXNIKKEI?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Japan ETF",
+        "symbol": "EWJ.US",
+        "yahooSymbol": "EWJ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWJ:NYSEARCA?hl=en"
+      },
+      {
+        "name": "NEXT FUNDS Nikkei 300 ETF",
+        "symbol": "1330.T",
+        "yahooSymbol": "1330.T",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/1330:TYO?hl=en"
+      }
+    ]
+  },
+  "GSPTSE.INDX": {
+    "shortDescription": "S&P/TSX Composite",
+    "country": "Canada",
+    "continent": "Americas",
+    "exchange": "TO",
+    "exchangeName": "Toronto Stock Exchange",
+    "timezone": "America/Toronto",
+    "marketCode": "CA",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/GSPTSE:INDEXTSI?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Canada ETF",
+        "symbol": "EWC.US",
+        "yahooSymbol": "EWC",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWC:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares Core S&P/TSX Capped Composite ETF",
+        "symbol": "XIC.TO",
+        "yahooSymbol": "XIC.TO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XIC:TSE?hl=en"
+      }
+    ]
+  },
+  "SPTSX60.INDX": {
+    "shortDescription": "S&P/TSX 60",
+    "country": "Canada",
+    "continent": "Americas",
+    "exchange": "TO",
+    "exchangeName": "Toronto Stock Exchange",
+    "timezone": "America/Toronto",
+    "marketCode": "CA",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TX60:INDEXTSI?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares S&P/TSX 60 Index ETF",
+        "symbol": "XIU.TO",
+        "yahooSymbol": "XIU.TO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XIU:TSE?hl=en"
+      },
+      {
+        "name": "Vanguard FTSE Canada ETF",
+        "symbol": "VCE.TO",
+        "yahooSymbol": "VCE.TO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/VCE:TSE?hl=en"
+      }
+    ]
+  },
+  "SPCDNX.INDX": {
+    "shortDescription": "S&P/TSX Venture Composite",
+    "country": "Canada",
+    "continent": "Americas",
+    "exchange": "TO",
+    "exchangeName": "Toronto Stock Exchange",
+    "timezone": "America/Toronto",
+    "marketCode": "CA",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CDNX:INDEXTSI?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Canada ETF",
+        "symbol": "EWC.US",
+        "yahooSymbol": "EWC",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWC:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares Core S&P/TSX Capped Composite ETF",
+        "symbol": "XIC.TO",
+        "yahooSymbol": "XIC.TO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XIC:TSE?hl=en"
+      }
+    ]
+  },
+  "AXJO.INDX": {
+    "shortDescription": "S&P/ASX 200",
+    "country": "Australia",
+    "continent": "Asia-Pacific",
+    "exchange": "AU",
+    "exchangeName": "Australian Securities Exchange",
+    "timezone": "Australia/Sydney",
+    "marketCode": "AU",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XJO:INDEXASX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Australia ETF",
+        "symbol": "EWA.US",
+        "yahooSymbol": "EWA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "SPDR S&P/ASX 200 ETF",
+        "symbol": "STW.AX",
+        "yahooSymbol": "STW.AX",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/STW:ASX?hl=en"
+      }
+    ]
+  },
+  "AORD.INDX": {
+    "shortDescription": "All Ordinaries",
+    "country": "Australia",
+    "continent": "Asia-Pacific",
+    "exchange": "AU",
+    "exchangeName": "Australian Securities Exchange",
+    "timezone": "Australia/Sydney",
+    "marketCode": "AU",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XAT:INDEXASX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Australia ETF",
+        "symbol": "EWA.US",
+        "yahooSymbol": "EWA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Vanguard Australian Shares Index ETF",
+        "symbol": "VAS.AX",
+        "yahooSymbol": "VAS.AX",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/VAS:ASX?hl=en"
+      }
+    ]
+  },
+  "ATOI.INDX": {
+    "shortDescription": "S&P/ASX 100",
+    "country": "Australia",
+    "continent": "Asia-Pacific",
+    "exchange": "AU",
+    "exchangeName": "Australian Securities Exchange",
+    "timezone": "Australia/Sydney",
+    "marketCode": "AU",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XTO:INDEXASX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Australia ETF",
+        "symbol": "EWA.US",
+        "yahooSymbol": "EWA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "SPDR S&P/ASX 200 ETF",
+        "symbol": "STW.AX",
+        "yahooSymbol": "STW.AX",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/STW:ASX?hl=en"
+      }
+    ]
+  },
+  "AXAT.INDX": {
+    "shortDescription": "S&P/ASX All Australian 200",
+    "country": "Australia",
+    "continent": "Asia-Pacific",
+    "exchange": "AU",
+    "exchangeName": "Australian Securities Exchange",
+    "timezone": "Australia/Sydney",
+    "marketCode": "AU",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XAF:INDEXASX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Australia ETF",
+        "symbol": "EWA.US",
+        "yahooSymbol": "EWA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Vanguard Australian Shares Index ETF",
+        "symbol": "VAS.AX",
+        "yahooSymbol": "VAS.AX",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/VAS:ASX?hl=en"
+      }
+    ]
+  },
+  "IBEX.INDX": {
+    "shortDescription": "IBEX 35",
+    "country": "Spain",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "MC",
+    "exchangeName": "Bolsa de Madrid",
+    "timezone": "Europe/Madrid",
+    "marketCode": "ES",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IBEX:BME?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Spain ETF",
+        "symbol": "EWP.US",
+        "yahooSymbol": "EWP",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWP:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Xtrackers IBEX 35 UCITS ETF",
+        "symbol": "XIBE.MC",
+        "yahooSymbol": "XIBE.MC",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XIBE:BME?hl=en"
+      }
+    ]
+  },
+  "IBEXTR.INDX": {
+    "shortDescription": "IBEX Total Return",
+    "country": "Spain",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "MC",
+    "exchangeName": "Bolsa de Madrid",
+    "timezone": "Europe/Madrid",
+    "marketCode": "ES",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IBEXTR:BME?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Spain ETF",
+        "symbol": "EWP.US",
+        "yahooSymbol": "EWP",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWP:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Xtrackers IBEX 35 UCITS ETF",
+        "symbol": "XIBE.MC",
+        "yahooSymbol": "XIBE.MC",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XIBE:BME?hl=en"
+      }
+    ]
+  },
+  "OMXS30.INDX": {
+    "shortDescription": "OMX Stockholm 30",
+    "country": "Sweden",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "ST",
+    "exchangeName": "Nasdaq Stockholm",
+    "timezone": "Europe/Stockholm",
+    "marketCode": "SE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXS30:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Sweden ETF",
+        "symbol": "EWD.US",
+        "yahooSymbol": "EWD",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWD:NYSEARCA?hl=en"
+      },
+      {
+        "name": "XACT OMXS30 UCITS ETF",
+        "symbol": "XACT-OMXS30.ST",
+        "yahooSymbol": "XACT-OMXS30.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XACT-OMXS30:STO?hl=en"
+      }
+    ]
+  },
+  "OMXSPI.INDX": {
+    "shortDescription": "OMX Stockholm All Share",
+    "country": "Sweden",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "ST",
+    "exchangeName": "Nasdaq Stockholm",
+    "timezone": "Europe/Stockholm",
+    "marketCode": "SE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXSPI:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Sweden ETF",
+        "symbol": "EWD.US",
+        "yahooSymbol": "EWD",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWD:NYSEARCA?hl=en"
+      },
+      {
+        "name": "XACT OMXS30 UCITS ETF",
+        "symbol": "XACT-OMXS30.ST",
+        "yahooSymbol": "XACT-OMXS30.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XACT-OMXS30:STO?hl=en"
+      }
+    ]
+  },
+  "OMXSBGI.INDX": {
+    "shortDescription": "OMX Stockholm Benchmark GI",
+    "country": "Sweden",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "ST",
+    "exchangeName": "Nasdaq Stockholm",
+    "timezone": "Europe/Stockholm",
+    "marketCode": "SE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXSBGI:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Sweden ETF",
+        "symbol": "EWD.US",
+        "yahooSymbol": "EWD",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWD:NYSEARCA?hl=en"
+      },
+      {
+        "name": "XACT OMXS30 UCITS ETF",
+        "symbol": "XACT-OMXS30.ST",
+        "yahooSymbol": "XACT-OMXS30.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XACT-OMXS30:STO?hl=en"
+      }
+    ]
+  },
+  "OMXSMCPI.INDX": {
+    "shortDescription": "OMX Stockholm Mid Cap",
+    "country": "Sweden",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "ST",
+    "exchangeName": "Nasdaq Stockholm",
+    "timezone": "Europe/Stockholm",
+    "marketCode": "SE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXSMCPI:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Sweden ETF",
+        "symbol": "EWD.US",
+        "yahooSymbol": "EWD",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWD:NYSEARCA?hl=en"
+      },
+      {
+        "name": "XACT OMXS30 UCITS ETF",
+        "symbol": "XACT-OMXS30.ST",
+        "yahooSymbol": "XACT-OMXS30.ST",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XACT-OMXS30:STO?hl=en"
+      }
+    ]
+  },
+  "OMXH25.INDX": {
+    "shortDescription": "OMX Helsinki 25",
+    "country": "Finland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "HE",
+    "exchangeName": "Nasdaq Helsinki",
+    "timezone": "Europe/Helsinki",
+    "marketCode": "FI",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXH25:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Finland ETF",
+        "symbol": "EFNL.US",
+        "yahooSymbol": "EFNL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EFNL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Xtrackers OMX Helsinki 25 UCITS ETF",
+        "symbol": "XHEL.HE",
+        "yahooSymbol": "XHEL.HE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XHEL:HEL?hl=en"
+      }
+    ]
+  },
+  "OMXH.INDX": {
+    "shortDescription": "OMX Helsinki All Share",
+    "country": "Finland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "HE",
+    "exchangeName": "Nasdaq Helsinki",
+    "timezone": "Europe/Helsinki",
+    "marketCode": "FI",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXH:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Finland ETF",
+        "symbol": "EFNL.US",
+        "yahooSymbol": "EFNL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EFNL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Xtrackers OMX Helsinki UCITS ETF",
+        "symbol": "XHEL.HE",
+        "yahooSymbol": "XHEL.HE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XHEL:HEL?hl=en"
+      }
+    ]
+  },
+  "OMXHPI.INDX": {
+    "shortDescription": "OMX Helsinki Price Index",
+    "country": "Finland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "HE",
+    "exchangeName": "Nasdaq Helsinki",
+    "timezone": "Europe/Helsinki",
+    "marketCode": "FI",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXHPI:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Finland ETF",
+        "symbol": "EFNL.US",
+        "yahooSymbol": "EFNL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EFNL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Xtrackers OMX Helsinki UCITS ETF",
+        "symbol": "XHEL.HE",
+        "yahooSymbol": "XHEL.HE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XHEL:HEL?hl=en"
+      }
+    ]
+  },
+  "OMXHGI.INDX": {
+    "shortDescription": "OMX Helsinki General",
+    "country": "Finland",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "HE",
+    "exchangeName": "Nasdaq Helsinki",
+    "timezone": "Europe/Helsinki",
+    "marketCode": "FI",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/OMXHGI:INDEXNASDAQ?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Finland ETF",
+        "symbol": "EFNL.US",
+        "yahooSymbol": "EFNL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EFNL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Xtrackers OMX Helsinki UCITS ETF",
+        "symbol": "XHEL.HE",
+        "yahooSymbol": "XHEL.HE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/XHEL:HEL?hl=en"
+      }
+    ]
+  },
+  "BEL20.INDX": {
+    "shortDescription": "BEL 20",
+    "country": "Belgium",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "BR",
+    "exchangeName": "Euronext Brussels",
+    "timezone": "Europe/Brussels",
+    "marketCode": "BE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/BEL20:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Belgium ETF",
+        "symbol": "EWK.US",
+        "yahooSymbol": "EWK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWK:NYSEARCA?hl=en"
+      },
+      {
+        "name": "SPDR EURO STOXX 50 ETF",
+        "symbol": "FEZ.US",
+        "yahooSymbol": "FEZ",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FEZ:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "BELM.INDX": {
+    "shortDescription": "BEL Mid",
+    "country": "Belgium",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "BR",
+    "exchangeName": "Euronext Brussels",
+    "timezone": "Europe/Brussels",
+    "marketCode": "BE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/BELM:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Belgium ETF",
+        "symbol": "EWK.US",
+        "yahooSymbol": "EWK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWK:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares MSCI Europe ETF",
+        "symbol": "IEV.US",
+        "yahooSymbol": "IEV",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IEV:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "BELS.INDX": {
+    "shortDescription": "BEL Small",
+    "country": "Belgium",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "BR",
+    "exchangeName": "Euronext Brussels",
+    "timezone": "Europe/Brussels",
+    "marketCode": "BE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/BELS:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Belgium ETF",
+        "symbol": "EWK.US",
+        "yahooSymbol": "EWK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWK:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares Core MSCI Europe ETF",
+        "symbol": "IEUS.US",
+        "yahooSymbol": "IEUS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IEUS:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "BSPT.INDX": {
+    "shortDescription": "BEL All-Share Index",
+    "country": "Belgium",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "BR",
+    "exchangeName": "Euronext Brussels",
+    "timezone": "Europe/Brussels",
+    "marketCode": "BE",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/BSPT:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Belgium ETF",
+        "symbol": "EWK.US",
+        "yahooSymbol": "EWK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWK:NYSEARCA?hl=en"
+      },
+      {
+        "name": "iShares Core MSCI Europe ETF",
+        "symbol": "IEUS.US",
+        "yahooSymbol": "IEUS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/IEUS:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "ATX.INDX": {
+    "shortDescription": "Austrian Traded Index",
+    "country": "Austria",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "VI",
+    "exchangeName": "Vienna Stock Exchange",
+    "timezone": "Europe/Vienna",
+    "marketCode": "AT",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ATX:INDEXVIE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Austria ETF",
+        "symbol": "EWO.US",
+        "yahooSymbol": "EWO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWO:NYSEARCA?hl=en"
+      },
+      {
+        "name": "WisdomTree Europe SmallCap Dividend Fund",
+        "symbol": "DFE.US",
+        "yahooSymbol": "DFE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/DFE:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "ATXPRIME.INDX": {
+    "shortDescription": "ATX Prime",
+    "country": "Austria",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "VI",
+    "exchangeName": "Vienna Stock Exchange",
+    "timezone": "Europe/Vienna",
+    "marketCode": "AT",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ATXPRIME:INDEXVIE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Austria ETF",
+        "symbol": "EWO.US",
+        "yahooSymbol": "EWO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWO:NYSEARCA?hl=en"
+      },
+      {
+        "name": "WisdomTree Europe SmallCap Dividend Fund",
+        "symbol": "DFE.US",
+        "yahooSymbol": "DFE",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/DFE:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "PSI20.INDX": {
+    "shortDescription": "PSI",
+    "country": "Portugal",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "LS",
+    "exchangeName": "Euronext Lisbon",
+    "timezone": "Europe/Lisbon",
+    "marketCode": "PT",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/PSI20:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "Global X MSCI Portugal ETF",
+        "symbol": "PGAL.US",
+        "yahooSymbol": "PGAL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/PGAL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Portugal ETF",
+        "symbol": "FLPT.US",
+        "yahooSymbol": "FLPT",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLPT:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "BVLG.INDX": {
+    "shortDescription": "PSI All-Share Gross Return",
+    "country": "Portugal",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "LS",
+    "exchangeName": "Euronext Lisbon",
+    "timezone": "Europe/Lisbon",
+    "marketCode": "PT",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/BVLG:INDEXEURO?hl=en",
+    "etfProxies": [
+      {
+        "name": "Global X MSCI Portugal ETF",
+        "symbol": "PGAL.US",
+        "yahooSymbol": "PGAL",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/PGAL:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Portugal ETF",
+        "symbol": "FLPT.US",
+        "yahooSymbol": "FLPT",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLPT:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "J200.JSE": {
+    "shortDescription": "FTSE/JSE Top 40",
+    "country": "South Africa",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "JSE",
+    "exchangeName": "Johannesburg Stock Exchange",
+    "timezone": "Africa/Johannesburg",
+    "marketCode": "ZA",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/J200:JSE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI South Africa ETF",
+        "symbol": "EZA.US",
+        "yahooSymbol": "EZA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EZA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Satrix Top 40 ETF (tracks J200)",
+        "symbol": "STX40.JSE",
+        "yahooSymbol": "STX40.JO",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/STX40:JSE?hl=en"
+      }
+    ]
+  },
+  "HSI.INDX": {
+    "shortDescription": "Hang Seng Index",
+    "country": "Hong Kong",
+    "continent": "Asia-Pacific",
+    "exchange": "HK",
+    "exchangeName": "Hong Kong Exchange",
+    "timezone": "Asia/Hong_Kong",
+    "marketCode": "HK",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/HSI:INDEXHANGSENG?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Hong Kong ETF",
+        "symbol": "EWH.US",
+        "yahooSymbol": "EWH",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWH:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Tracker Fund of Hong Kong",
+        "symbol": "2800.HK",
+        "yahooSymbol": "2800.HK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/2800:HKG?hl=en"
+      }
+    ]
+  },
+  "HSCI.INDX": {
+    "shortDescription": "Hang Seng Composite",
+    "country": "Hong Kong",
+    "continent": "Asia-Pacific",
+    "exchange": "HK",
+    "exchangeName": "Hong Kong Exchange",
+    "timezone": "Asia/Hong_Kong",
+    "marketCode": "HK",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/HSCI:INDEXHANGSENG?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Hong Kong ETF",
+        "symbol": "EWH.US",
+        "yahooSymbol": "EWH",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWH:NYSEARCA?hl=en"
+      },
+      {
+        "name": "CSOP Hang Seng Index ETF",
+        "symbol": "3032.HK",
+        "yahooSymbol": "3032.HK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/3032:HKG?hl=en"
+      }
+    ]
+  },
+  "HSCE.INDX": {
+    "shortDescription": "Hang Seng China Enterprises",
+    "country": "Hong Kong",
+    "continent": "Asia-Pacific",
+    "exchange": "HK",
+    "exchangeName": "Hong Kong Exchange",
+    "timezone": "Asia/Hong_Kong",
+    "marketCode": "HK",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/HSCE:INDEXHANGSENG?hl=en",
+    "etfProxies": [
+      {
+        "name": "Hang Seng China Enterprises Index ETF",
+        "symbol": "2828.HK",
+        "yahooSymbol": "2828.HK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/2828:HKG?hl=en"
+      },
+      {
+        "name": "CSOP Hang Seng China Enterprises ETF",
+        "symbol": "2823.HK",
+        "yahooSymbol": "2823.HK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/2823:HKG?hl=en"
+      }
+    ]
+  },
+  "HSTECH.INDX": {
+    "shortDescription": "Hang Seng TECH",
+    "country": "Hong Kong",
+    "continent": "Asia-Pacific",
+    "exchange": "HK",
+    "exchangeName": "Hong Kong Exchange",
+    "timezone": "Asia/Hong_Kong",
+    "marketCode": "HK",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/HSTECH:INDEXHANGSENG?hl=en",
+    "etfProxies": [
+      {
+        "name": "CSOP Hang Seng TECH Index ETF",
+        "symbol": "3033.HK",
+        "yahooSymbol": "3033.HK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/3033:HKG?hl=en"
+      },
+      {
+        "name": "ChinaAMC Hang Seng TECH ETF",
+        "symbol": "3088.HK",
+        "yahooSymbol": "3088.HK",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/3088:HKG?hl=en"
+      }
+    ]
+  },
+  "STI.INDX": {
+    "shortDescription": "Straits Times Index",
+    "country": "Singapore",
+    "continent": "Asia-Pacific",
+    "exchange": "SGX",
+    "exchangeName": "Singapore Exchange",
+    "timezone": "Asia/Singapore",
+    "marketCode": "SG",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/STI:INDEXSES?hl=en",
+    "etfProxies": [
+      {
+        "name": "SPDR Straits Times Index ETF",
+        "symbol": "ES3.SI",
+        "yahooSymbol": "ES3.SI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ES3:SGX?hl=en"
+      },
+      {
+        "name": "Nikko AM Singapore STI ETF",
+        "symbol": "G3B.SI",
+        "yahooSymbol": "G3B.SI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/G3B:SGX?hl=en"
+      }
+    ]
+  },
+  "NSEI.INDX": {
+    "shortDescription": "NIFTY 50",
+    "country": "India",
+    "continent": "Asia-Pacific",
+    "exchange": "NSE",
+    "exchangeName": "National Stock Exchange of India",
+    "timezone": "Asia/Kolkata",
+    "marketCode": "IN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/NIFTY_50:INDEXNSE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI India ETF",
+        "symbol": "INDA.US",
+        "yahooSymbol": "INDA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/INDA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "WisdomTree India Earnings Fund",
+        "symbol": "EPI.US",
+        "yahooSymbol": "EPI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EPI:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "BSESN.INDX": {
+    "shortDescription": "BSE Sensex",
+    "country": "India",
+    "continent": "Asia-Pacific",
+    "exchange": "NSE",
+    "exchangeName": "National Stock Exchange of India",
+    "timezone": "Asia/Kolkata",
+    "marketCode": "IN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/SENSEX:INDEXBOM?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI India ETF",
+        "symbol": "INDA.US",
+        "yahooSymbol": "INDA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/INDA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "WisdomTree India Earnings Fund",
+        "symbol": "EPI.US",
+        "yahooSymbol": "EPI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EPI:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "CNX100.INDX": {
+    "shortDescription": "NIFTY 100",
+    "country": "India",
+    "continent": "Asia-Pacific",
+    "exchange": "NSE",
+    "exchangeName": "National Stock Exchange of India",
+    "timezone": "Asia/Kolkata",
+    "marketCode": "IN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CNX100:INDEXNSE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI India ETF",
+        "symbol": "INDA.US",
+        "yahooSymbol": "INDA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/INDA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "WisdomTree India Earnings Fund",
+        "symbol": "EPI.US",
+        "yahooSymbol": "EPI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EPI:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "CRSLDX.INDX": {
+    "shortDescription": "NIFTY 500",
+    "country": "India",
+    "continent": "Asia-Pacific",
+    "exchange": "NSE",
+    "exchangeName": "National Stock Exchange of India",
+    "timezone": "Asia/Kolkata",
+    "marketCode": "IN",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/CRSLDX:INDEXNSE?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI India ETF",
+        "symbol": "INDA.US",
+        "yahooSymbol": "INDA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/INDA:NYSEARCA?hl=en"
+      },
+      {
+        "name": "WisdomTree India Earnings Fund",
+        "symbol": "EPI.US",
+        "yahooSymbol": "EPI",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EPI:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "KS11.INDX": {
+    "shortDescription": "KOSPI Composite",
+    "country": "South Korea",
+    "continent": "Asia-Pacific",
+    "exchange": "KO",
+    "exchangeName": "Korea Exchange",
+    "timezone": "Asia/Seoul",
+    "marketCode": "KR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/KOSPI:INDEXKRX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI South Korea ETF",
+        "symbol": "EWY.US",
+        "yahooSymbol": "EWY",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWY:NYSEARCA?hl=en"
+      },
+      {
+        "name": "KODEX KOSPI ETF",
+        "symbol": "069500.KS",
+        "yahooSymbol": "069500.KS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/069500:KRX?hl=en"
+      }
+    ]
+  },
+  "KQ11.INDX": {
+    "shortDescription": "KOSDAQ Composite",
+    "country": "South Korea",
+    "continent": "Asia-Pacific",
+    "exchange": "KO",
+    "exchangeName": "Korea Exchange",
+    "timezone": "Asia/Seoul",
+    "marketCode": "KR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/KOSDAQ:INDEXKRX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI South Korea ETF",
+        "symbol": "EWY.US",
+        "yahooSymbol": "EWY",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWY:NYSEARCA?hl=en"
+      },
+      {
+        "name": "TIGER KOSDAQ150 ETF",
+        "symbol": "139230.KS",
+        "yahooSymbol": "139230.KS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/139230:KRX?hl=en"
+      }
+    ]
+  },
+  "KOSPI200.INDX": {
+    "shortDescription": "KOSPI 200",
+    "country": "South Korea",
+    "continent": "Asia-Pacific",
+    "exchange": "KO",
+    "exchangeName": "Korea Exchange",
+    "timezone": "Asia/Seoul",
+    "marketCode": "KR",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/KOSPI200:INDEXKRX?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI South Korea ETF",
+        "symbol": "EWY.US",
+        "yahooSymbol": "EWY",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWY:NYSEARCA?hl=en"
+      },
+      {
+        "name": "KODEX 200 ETF",
+        "symbol": "102780.KS",
+        "yahooSymbol": "102780.KS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/102780:KRX?hl=en"
+      }
+    ]
+  },
+  "TWII.INDX": {
+    "shortDescription": "Taiwan Capitalization Weighted Index",
+    "country": "Taiwan",
+    "continent": "Asia-Pacific",
+    "exchange": "TWSE",
+    "exchangeName": "Taiwan Stock Exchange",
+    "timezone": "Asia/Taipei",
+    "marketCode": "TW",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TWII:INDEXTW?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Taiwan ETF",
+        "symbol": "EWT.US",
+        "yahooSymbol": "EWT",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWT:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Yuanta/P-shares Taiwan Top 50 ETF",
+        "symbol": "0050.TW",
+        "yahooSymbol": "0050.TW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/0050:TPE?hl=en"
+      }
+    ]
+  },
+  "MXX.INDX": {
+    "shortDescription": "S&P/BMV IPC",
+    "country": "Mexico",
+    "continent": "Americas",
+    "exchange": "MX",
+    "exchangeName": "Mexican Exchange",
+    "timezone": "America/Mexico_City",
+    "marketCode": "MX",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/MXX:INDEXBVMF?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Mexico ETF",
+        "symbol": "EWW.US",
+        "yahooSymbol": "EWW",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EWW:NYSEARCA?hl=en"
+      },
+      {
+        "name": "Franklin FTSE Mexico ETF",
+        "symbol": "FLMX.US",
+        "yahooSymbol": "FLMX",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/FLMX:NYSEARCA?hl=en"
+      }
+    ]
+  },
+  "TA35.INDX": {
+    "shortDescription": "TA-35",
+    "country": "Israel",
+    "continent": "Europe, Middle East & Africa",
+    "exchange": "TA",
+    "exchangeName": "Tel Aviv Stock Exchange",
+    "timezone": "Asia/Jerusalem",
+    "marketCode": "IL",
+    "googleFinanceUrl": "https://www.google.com/finance/beta/quote/TA35:TLV?hl=en",
+    "etfProxies": [
+      {
+        "name": "iShares MSCI Israel ETF",
+        "symbol": "EIS.US",
+        "yahooSymbol": "EIS",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/EIS:NYSEARCA?hl=en"
+      },
+      {
+        "name": "VanEck Vectors Israel ETF",
+        "symbol": "ISRA.US",
+        "yahooSymbol": "ISRA",
+        "googleFinanceUrl": "https://www.google.com/finance/beta/quote/ISRA:NASDAQ?hl=en"
+      }
+    ]
+  }
+}

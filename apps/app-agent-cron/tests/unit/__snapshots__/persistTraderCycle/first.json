@@ -1,0 +1,572 @@
+{
+  "name": "first",
+  "returned": {
+    "cycleId": "1",
+    "memory": {
+      "userId": "snapshot-owner",
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "cycleCount": 1,
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": null,
+        "cash": 60000,
+        "equity": 100000,
+        "buyingPower": 120000,
+        "deployedPct": 0.59,
+        "positionCount": 1
+      },
+      "peakEquityUsd": 100000,
+      "drawdownPct": 0,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openPositions": [
+        {
+          "symbol": "DNB.OL",
+          "qty": 3,
+          "avgCost": 190,
+          "mkt": 195,
+          "uPnl": 15,
+          "thesisOneLiner": null,
+          "sl": null,
+          "tp": null,
+          "openedAt": null
+        }
+      ],
+      "openOrders": [
+        {
+          "ibkrOrderId": "o-1",
+          "symbol": "TEL.OL",
+          "side": "BUY",
+          "qty": 10,
+          "lmt": 12.5,
+          "status": "working",
+          "placedAt": "2026-11-03T14:00:00.000Z"
+        },
+        {
+          "ibkrOrderId": null,
+          "symbol": "DNB.OL",
+          "side": "SELL",
+          "qty": null,
+          "lmt": 210,
+          "status": "Submitted",
+          "placedAt": null
+        }
+      ],
+      "lastCycleSummary": "Placed TEL.OL.",
+      "lastActions": [
+        {
+          "type": "preview",
+          "symbol": "TEL.OL",
+          "oneLiner": "DCF HIGH"
+        },
+        {
+          "type": "place",
+          "symbol": "TEL.OL",
+          "oneLiner": "placed"
+        },
+        {
+          "type": "place",
+          "symbol": "DNB.OL",
+          "oneLiner": "placed"
+        },
+        {
+          "type": "skip",
+          "symbol": "EQNR.OL",
+          "oneLiner": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+        }
+      ],
+      "scorecard": {
+        "previews": 1,
+        "places": 2,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "lessons": [],
+      "nextFocus": "TEL.OL is QUALIFIED. Next name is DNB.OL.",
+      "pendingCatalogNeed": null,
+      "investigating": "DNB.OL",
+      "trail": [
+        {
+          "tool": "upsert_trader_thesis",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "assess_trade_decision",
+          "symbol": "tel.ol",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "assess_trade_decision",
+          "symbol": "EQNR.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "preview_limit_order",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "preview_limit_order",
+          "symbol": "BAD.OL",
+          "viewId": null,
+          "ok": false
+        },
+        {
+          "tool": "place_limit_order",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "place_limit_order",
+          "symbol": "DNB.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "record_order_intent",
+          "symbol": "EQNR.OL",
+          "viewId": null,
+          "ok": true
+        }
+      ],
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": 100000
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": "paper-local",
+      "positionsVerified": false
+    },
+    "halt": {
+      "active": false,
+      "reason": "none",
+      "until": null,
+      "drawdownPct": 0,
+      "dailyLossUsd": 0
+    },
+    "bookIntegrity": null,
+    "settledTheses": []
+  },
+  "memory": [
+    {
+      "userId": "snapshot-owner",
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "cycleCount": 1,
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": null,
+        "cash": 60000,
+        "equity": 100000,
+        "buyingPower": 120000,
+        "deployedPct": 0.59,
+        "positionCount": 1
+      },
+      "peakEquityUsd": 100000,
+      "drawdownPct": 0,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openPositions": [
+        {
+          "symbol": "DNB.OL",
+          "qty": 3,
+          "avgCost": 190,
+          "mkt": 195,
+          "uPnl": 15,
+          "thesisOneLiner": null,
+          "sl": null,
+          "tp": null,
+          "openedAt": null
+        }
+      ],
+      "openOrders": [
+        {
+          "ibkrOrderId": "o-1",
+          "symbol": "TEL.OL",
+          "side": "BUY",
+          "qty": 10,
+          "lmt": 12.5,
+          "status": "working",
+          "placedAt": "2026-11-03T14:00:00.000Z"
+        },
+        {
+          "ibkrOrderId": null,
+          "symbol": "DNB.OL",
+          "side": "SELL",
+          "qty": null,
+          "lmt": 210,
+          "status": "Submitted",
+          "placedAt": null
+        }
+      ],
+      "lastCycleSummary": "Placed TEL.OL.",
+      "lastActions": [
+        {
+          "type": "preview",
+          "symbol": "TEL.OL",
+          "oneLiner": "DCF HIGH"
+        },
+        {
+          "type": "place",
+          "symbol": "TEL.OL",
+          "oneLiner": "placed"
+        },
+        {
+          "type": "place",
+          "symbol": "DNB.OL",
+          "oneLiner": "placed"
+        },
+        {
+          "type": "skip",
+          "symbol": "EQNR.OL",
+          "oneLiner": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+        }
+      ],
+      "scorecard": {
+        "previews": 1,
+        "places": 2,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "lessons": [],
+      "nextFocus": "TEL.OL is QUALIFIED. Next name is DNB.OL.",
+      "pendingCatalogNeed": null,
+      "investigating": "DNB.OL",
+      "trail": [
+        {
+          "tool": "upsert_trader_thesis",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "assess_trade_decision",
+          "symbol": "tel.ol",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "assess_trade_decision",
+          "symbol": "EQNR.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "preview_limit_order",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "preview_limit_order",
+          "symbol": "BAD.OL",
+          "viewId": null,
+          "ok": false
+        },
+        {
+          "tool": "place_limit_order",
+          "symbol": "TEL.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "place_limit_order",
+          "symbol": "DNB.OL",
+          "viewId": null,
+          "ok": true
+        },
+        {
+          "tool": "record_order_intent",
+          "symbol": "EQNR.OL",
+          "viewId": null,
+          "ok": true
+        }
+      ],
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": 100000
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": "paper-local",
+      "positionsVerified": false
+    }
+  ],
+  "journal": [
+    {
+      "userId": "snapshot-owner",
+      "kind": "cycle",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": null,
+      "ibkrOrderId": null,
+      "payload": {
+        "playbookId": "continuous-paper-loop",
+        "durationMs": 4321,
+        "toolNames": [
+          "screen_stocks_heatmap",
+          "get_company_deep_dive",
+          "upsert_trader_thesis",
+          "upsert_trader_thesis",
+          "assess_trade_decision",
+          "assess_trade_decision",
+          "preview_limit_order",
+          "preview_limit_order",
+          "place_limit_order",
+          "place_limit_order",
+          "record_order_intent"
+        ],
+        "stopReason": "stop",
+        "compactSummary": "Placed TEL.OL.",
+        "equity": 100000,
+        "cash": 60000,
+        "halt": {
+          "active": false,
+          "reason": "none",
+          "until": null,
+          "drawdownPct": 0,
+          "dailyLossUsd": 0
+        },
+        "usage": {
+          "inputTokens": 100,
+          "outputTokens": 20
+        },
+        "allowOrderPlacement": true,
+        "archetype": null,
+        "exchange": null,
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "recommendation",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "TEL.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "side": "BUY",
+        "quantity": 10,
+        "limitPrice": 12.5,
+        "stopLossPrice": 11,
+        "takeProfitPrice": null,
+        "thesis": "DCF HIGH",
+        "status": "previewed",
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "order",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "TEL.OL",
+      "ibkrOrderId": "ib-77",
+      "payload": {
+        "side": "BUY",
+        "quantity": 10,
+        "limitPrice": 12.5,
+        "stopLossPrice": null,
+        "takeProfitPrice": null,
+        "status": "submitted",
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "order",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "DNB.OL",
+      "ibkrOrderId": "ord-2",
+      "payload": {
+        "side": "BUY",
+        "quantity": 1,
+        "stopLossPrice": null,
+        "takeProfitPrice": null,
+        "status": "submitted",
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "decision",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "TEL.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "symbol": "TEL.OL",
+        "action": "preview",
+        "viewId": "top-triage-6m",
+        "reasonCodes": [],
+        "playbookId": "continuous-paper-loop",
+        "notionalUsd": 125,
+        "dcfQuality": "HIGH",
+        "upsidePct": 0.62,
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "decision",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "EQNR.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "symbol": "EQNR.OL",
+        "action": "skip",
+        "viewId": "top-triage-6m",
+        "reasonCodes": [
+          "policy_avoid"
+        ],
+        "playbookId": "continuous-paper-loop",
+        "notionalUsd": 50,
+        "dcfQuality": null,
+        "upsidePct": null,
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "decision",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "TEL.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "symbol": "TEL.OL",
+        "action": "preview",
+        "viewId": "top-triage-6m",
+        "reasonCodes": [],
+        "playbookId": "continuous-paper-loop",
+        "notionalUsd": 125,
+        "dcfQuality": null,
+        "upsidePct": null,
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    },
+    {
+      "userId": "snapshot-owner",
+      "kind": "decision",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": "EQNR.OL",
+      "ibkrOrderId": null,
+      "payload": {
+        "symbol": "EQNR.OL",
+        "action": "skip",
+        "viewId": "top-triage-6m",
+        "reasonCodes": [],
+        "playbookId": "continuous-paper-loop",
+        "notionalUsd": null,
+        "dcfQuality": null,
+        "upsidePct": null,
+        "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "archetype": null,
+        "exchange": "OL",
+        "sector": null,
+        "industry": null
+      }
+    }
+  ],
+  "files": {
+    "picks": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "opportunities": [],
+      "dropped": null
+    },
+    "book": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "positions": [
+        {
+          "symbol": "DNB.OL",
+          "qty": 3,
+          "avg": 190,
+          "buys": 2,
+          "last": 195,
+          "marketValue": 585,
+          "unrealizedPnl": 15
+        }
+      ],
+      "orders": [
+        {
+          "symbol": "TEL.OL",
+          "side": "BUY",
+          "qty": 10,
+          "limit": 12.5,
+          "status": "working"
+        },
+        {
+          "symbol": "DNB.OL",
+          "side": "SELL",
+          "qty": null,
+          "limit": 210,
+          "status": "Submitted"
+        }
+      ],
+      "candidates": [],
+      "sales": [],
+      "readiness": null,
+      "source": {
+        "brokerMode": null,
+        "accountId": null,
+        "realMoney": false
+      },
+      "account": null
+    },
+    "problems": null
+  }
+}

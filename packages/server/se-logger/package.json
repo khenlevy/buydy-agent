@@ -1,0 +1,26 @@
+{
+  "name": "@buydy/se-logger",
+  "version": "1.0.0",
+  "description": "High-performance structured logger for Buydy backend services",
+  "type": "module",
+  "main": "src/logger.js",
+  "exports": {
+    ".": "./src/logger.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "keywords": [
+    "logger",
+    "logging",
+    "performance",
+    "structured-logging",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

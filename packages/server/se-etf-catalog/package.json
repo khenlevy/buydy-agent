@@ -1,0 +1,21 @@
+{
+  "name": "@buydy/se-etf-catalog",
+  "version": "1.0.0",
+  "description": "EODHD US ETF catalog sync and query helpers",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./browser": "./src/browser.js",
+    "./metrics/*": "./src/metrics/*",
+    "./compare": "./src/compare/index.js"
+  },
+  "dependencies": {
+    "@buydy/se-logger": "workspace:*"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "yarn test"
+  },
+  "license": "MIT"
+}

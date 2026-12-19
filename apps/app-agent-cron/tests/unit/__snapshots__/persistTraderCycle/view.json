@@ -1,0 +1,202 @@
+{
+  "name": "view",
+  "returned": {
+    "cycleId": "1",
+    "memory": {
+      "userId": "snapshot-owner",
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "cycleCount": 1,
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": null,
+        "cash": null,
+        "equity": null,
+        "buyingPower": null,
+        "deployedPct": 0,
+        "positionCount": 0
+      },
+      "peakEquityUsd": null,
+      "drawdownPct": 0,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openPositions": [],
+      "openOrders": [],
+      "lastCycleSummary": "Pass ended (max_iterations). Investigating REJ.OL. Tools: screen_stocks_heatmap top-triage-6m. REJ.OL is REJECTED.",
+      "lastActions": [],
+      "scorecard": {
+        "previews": 0,
+        "places": 0,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "lessons": [],
+      "nextFocus": "REJ.OL is REJECTED.",
+      "pendingCatalogNeed": null,
+      "investigating": "REJ.OL",
+      "trail": [
+        {
+          "tool": "screen_stocks_heatmap",
+          "symbol": null,
+          "viewId": "top-triage-6m",
+          "ok": true
+        }
+      ],
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": null
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": "paper-local",
+      "positionsVerified": false
+    },
+    "halt": {
+      "active": false,
+      "reason": "none",
+      "until": null,
+      "drawdownPct": 0,
+      "dailyLossUsd": 0
+    },
+    "bookIntegrity": null,
+    "settledTheses": []
+  },
+  "memory": [
+    {
+      "userId": "snapshot-owner",
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "cycleCount": 1,
+      "playbookId": "continuous-paper-loop",
+      "ibkr": {
+        "accountId": null,
+        "cash": null,
+        "equity": null,
+        "buyingPower": null,
+        "deployedPct": 0,
+        "positionCount": 0
+      },
+      "peakEquityUsd": null,
+      "drawdownPct": 0,
+      "halt": {
+        "active": false,
+        "reason": "none",
+        "until": null
+      },
+      "openPositions": [],
+      "openOrders": [],
+      "lastCycleSummary": "Pass ended (max_iterations). Investigating REJ.OL. Tools: screen_stocks_heatmap top-triage-6m. REJ.OL is REJECTED.",
+      "lastActions": [],
+      "scorecard": {
+        "previews": 0,
+        "places": 0,
+        "fills": 0,
+        "winCount": 0,
+        "lossCount": 0,
+        "realizedPnlUsd": 0,
+        "expectancyUsd": null
+      },
+      "avoidSymbols": [],
+      "lessons": [],
+      "nextFocus": "REJ.OL is REJECTED.",
+      "pendingCatalogNeed": null,
+      "investigating": "REJ.OL",
+      "trail": [
+        {
+          "tool": "screen_stocks_heatmap",
+          "symbol": null,
+          "viewId": "top-triage-6m",
+          "ok": true
+        }
+      ],
+      "opportunities": [],
+      "droppedOpportunity": null,
+      "lastReadiness": null,
+      "utcDay": {
+        "date": "2026-11-03",
+        "startEquityUsd": null
+      },
+      "policy": {
+        "rules": [],
+        "viewStats": {},
+        "archetypeStats": {},
+        "exchangeStats": {},
+        "sectorStats": {},
+        "industryStats": {},
+        "nextViewId": "top-triage-6m"
+      },
+      "brokerKind": "paper-local",
+      "positionsVerified": false
+    }
+  ],
+  "journal": [
+    {
+      "userId": "snapshot-owner",
+      "kind": "cycle",
+      "createdAt": "2026-11-03T15:00:00.000Z",
+      "buydySymbol": null,
+      "ibkrOrderId": null,
+      "payload": {
+        "playbookId": "continuous-paper-loop",
+        "durationMs": 4321,
+        "toolNames": [
+          "screen_stocks_heatmap"
+        ],
+        "stopReason": "max_iterations",
+        "compactSummary": "Pass ended (max_iterations). Investigating REJ.OL. Tools: screen_stocks_heatmap top-triage-6m. REJ.OL is REJECTED.",
+        "equity": null,
+        "cash": null,
+        "halt": {
+          "active": false,
+          "reason": "none",
+          "until": null,
+          "drawdownPct": 0,
+          "dailyLossUsd": 0
+        },
+        "usage": null,
+        "allowOrderPlacement": false,
+        "archetype": null,
+        "exchange": null,
+        "sector": null,
+        "industry": null
+      }
+    }
+  ],
+  "files": {
+    "picks": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "opportunities": [],
+      "dropped": null
+    },
+    "book": {
+      "updatedAt": "2026-11-03T15:00:00.000Z",
+      "positions": [],
+      "orders": [],
+      "candidates": [],
+      "sales": [],
+      "readiness": null,
+      "source": {
+        "brokerMode": null,
+        "accountId": null,
+        "realMoney": false
+      },
+      "account": null
+    },
+    "problems": null
+  }
+}

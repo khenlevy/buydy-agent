@@ -1,0 +1,30 @@
+{
+  "name": "@buydy/iso-opening-hours",
+  "version": "1.0.0",
+  "description": "Exchange and market session hours — timezone-aware open/closed logic (isomorphic)",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./marketClock": "./src/marketClock.js",
+    "./workingHours": "./src/workingHours.js",
+    "./zonedTime": "./src/zonedTime.js",
+    "./sessionClock": "./src/sessionClock.js",
+    "./resolveSession": "./src/resolveSession.js",
+    "./eodhdMapper": "./src/eodhdMapper.js"
+  },
+  "scripts": {
+    "test": "npx vitest run tests/unit",
+    "test:unit": "npx vitest run tests/unit"
+  },
+  "keywords": [
+    "opening-hours",
+    "market-hours",
+    "timezone",
+    "exchange",
+    "isomorphic",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT"
+}

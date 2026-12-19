@@ -1,0 +1,43 @@
+{
+  "name": "@buydy/se-agent",
+  "version": "1.0.0",
+  "description": "Read-first Buydy analyst agent loop, multi-tenant execution context, LLM router, and broker adapter contract",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "keywords": [
+    "agent",
+    "llm",
+    "ollama",
+    "ibkr",
+    "tools",
+    "buydy"
+  ],
+  "author": "Buydy Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@buydy/iso-business-types": "workspace:*",
+    "@buydy/iso-js": "workspace:*",
+    "@buydy/iso-opening-hours": "workspace:*",
+    "@buydy/se-agent-gateway": "workspace:*",
+    "@buydy/se-anthropic": "workspace:*",
+    "@buydy/se-bybit": "workspace:*",
+    "@buydy/se-etf-catalog": "workspace:*",
+    "@buydy/se-ibkr": "workspace:*",
+    "@buydy/se-index-catalog": "workspace:*",
+    "@buydy/se-logger": "workspace:*",
+    "@buydy/se-mongo": "workspace:*",
+    "@buydy/se-ollama": "workspace:*",
+    "@buydy/se-openai": "workspace:*",
+    "@buydy/se-request-context": "workspace:*"
+  }
+}
