@@ -1,3 +1,4 @@
+import { createDbMarketReader } from '@buydy/se-agent';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { openExchangesByClose } from '@buydy/iso-opening-hours';
@@ -45,11 +46,11 @@ describe('opportunity index exchange keys', () => {
     assert.ok(keys.includes('T'));
     assert.ok(keys.includes('TSE'));
     const loaded = await loadOpportunityIndex(
-      memoryDb([
+      createDbMarketReader(memoryDb([
         { symbol: '7203.T', assetType: 'STOCK', exchange: 'T', rankScore: 1 },
         { symbol: '005930.KO', assetType: 'STOCK', exchange: 'KO', rankScore: 2 },
         { symbol: 'AAA.US', assetType: 'STOCK', exchange: 'US', rankScore: 9 },
-      ]),
+      ])),
       TOKYO_OPEN,
     );
     // Seoul closes the same minute as Tokyo, so both load; the US (closed) does not.

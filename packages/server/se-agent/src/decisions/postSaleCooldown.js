@@ -1,5 +1,7 @@
 import path from "node:path";
-import { resolveAgentLogDir, readJsonFileSync, writeJsonFileSync } from "./agentLogDir.js";
+import { resolveAgentLogDir, writeJsonFileSync } from "./agentLogDir.js";
+import { readJsonState } from "../store/localJsonStore.js";
+import logger from "@buydy/se-logger";
 import { openLedgerDb } from "./ledgerDb.js";
 
 /** Five trading days, counted as 120 hours from the sale. */
@@ -40,10 +42,18 @@ export function saleCooldownActive(until, now = new Date()) {
 
 function readBook(dir) {
   const target = filePath(dir);
-  if (!target) return {};
-  const parsed = readJsonFileSync(target);
-  const entries = parsed?.entries && typeof parsed.entries === "object" ? parsed.entries : {};
-  return entries;
+  if (!target) return { ok: true, entries: {} };
+  const state = readJsonState(target, { recoverPrev: true });
+  if (state.status === "missing") return { ok: true, entries: {} };
+  if (state.status === "unreadable") return { ok: false, entries: {} };
+  const entries =
+    state.value?.entries && typeof state.value.entries === "object" ? state.value.entries : {};
+  return { ok: true, entries };
+}
+
+/** True when the cooldown file exists and neither it nor its previous copy can be read. */
+export function saleCooldownStateUnreadable(dir) {
+  return readBook(dir).ok === false;
 }
 
 function writeBook(dir, entries) {
@@ -60,8 +70,10 @@ function writeBook(dir, entries) {
  * @returns {Map<string, string>}
  */
 export function saleCooldownSymbols(now = new Date(), options = {}) {
-  const book = readBook(options.dir);
+  const stored = readBook(options.dir);
+  const book = stored.entries;
   const active = new Map();
+  if (!stored.ok) return active;
   for (const [symbol, entry] of Object.entries(book)) {
     if (!saleCooldownActive(entry?.cooldownUntil, now)) continue;
     active.set(upper(symbol), String(entry.cooldownUntil));
@@ -77,7 +89,9 @@ export function saleCooldownSymbols(now = new Date(), options = {}) {
 export function activeSaleCooldown(symbol, now = new Date(), options = {}) {
   const key = upper(symbol);
   if (!key) return null;
-  const entry = readBook(options.dir)[key];
+  const stored = readBook(options.dir);
+  if (!stored.ok) return null;
+  const entry = stored.entries[key];
   if (!entry || !saleCooldownActive(entry.cooldownUntil, now)) return null;
   return {
     symbol: key,
@@ -104,7 +118,16 @@ export async function recordPostSaleCooldown(input = {}) {
     cooldownUntil: cooldownUntil.toISOString(),
     exitReason: input.exitReason || null,
   };
-  const book = readBook(input.dir);
+  const stored = readBook(input.dir);
+  if (!stored.ok) {
+    logger.warn("sale cooldown file unreadable; the sale was not recorded locally", {
+      action: "saleCooldownWriteSkipped",
+      reason: "local_state_unreadable",
+      symbol,
+    });
+    return null;
+  }
+  const book = stored.entries;
   const now = soldAt;
   for (const [key, row] of Object.entries(book)) {
     if (!saleCooldownActive(row?.cooldownUntil, now)) delete book[key];
@@ -126,8 +149,13 @@ export async function recordPostSaleCooldown(input = {}) {
       },
       { upsert: true }
     );
-  } catch {
-    /* the file lock is the one the next buy reads */
+  } catch (error) {
+    logger.warn("sale cooldown saved locally; Mongo copy failed", {
+      action: "saleCooldownMongoWriteFailed",
+      reason: "sale_cooldown_mongo_unreachable",
+      symbol,
+      error: error?.message || String(error),
+    });
   }
   return entry;
 }

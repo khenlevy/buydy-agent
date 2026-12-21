@@ -1,6 +1,5 @@
-import fs from "node:fs";
 import path from "node:path";
-import { agentTraderLogDir } from "@buydy/se-agent";
+import { agentTraderLogDir, readJsonRecovered, writeJsonAtomic } from "@buydy/se-agent";
 
 const FILE_NAME = "preopen-buy-cache.json";
 
@@ -15,7 +14,8 @@ function cachePath(dir) {
  */
 export function readPreopenCache(dir) {
   try {
-    const raw = JSON.parse(fs.readFileSync(cachePath(dir), "utf8"));
+    const raw = readJsonRecovered(cachePath(dir));
+    if (!raw) return { entries: [] };
     const entries = Array.isArray(raw?.entries) ? raw.entries : [];
     return { entries };
   } catch {
@@ -28,13 +28,11 @@ export function readPreopenCache(dir) {
  * @param {string} [dir]
  */
 export function writePreopenCache(cache, dir) {
-  const targetDir = dir || cacheDir();
-  fs.mkdirSync(targetDir, { recursive: true });
   const entries = Array.isArray(cache?.entries) ? cache.entries : [];
   const body = {
     scannedAt: cache?.scannedAt || new Date().toISOString(),
     entries,
   };
-  fs.writeFileSync(cachePath(targetDir), `${JSON.stringify(body, null, 2)}\n`, "utf8");
+  writeJsonAtomic(cachePath(dir), body);
   return body;
 }

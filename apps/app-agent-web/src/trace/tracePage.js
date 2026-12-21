@@ -3,6 +3,7 @@ import { renderViewBar } from "../viewBar.js";
 import { currentWindow } from "./accountView.js";
 import { renderBoard } from "./boardView.js";
 import { renderConversation } from "./conversation.js";
+import { CONTROLS_CLIENT_SCRIPT, renderControlsSlot } from "./controlsView.js";
 import { renderExchangeTimeline } from "./exchangeTimeline.js";
 import { renderHoldings } from "./holdingsView.js";
 import { renderPerformance } from "./performanceView.js";
@@ -37,6 +38,8 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
         [
           { id: "agent", label: "Agent" },
           { id: "portfolio", label: "Portfolio" },
+          // A client install's server fills the Status view and the page script shows this tab.
+          { id: "status", label: "Status", hidden: true },
         ],
         "agent"
       )}
@@ -56,9 +59,13 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
       ${renderPerformance(logDir, book)}
       ${renderHoldings(book, readTransactions(logDir))}
     </div>
+    <div data-panel="status" hidden>
+      ${renderControlsSlot()}
+    </div>
   </main>
   <script>
     ${TRACE_CLIENT_SCRIPT}
+    ${CONTROLS_CLIENT_SCRIPT}
   </script>
 </body>
 </html>`;

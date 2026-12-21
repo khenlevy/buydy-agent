@@ -1,6 +1,7 @@
 import { statusPillStyles } from "@buydy/cl-status-pill";
 import { transactionsStyles } from "../renderTransactions.js";
 import { viewBarStyles } from "../viewBar.js";
+import { controlsStyles } from "./controlsView.js";
 import { holdingsStyles } from "./holdingsView.js";
 import { performanceStyles } from "./performanceView.js";
 
@@ -16,7 +17,7 @@ export function traceStyles() {
     .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 0 8px; }
     .top .agent-wrap { justify-self: end; }
     ${viewBarStyles()}
-${statusPillStyles()}    h1 { font-size: 18px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+${statusPillStyles()}${controlsStyles()}    h1 { font-size: 18px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
     h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: #9aa8ba; }
     p.meta, .quiet { color: #8b98aa; margin: 0; }
     .board { border: 1px solid #263140; border-radius: 14px; background: #121820; }

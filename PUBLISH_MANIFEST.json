@@ -1,5 +1,5 @@
 {
-  "sourceSha": "fe7ffa7197a6fb6311ca9429802d7929f2348b3f",
+  "sourceSha": "6765ad247f60bff4b7ff3e9f55b8565e07b51a61",
   "packages": [
     {
       "name": "@buydy/app-agent-cron",
@@ -50,6 +50,11 @@
       "name": "@buydy/se-agent-profile",
       "version": "0.1.0",
       "path": "packages/server/se-agent-profile"
+    },
+    {
+      "name": "@buydy/se-agent-update",
+      "version": "1.0.0",
+      "path": "packages/server/se-agent-update"
     },
     {
       "name": "@buydy/se-anthropic",

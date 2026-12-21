@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import logger from "@buydy/se-logger";
 
 /** Append-only logs with no date in the name (launchd stdout/stderr, gateway, refusals). */
 export const ROTATED_AGENT_LOG_FILES = Object.freeze([
@@ -10,6 +11,7 @@ export const ROTATED_AGENT_LOG_FILES = Object.freeze([
   "ibkr-gateway.stdout.log",
   "ibkr-gateway.stderr.log",
   "buy-refusals.jsonl",
+  "seat-changes-shadow.jsonl",
 ]);
 
 export const AGENT_LOG_ROTATE_EVERY_MS = 24 * 60 * 60 * 1000;
@@ -53,8 +55,13 @@ export function rotateAgentLogs({
       fs.truncateSync(file, 0);
       state[name] = new Date(nowMs).toISOString();
       rotated.push(name);
-    } catch {
-      /* try again on the next sweep */
+    } catch (error) {
+      logger.warn("agent log rotation failed; the next sweep retries", {
+        action: "agentLogRotateFailed",
+        reason: "agent_log_rotate_failed",
+        file: name,
+        error: error?.message || String(error),
+      });
     }
   }
   if (rotated.length) {

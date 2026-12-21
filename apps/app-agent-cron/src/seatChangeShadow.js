@@ -3,10 +3,11 @@
  * took or lost a seat, with the latest snapshot composite beside it. Recorded only; nothing reads
  * it to decide. A failure is logged and never reaches the caller.
  */
-import fs from "node:fs";
 import path from "node:path";
 import logger from "@buydy/se-logger";
-import { getAgentStateDbIfConnected, readShadowComposites, seatChanges } from "@buydy/se-agent";
+import { appendJsonl, capJsonl, readMarketShadowComposites, seatChanges } from "@buydy/se-agent";
+
+const SEAT_SHADOW_MAX_BYTES = 2 * 1024 * 1024;
 
 export const SEAT_SHADOW_FILE = "seat-changes-shadow.jsonl";
 
@@ -37,7 +38,7 @@ export function seatShadowLines(changes, { before, after, composites, at }) {
 }
 
 /**
- * @param {{ before: object[], after: object[], dir: string, at?: string, getDb?: Function }} input
+ * @param {{ before: object[], after: object[], dir: string, at?: string, readComposites?: Function }} input
  * @returns {Promise<number>} lines written
  */
 export async function recordSeatChangeShadow({
@@ -45,18 +46,19 @@ export async function recordSeatChangeShadow({
   after,
   dir,
   at = new Date().toISOString(),
-  getDb = getAgentStateDbIfConnected,
+  readComposites = readMarketShadowComposites,
 }) {
   const changes = seatChanges(before, after);
   if (!changes.length) return 0;
   try {
-    const database = await getDb();
-    const composites = await readShadowComposites(
-      database,
-      changes.map((c) => c.symbol)
-    );
+    const composites = await readComposites(changes.map((c) => c.symbol));
     const lines = seatShadowLines(changes, { before, after, composites, at });
-    fs.appendFileSync(path.join(dir, SEAT_SHADOW_FILE), `${lines.join("\n")}\n`, "utf8");
+    const file = path.join(dir, SEAT_SHADOW_FILE);
+    appendJsonl(
+      file,
+      lines.map((line) => JSON.parse(line))
+    );
+    capJsonl(file, SEAT_SHADOW_MAX_BYTES);
     return lines.length;
   } catch (error) {
     logger.warn("seat change shadow not recorded; the board write itself is unaffected", {

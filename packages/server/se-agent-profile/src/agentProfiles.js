@@ -13,6 +13,15 @@
 
 export const AGENT_PROFILE_ENV_KEY = "AGENT_PROFILE";
 
+/** Customer supervisor default. A profile already named by the launcher or .env is left alone. */
+export function ensureCustomerProfile(env) {
+  // A public install is production only: the live profile, real money, the user's IBKR live
+  // account. Paper and sim stay owner tools on this Mac. The user starts small (see
+  // customerSizing) and raises the size in their own `.env`.
+  env[AGENT_PROFILE_ENV_KEY] = AGENT_PROFILES.live.name;
+  return env;
+}
+
 /** The legacy two-way switch other code still reads; derived from the profile at boot. */
 export const LEGACY_ENV_PROFILE = Object.freeze({ dev: "dev", production: "production" });
 

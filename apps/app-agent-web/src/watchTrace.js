@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Own process for the trace page. The cron starts this; it does not import this app.
+// The owner's trace process. The cron starts this; it does not import this app. It serves the same
+// agent page as a client install, without the client controls.
 import fs from "node:fs";
 import path from "node:path";
 import { agentTraderLogDir } from "@buydy/se-agent";
-import { renderAgentTrace } from "./renderAgentTrace.js";
+import { listenAgentServer } from "./agentServer.js";
+import { startTraceRenderer } from "./traceRenderer.js";
 
 const logDir = agentTraderLogDir();
 fs.mkdirSync(logDir, { recursive: true });
@@ -42,21 +44,8 @@ process.on("exit", releaseLock);
 process.on("SIGTERM", () => process.exit(0));
 process.on("SIGINT", () => process.exit(0));
 
-let timer = null;
-function schedule() {
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    try {
-      renderAgentTrace(logDir);
-    } catch {
-      /* trace page is best-effort */
-    }
-  }, 150);
-}
-
-schedule();
-try {
-  fs.watch(logDir, { persistent: true }, schedule);
-} catch {
-  /* the first render still ran */
-}
+startTraceRenderer(logDir);
+listenAgentServer({ controls: false, logDir }).catch((err) => {
+  // Another trace process holds the port. The page still renders to disk.
+  process.stderr.write(`trace server not started: ${err?.code || err?.message || err}\n`);
+});

@@ -36,7 +36,7 @@ The one logger for server code and the Mac agent. It writes one JSON line per ca
 
 - **Kind:** server package, `packages/server/se-logger`. Test: `yarn workspace @buydy/se-logger test:unit`.
 - **Depends on:** none.
-- **Used by:** app-agent-cron, app-db, app-stocks-api, app-stocks-cron, dv-cd, dv-certificate, dv-code-audit, dv-disk, dv-docker, dv-env, dv-files, dv-monorepo, dv-nginx, dv-ssh, dv-symlink, se-agent, se-bybit, se-content, se-db, se-disclosure-logger, se-disclosure-sources, se-eodhd, se-etf-catalog, se-ibkr, se-list, se-mongo. A change here also runs their tests in pre-push (50 workspaces in all).
+- **Used by:** app-agent-cron, app-db, app-stocks-api, app-stocks-cron, dv-cd, dv-certificate, dv-code-audit, dv-disk, dv-docker, dv-env, dv-files, dv-monorepo, dv-nginx, dv-ssh, dv-symlink, se-agent, se-bybit, se-content, se-db, se-disclosure-logger, se-disclosure-sources, se-eodhd, se-etf-catalog, se-ibkr, se-list, se-mongo. A change here also runs their tests in pre-push (51 workspaces in all).
 - **Mongo collections named in src:** none.
 - **Env vars read:** `BU_LOG_TERMINAL_PRETTY`, `DEBUG_MODE`.
 - Static scan; whole graph in [WORKSPACE_MAP](../../../docs/generated/WORKSPACE_MAP.md).

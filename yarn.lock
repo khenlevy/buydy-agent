@@ -12,6 +12,7 @@ __metadata:
     "@buydy/iso-opening-hours": "workspace:*"
     "@buydy/se-agent": "workspace:*"
     "@buydy/se-agent-profile": "workspace:*"
+    "@buydy/se-agent-update": "workspace:*"
     "@buydy/se-bybit": "workspace:*"
     "@buydy/se-ibkr": "workspace:*"
     "@buydy/se-index-catalog": "workspace:*"
@@ -19,6 +20,7 @@ __metadata:
     "@buydy/se-mongo": "workspace:*"
     "@buydy/se-ollama": "workspace:*"
     "@buydy/se-scheduler": "workspace:*"
+    systray2: "npm:^2.1.4"
   bin:
     buydy-agent: ./src/main.js
     buydy-agent-ctl: ./src/release.js
@@ -35,6 +37,8 @@ __metadata:
     "@buydy/iso-opening-hours": "workspace:*"
     "@buydy/se-agent": "workspace:*"
     "@buydy/se-agent-profile": "workspace:*"
+    "@buydy/se-agent-update": "workspace:*"
+    "@buydy/se-ibkr": "workspace:*"
   bin:
     buydy-agent-trace: ./src/trace.js
   languageName: unknown
@@ -93,6 +97,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@buydy/se-agent-update@workspace:*, @buydy/se-agent-update@workspace:packages/server/se-agent-update":
+  version: 0.0.0-use.local
+  resolution: "@buydy/se-agent-update@workspace:packages/server/se-agent-update"
+  dependencies:
+    "@buydy/se-agent-profile": "workspace:*"
+  languageName: unknown
+  linkType: soft
+
 "@buydy/se-agent@workspace:*, @buydy/se-agent@workspace:packages/server/se-agent":
   version: 0.0.0-use.local
   resolution: "@buydy/se-agent@workspace:packages/server/se-agent"
@@ -101,6 +113,7 @@ __metadata:
     "@buydy/iso-js": "workspace:*"
     "@buydy/iso-opening-hours": "workspace:*"
     "@buydy/se-agent-gateway": "workspace:*"
+    "@buydy/se-agent-profile": "workspace:*"
     "@buydy/se-anthropic": "workspace:*"
     "@buydy/se-bybit": "workspace:*"
     "@buydy/se-etf-catalog": "workspace:*"
@@ -228,7 +241,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"debug@npm:4.x":
+"debug@npm:4.x, debug@npm:^4.3.2":
   version: 4.4.3
   resolution: "debug@npm:4.4.3"
   dependencies:
@@ -237,6 +250,37 @@ __metadata:
     supports-color:
       optional: true
   checksum: 10c0/d79136ec6c83ecbefd0f6a5593da6a9c91ec4d7ddc4b54c883d6e71ec9accb5f67a1a5e96d00a328196b5b5c86d365e98d8a3a70856aaf16b4e7b1985e67f5a6
+  languageName: node
+  linkType: hard
+
+"fs-extra@npm:^10.0.0":
+  version: 10.1.0
+  resolution: "fs-extra@npm:10.1.0"
+  dependencies:
+    graceful-fs: "npm:^4.2.0"
+    jsonfile: "npm:^6.0.1"
+    universalify: "npm:^2.0.0"
+  checksum: 10c0/5f579466e7109719d162a9249abbeffe7f426eb133ea486e020b89bc6d67a741134076bf439983f2eb79276ceaf6bd7b7c1e43c3fd67fe889863e69072fb0a5e
+  languageName: node
+  linkType: hard
+
+"graceful-fs@npm:^4.1.6, graceful-fs@npm:^4.2.0":
+  version: 4.2.12
+  resolution: "graceful-fs@npm:4.2.12"
+  checksum: 10c0/a4e2ccd9fe7ed384ed0d466363028978c1b1537f0719db826dfa6a850abd8fc418596f14d9a9609f830ba8137df3da1acc1132a6afd635d8633fbe53530c3e6d
+  languageName: node
+  linkType: hard
+
+"jsonfile@npm:^6.0.1":
+  version: 6.2.1
+  resolution: "jsonfile@npm:6.2.1"
+  dependencies:
+    graceful-fs: "npm:^4.1.6"
+    universalify: "npm:^2.0.0"
+  dependenciesMeta:
+    graceful-fs:
+      optional: true
+  checksum: 10c0/e1abf000ecee9942d4d028a8e02dc752617face227d72afd1cfb2187e2433079e625bf82b807a313689db71b6472c6b2b389a2340d2798737b1199a39631c28a
   languageName: node
   linkType: hard
 
@@ -393,12 +437,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"systray2@npm:^2.1.4":
+  version: 2.1.4
+  resolution: "systray2@npm:2.1.4"
+  dependencies:
+    debug: "npm:^4.3.2"
+    fs-extra: "npm:^10.0.0"
+  checksum: 10c0/0f7507f4bacca5765bf537cdb1ef1a69bcf76bebd172c13a880d9649ad22a2423352ff222efb9e44250b81b13824525785ab8dbe2215da4ad092aa19f2319cce
+  languageName: node
+  linkType: hard
+
 "tr46@npm:^5.1.0":
   version: 5.1.1
   resolution: "tr46@npm:5.1.1"
   dependencies:
     punycode: "npm:^2.3.1"
   checksum: 10c0/ae270e194d52ec67ebd695c1a42876e0f19b96e4aca2ab464ab1d9d17dc3acd3e18764f5034c93897db73421563be27c70c98359c4501136a497e46deda5d5ec
+  languageName: node
+  linkType: hard
+
+"universalify@npm:^2.0.0":
+  version: 2.0.1
+  resolution: "universalify@npm:2.0.1"
+  checksum: 10c0/73e8ee3809041ca8b818efb141801a1004e3fc0002727f1531f4de613ea281b494a40909596dae4a042a4fb6cd385af5d4db2e137b1362e0e91384b828effd3a
   languageName: node
   linkType: hard
 

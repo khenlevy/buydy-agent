@@ -1,0 +1,21 @@
+{
+  "name": "@buydy/se-agent-update",
+  "version": "1.0.0",
+  "description": "Customer agent update engine: check a public release manifest, stage a release, swap current, roll back, and prune old releases.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@buydy/se-agent-profile": "workspace:*"
+  }
+}

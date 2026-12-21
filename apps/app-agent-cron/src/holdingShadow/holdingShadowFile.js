@@ -1,6 +1,5 @@
-import fs from "node:fs";
 import path from "node:path";
-import { agentTraderLogDir } from "@buydy/se-agent";
+import { agentTraderLogDir, readJsonRecovered, writeJsonAtomic } from "@buydy/se-agent";
 
 const FILE_NAME = "holding-shadow.json";
 /** Oldest entries leave first past this many. */
@@ -22,7 +21,8 @@ function emptyShadow() {
  */
 export function readHoldingShadow(dir) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(shadowPath(dir), "utf8"));
+    const parsed = readJsonRecovered(shadowPath(dir));
+    if (!parsed) return emptyShadow();
     return {
       holdings: parsed?.holdings && typeof parsed.holdings === "object" ? parsed.holdings : {},
       entries: Array.isArray(parsed?.entries) ? parsed.entries : [],
@@ -38,8 +38,6 @@ export function readHoldingShadow(dir) {
  * @param {string} [dir]
  */
 export function writeHoldingShadow(shadow, dir) {
-  const file = shadowPath(dir);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
   const entries = Array.isArray(shadow?.entries) ? shadow.entries : [];
   const body = {
     updatedAt: new Date().toISOString(),
@@ -50,8 +48,6 @@ export function writeHoldingShadow(shadow, dir) {
     holdings: shadow?.holdings || {},
     entries: entries.slice(-MAX_SHADOW_ENTRIES),
   };
-  const temp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temp, `${JSON.stringify(body, null, 2)}\n`, "utf8");
-  fs.renameSync(temp, file);
+  writeJsonAtomic(shadowPath(dir), body);
   return body;
 }

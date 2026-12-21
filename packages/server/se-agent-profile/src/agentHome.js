@@ -7,20 +7,14 @@
  *   with the same layout inside. Nothing else in the agent computes a repo root.
  */
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { customerDataHome } from "./customerInstallPaths.js";
 
 /** The repo root when this package runs from a checkout (packages/server/se-agent-profile/src). */
 const SOURCE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 
-export const INSTALLED_AGENT_HOME = path.join(
-  os.homedir(),
-  "Library",
-  "Application Support",
-  "Buydy",
-  "agent"
-);
+export const INSTALLED_AGENT_HOME = customerDataHome();
 
 /** True when the code runs from the Buydy monorepo, not from an installed package. */
 export function runningFromSource(fsImpl = fs) {

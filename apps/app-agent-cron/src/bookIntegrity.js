@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import path from "node:path";
 import {
   classifyWorkingSellOrders,
@@ -9,6 +8,8 @@ import {
   resolvePositionSymbol,
   resolvePositionValueUsd,
   resolveRiskLimitsFromEnv,
+  readJsonRecovered,
+  writeJsonAtomic,
 } from "@buydy/se-agent";
 import { isLegacyCodeExit } from "./persist/legacyCodeExit.js";
 
@@ -335,7 +336,7 @@ export function writeBookIntegrity(rows, opts) {
   const file = integrityPath(opts.dir);
   let existing = [];
   try {
-    existing = JSON.parse(fs.readFileSync(file, "utf8")).rows || [];
+    existing = readJsonRecovered(file)?.rows || [];
   } catch {
     existing = [];
   }
@@ -377,10 +378,7 @@ export function writeBookIntegrity(rows, opts) {
     warn: open.filter((r) => r.severity === "warn").length,
     info: open.filter((r) => r.severity === "info").length,
   };
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify({ updatedAt: at, summary, rows: kept }, null, 2)}\n`);
-  fs.renameSync(tmp, file);
+  writeJsonAtomic(file, { updatedAt: at, summary, rows: kept });
   return { summary, rows: kept };
 }
 

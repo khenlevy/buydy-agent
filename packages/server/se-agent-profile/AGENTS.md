@@ -26,7 +26,7 @@ What separates the agent's profiles (`sim`, `paper`, `live`) and how the agent m
 
 - **Kind:** server package, `packages/server/se-agent-profile`. Test: `yarn workspace @buydy/se-agent-profile test:unit`.
 - **Depends on:** se-ibkr.
-- **Used by:** app-agent-cron, app-agent-web. A change here also runs their tests in pre-push (3 workspaces in all).
+- **Used by:** app-agent-cron, app-agent-web, se-agent, se-agent-update. A change here also runs their tests in pre-push (6 workspaces in all).
 - **Mongo collections named in src:** none.
 - **Env vars read:** none.
 - Static scan; whole graph in [WORKSPACE_MAP](../../../docs/generated/WORKSPACE_MAP.md).

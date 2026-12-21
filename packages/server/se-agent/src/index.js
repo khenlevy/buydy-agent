@@ -189,6 +189,22 @@ export {
   loadDisclosureRead,
   attachPostSnapshotDisclosures,
 } from "./disclosures/disclosureAccess.js";
+export { readCustomerHealth } from "./customerHealth.js";
+export { drainTrader } from "./drainTrader.js";
+export {
+  markTraderStatus,
+  pauseAgent,
+  readControl,
+  resumeAgent,
+  startControl,
+} from "./supervisorControl.js";
+export {
+  AGENT_MENU_DOT,
+  AGENT_MENU_ITEM,
+  agentMenuItems,
+  agentStatusDot,
+  agentStatusLabel,
+} from "./agentMenu.js";
 export {
   AGENT_TRADER_JOURNAL_COLLECTION,
   JOURNAL_KINDS,
@@ -374,9 +390,31 @@ export {
   resolveAgentLogDir,
   runningUnderTest,
 } from "./decisions/agentLogDir.js";
+export {
+  MUST_SURVIVE_FILES,
+  appendJsonl,
+  capJsonl,
+  inspectLocalSafetyState,
+  readJsonRecovered,
+  readJsonState,
+  readJsonl,
+  repairJsonlTail,
+  writeJsonAtomic,
+} from "./store/localJsonStore.js";
+export { saleCooldownStateUnreadable } from "./decisions/postSaleCooldown.js";
 export { getAgentStateDb, getAgentStateDbIfConnected } from "./store/agentStateDb.js";
 export {
+  AGENT_OPPORTUNITY_INDEX,
+  MARKET_READ_MAX_EXCHANGES,
+  MARKET_READ_MAX_SYMBOLS,
+  TRACKED_INDEXES,
+  cleanMarketKeys,
+  createDbMarketReader,
+} from "./market/dbMarketReader.js";
+export { bindMarketReader, boundMarketReader } from "./market/marketReader.js";
+export {
   METRICS_SNAPSHOTS,
+  readMarketShadowComposites,
   readShadowComposites,
   seatChanges,
   withShadowComposite,

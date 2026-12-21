@@ -1,6 +1,10 @@
-import fs from "node:fs";
 import path from "node:path";
-import { normalizeOpenMarketBuyDayState, agentTraderLogDir } from "@buydy/se-agent";
+import {
+  normalizeOpenMarketBuyDayState,
+  agentTraderLogDir,
+  readJsonState,
+  writeJsonAtomic,
+} from "@buydy/se-agent";
 
 const FILE_NAME = "open-market-buys-day.json";
 
@@ -15,12 +19,14 @@ function dayPath(dir) {
  * @param {Date} [now]
  */
 export function readOpenMarketBuyDayState(dir, now = new Date()) {
-  try {
-    const raw = fs.readFileSync(dayPath(dir), "utf8");
-    return normalizeOpenMarketBuyDayState(JSON.parse(raw), now);
-  } catch {
-    return normalizeOpenMarketBuyDayState(null, now);
+  const state = readJsonState(dayPath(dir), { recoverPrev: true });
+  if (state.status === "missing") return normalizeOpenMarketBuyDayState(null, now);
+  if (state.status === "unreadable") {
+    const err = new Error("open-market buy day file is unreadable");
+    err.reason = "local_state_unreadable";
+    throw err;
   }
+  return normalizeOpenMarketBuyDayState(state.value, now);
 }
 
 /**
@@ -29,8 +35,6 @@ export function readOpenMarketBuyDayState(dir, now = new Date()) {
  */
 export function writeOpenMarketBuyDayState(state, dir) {
   const normalized = normalizeOpenMarketBuyDayState(state, new Date());
-  const targetDir = dir || dayDir();
-  fs.mkdirSync(targetDir, { recursive: true });
-  fs.writeFileSync(dayPath(targetDir), `${JSON.stringify(normalized, null, 2)}\n`, "utf8");
+  writeJsonAtomic(dayPath(dir), normalized, { keepPrev: true });
   return normalized;
 }

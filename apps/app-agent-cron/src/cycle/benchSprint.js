@@ -4,7 +4,6 @@ import {
   benchForExchanges,
   isConfirmedSeat,
   keepBestOpportunities,
-  loadSeatLiquidityBySymbol,
   mergeBench,
 } from "@buydy/se-agent";
 import { readBench, writeBench } from "../benchFile.js";
@@ -47,11 +46,11 @@ export function recordBenched(state, benched, options = {}) {
   return writeBench(merged);
 }
 
-/** Today's readings for `symbols` from markets_data. A failed read refreshes nothing. */
+/** Today's readings for `symbols` from the Buydy API. A failed read refreshes nothing. */
 async function freshReadings(state, symbols) {
-  if (!symbols.length || !state.marketDb) return {};
+  if (!symbols.length || typeof state.market?.readSeatReadings !== "function") return {};
   try {
-    return await loadSeatLiquidityBySymbol(state.marketDb, symbols);
+    return await state.market.readSeatReadings(symbols);
   } catch (err) {
     logger.business("[app-agent-cron] bench-sprint-warn", {
       action: "benchSprint",

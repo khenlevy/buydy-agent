@@ -23,6 +23,9 @@ function toQuery(params) {
  * 16 times on 2026-12-09; after its clamp and index a page takes ~4-6 s, so 5 s apart keeps
  * the API at most one heatmap page busy at a time.
  */
+/** Agent market reads on the stocks API (`apps/app-stocks-api/src/agent/marketRouter.js`). */
+export const MARKET_PATH = "/api/v1/agent/v1/market";
+
 export const HEATMAP_MIN_GAP_MS = 5_000;
 export const HEATMAP_TIMEOUT_MS = 75_000;
 
@@ -37,6 +40,14 @@ export function apiTransportError(error, { method, path, timeoutMs, heatmap }) {
   err.reason = reason;
   err.cause = error;
   return err;
+}
+
+/** The readable part of an API error body: Buydy errors are `{ error: true, message, code }`. */
+function apiErrorText(body) {
+  const message = typeof body?.message === "string" ? body.message : "";
+  const error = typeof body?.error === "string" ? body.error : "";
+  const code = typeof body?.code === "string" ? ` (${body.code})` : "";
+  return `${message || error}${code}`.trim();
 }
 
 /**
@@ -97,12 +108,20 @@ export function createApiDataProvider(options) {
     }
     if (!resp.ok) {
       const err = new Error(
-        `API ${resp.status} ${path}: ${body?.error || body?.message || text.slice(0, 200)}`
+        `API ${resp.status} ${path}: ${apiErrorText(body) || text.slice(0, 200)}`
       );
       err.statusCode = resp.status;
       throw err;
     }
     return body;
+  }
+
+  function postJson(path, payload) {
+    return request(path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
   }
 
   let heatmapQueue = Promise.resolve();
@@ -287,6 +306,32 @@ export function createApiDataProvider(options) {
           ? market.indexes.map((idx) => ({ ...idx, dailyPoints: [] }))
           : [],
       }));
+    },
+
+    // Market reads: the same contract as `createDbMarketReader`, served by the stocks API.
+    async readOpportunityIndex(exchanges) {
+      const body = await postJson(`${MARKET_PATH}/opportunity-index`, { exchanges });
+      return Array.isArray(body?.docs) ? body.docs : [];
+    },
+
+    async readDossierLines(symbol) {
+      const body = await request(`${MARKET_PATH}/dossier/${encodeURIComponent(symbol)}`);
+      return Array.isArray(body?.dossierLines) ? body.dossierLines : [];
+    },
+
+    async readIndexTouched(symbol) {
+      const body = await request(`${MARKET_PATH}/index-touch/${encodeURIComponent(symbol)}`);
+      return body?.index || null;
+    },
+
+    async readSeatReadings(symbols, { etfLabels = {} } = {}) {
+      const body = await postJson(`${MARKET_PATH}/seat-readings`, { symbols, etfLabels });
+      return body?.readings || {};
+    },
+
+    async readShadowComposites(symbols) {
+      const body = await postJson(`${MARKET_PATH}/shadow-composites`, { symbols });
+      return body?.composites || {};
     },
   };
 }

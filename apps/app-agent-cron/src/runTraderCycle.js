@@ -1,6 +1,7 @@
 import path from "node:path";
 import logger from "@buydy/se-logger";
 import {
+  bindMarketReader,
   buildTraderCyclePolicy,
   classifyCycleFailure,
   createAgentTools,
@@ -10,6 +11,8 @@ import {
   symbolExchangeSession,
   TRADER_GATE_PROMPT,
   agentTraderLogDir,
+  inspectLocalSafetyState,
+  runningUnderTest,
 } from "@buydy/se-agent";
 import { openBrokerSession } from "./brokerSession.js";
 import { verifyZeroInboundPosture } from "./security/verifyZeroInboundPosture.js";
@@ -141,6 +144,8 @@ async function setupCycle(options, env) {
   const sshTunnel = ensureCycleTransport(options, env);
   await ensureLocalModel(options, env, securityPosture);
   const dataProvider = createCycleDataProvider(options, env, sshTunnel);
+  // Shadow writers inside the research store read the market through this provider too.
+  bindMarketReader(dataProvider);
   const { broker, brokerKind, brokerIsIbkr } = createCycleBroker(options, env, dataProvider);
   const session = await openBrokerSession({
     broker,
@@ -153,7 +158,10 @@ async function setupCycle(options, env) {
   const traderTrace = createTraderTrace(TRACE_CAPACITY);
   bindTraderTrace(traderTrace);
   applySessionTrace(traderTrace, session);
-  const allowOrderPlacement = securityPosture.allowOrderPlacement;
+  const localState = runningUnderTest()
+    ? { ok: true, reasons: [] }
+    : inspectLocalSafetyState(agentTraderLogDir());
+  const allowOrderPlacement = securityPosture.allowOrderPlacement && localState.ok;
   const resolveLiveCanTrade = createResolveLiveCanTrade({
     env,
     broker,
@@ -186,6 +194,7 @@ async function setupCycle(options, env) {
 async function prepareCycle(setup) {
   const { broker, env, canTrade, dataProvider, traderTrace, session } = setup;
   const state = createCycleState();
+  state.market = dataProvider;
   await loadLiveBook(state, { broker, canTrade });
   await loadMemoryContext(state, {
     broker,

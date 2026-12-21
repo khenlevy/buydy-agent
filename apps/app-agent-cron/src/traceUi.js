@@ -30,6 +30,13 @@ let started = false;
  * A second start is a no-op; the page keeps the single listener with a lock file.
  */
 export function ensureTraceUi() {
+  // A client install's agent server already serves and renders the page on the same port.
+  if (
+    String(process.env.AGENT_DEPLOY_MODE || "")
+      .trim()
+      .toLowerCase() === "customer"
+  )
+    return;
   if (started || runningUnderTest() || traceLaunchdLoaded()) return;
   started = true;
   if (!fs.existsSync(TRACE_SCRIPT)) return;

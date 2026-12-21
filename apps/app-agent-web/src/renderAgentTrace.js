@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { agentTraderLogDir } from "@buydy/se-agent";
 import { readBook, readPicks } from "./traderFiles.js";
-import { ensureTraceServer } from "./traceStatusServer.js";
 import { buildRunStatusPair, runCopy } from "./trace/runCopy.js";
 import { renderTracePage } from "./trace/tracePage.js";
 import { formatAgentTraceText } from "./trace/traceText.js";
@@ -58,9 +57,8 @@ function legacySharedRoot(logDir) {
  * Rewrite `<profile>/trace.html` (plus trace-status.json and trace.txt) from the daily log.
  *
  * @param {string} logDir
- * @param {{ tracePort?: number }} [options]
  */
-export function renderAgentTrace(logDir, options = {}) {
+export function renderAgentTrace(logDir) {
   if (legacySharedRoot(logDir)) {
     for (const name of TRACE_FILES) {
       const full = path.join(logDir, name);
@@ -82,6 +80,5 @@ export function renderAgentTrace(logDir, options = {}) {
     `${presentStamps(formatAgentTraceText(records, { book }))}\n`,
     "utf8"
   );
-  ensureTraceServer(logDir, options.tracePort);
   return filePath;
 }

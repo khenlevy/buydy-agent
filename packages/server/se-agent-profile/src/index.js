@@ -2,6 +2,7 @@ export {
   AGENT_PROFILES,
   AGENT_PROFILE_NAMES,
   AGENT_PROFILE_ENV_KEY,
+  ensureCustomerProfile,
   AGENT_STORAGE_ROOT,
   LEGACY_ENV_PROFILE,
 } from "./agentProfiles.js";
@@ -40,4 +41,20 @@ export {
   agentHome,
   runningFromSource,
 } from "./agentHome.js";
-export { AGENT_TRADING_SETTINGS, agentTradingSettings } from "./agentTradingSettings.js";
+export { loadCustomerEnv, parseSimpleDotEnvFile } from "./agentEnvFile.js";
+export {
+  customerCodeRoot,
+  customerCurrentPath,
+  customerDataHome,
+  customerInstallHome,
+  customerLauncherDir,
+  customerReleaseDir,
+  customerReleasesDir,
+  customerUpdateStatusPath,
+} from "./customerInstallPaths.js";
+export {
+  AGENT_TRADING_SETTINGS,
+  CUSTOMER_START_SIZING,
+  agentTradingSettings,
+  customerSizing,
+} from "./agentTradingSettings.js";

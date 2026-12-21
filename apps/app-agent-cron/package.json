@@ -29,12 +29,14 @@
     "@buydy/iso-opening-hours": "workspace:*",
     "@buydy/se-agent": "workspace:*",
     "@buydy/se-agent-profile": "workspace:*",
+    "@buydy/se-agent-update": "workspace:*",
     "@buydy/se-bybit": "workspace:*",
     "@buydy/se-ibkr": "workspace:*",
     "@buydy/se-index-catalog": "workspace:*",
     "@buydy/se-logger": "workspace:*",
     "@buydy/se-mongo": "workspace:*",
     "@buydy/se-ollama": "workspace:*",
-    "@buydy/se-scheduler": "workspace:*"
+    "@buydy/se-scheduler": "workspace:*",
+    "systray2": "^2.1.4"
   }
 }

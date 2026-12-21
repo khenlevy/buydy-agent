@@ -1,6 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { advanceTransaction, transactionRecord, agentTraderLogDir } from "@buydy/se-agent";
+import {
+  advanceTransaction,
+  transactionRecord,
+  agentTraderLogDir,
+  readJsonState,
+  writeJsonAtomic,
+} from "@buydy/se-agent";
+import logger from "@buydy/se-logger";
 import { bookSource } from "./accountSource.js";
 
 const FILE_NAME = "transactions.json";
@@ -36,13 +43,22 @@ export function transactionsFileExists(dir) {
  * @returns {object[]}
  */
 export function readTransactions(dir) {
-  const target = filePath(dir);
-  if (!fs.existsSync(target)) return [];
-  try {
-    return asRows(JSON.parse(fs.readFileSync(target, "utf8")));
-  } catch {
-    return [];
-  }
+  const rows = loadTransactionRows(dir);
+  return rows || [];
+}
+
+/**
+ * Null when the file and its previous copy are both unreadable.
+ * A missing file is an empty blotter.
+ *
+ * @param {string} [dir]
+ * @returns {object[]|null}
+ */
+function loadTransactionRows(dir) {
+  const state = readJsonState(filePath(dir), { recoverPrev: true });
+  if (state.status === "missing") return [];
+  if (state.status === "unreadable") return null;
+  return asRows(state.value);
 }
 
 /**
@@ -51,9 +67,16 @@ export function readTransactions(dir) {
  */
 function writeAll(rows, dir) {
   const folder = dir || resolveLogDir();
-  fs.mkdirSync(folder, { recursive: true });
+  if (loadTransactionRows(dir) == null) {
+    logger.warn("blotter write skipped; the stored file is unreadable", {
+      action: "transactionsWriteSkipped",
+      reason: "local_state_unreadable",
+      file: FILE_NAME,
+    });
+    return [];
+  }
   const next = asRows(rows).slice(0, CAP);
-  fs.writeFileSync(path.join(folder, FILE_NAME), `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  writeJsonAtomic(path.join(folder, FILE_NAME), next, { keepPrev: true });
   return next;
 }
 
@@ -66,7 +89,8 @@ function writeAll(rows, dir) {
 export function upsertTransaction(row, dir) {
   if (!row?.id) return null;
   ensureSeeded(dir);
-  const prior = readTransactions(dir);
+  const prior = loadTransactionRows(dir);
+  if (prior == null) return null;
   const existing = prior.find((item) => item.id === row.id);
   const { brokerMode, accountId } = bookSource();
   // A row keeps the book it was first sent on; a new one is stamped with this process's book.

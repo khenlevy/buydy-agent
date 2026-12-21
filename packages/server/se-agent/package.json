@@ -29,6 +29,7 @@
     "@buydy/iso-js": "workspace:*",
     "@buydy/iso-opening-hours": "workspace:*",
     "@buydy/se-agent-gateway": "workspace:*",
+    "@buydy/se-agent-profile": "workspace:*",
     "@buydy/se-anthropic": "workspace:*",
     "@buydy/se-bybit": "workspace:*",
     "@buydy/se-etf-catalog": "workspace:*",

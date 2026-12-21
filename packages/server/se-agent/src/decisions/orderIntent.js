@@ -4,7 +4,9 @@ import {
   lookupStockExchangeSession,
   parseExchangeFromSymbol,
 } from "@buydy/iso-opening-hours";
-import { resolveAgentLogDir, readJsonFileSync, writeJsonFileSync } from "./agentLogDir.js";
+import logger from "@buydy/se-logger";
+import { resolveAgentLogDir, writeJsonFileSync } from "./agentLogDir.js";
+import { readJsonState } from "../store/localJsonStore.js";
 import { openLedgerDb } from "./ledgerDb.js";
 
 export const ORDER_INTENT_TTL_MS = 15 * 60 * 1000;
@@ -47,9 +49,12 @@ function intentKey(symbol, tradingDay) {
 
 function readIntents(dir) {
   const target = filePath(dir);
-  if (!target) return [];
-  const parsed = readJsonFileSync(target);
-  return Array.isArray(parsed?.intents) ? parsed.intents : [];
+  if (!target) return { ok: true, intents: [] };
+  const state = readJsonState(target, { recoverPrev: true });
+  if (state.status === "missing") return { ok: true, intents: [] };
+  if (state.status === "unreadable") return { ok: false, intents: [] };
+  const intents = Array.isArray(state.value?.intents) ? state.value.intents : [];
+  return { ok: true, intents };
 }
 
 function writeIntents(dir, intents) {
@@ -77,7 +82,9 @@ export async function claimBuyIntent(symbol, now = new Date(), options = {}) {
   if (!keySymbol) return { ok: false, reason: "ORDER_INTENT_LOCKED" };
   const tradingDay = tradingDayForSymbol(keySymbol, clock);
   const key = intentKey(keySymbol, tradingDay);
-  const open = readIntents(options.dir).filter((row) => stillOpen(row, clock));
+  const stored = readIntents(options.dir);
+  if (!stored.ok) return { ok: false, reason: "LOCAL_STATE_UNREADABLE" };
+  const open = stored.intents.filter((row) => stillOpen(row, clock));
   const held = open.find((row) => row.key === key);
   if (held) {
     writeIntents(options.dir, open);
@@ -102,7 +109,7 @@ export async function claimBuyIntent(symbol, now = new Date(), options = {}) {
         return { ok: false, reason: "ORDER_INTENT_LOCKED", intent: remote };
       }
     } catch {
-      /* file lock still gates this process when Mongo is down */
+      /* the local file is the authority when Mongo is down */
     }
   }
   const intent = {
@@ -125,6 +132,12 @@ export async function claimBuyIntent(symbol, now = new Date(), options = {}) {
     }
   } catch (error) {
     if (error?.code === 11000) return { ok: false, reason: "ORDER_INTENT_LOCKED", intent };
+    logger.warn("buy intent saved locally; Mongo copy failed", {
+      action: "orderIntentMongoWriteFailed",
+      reason: "order_intent_mongo_unreachable",
+      symbol: keySymbol,
+      error: error?.message || String(error),
+    });
   }
   return { ok: true, intent };
 }

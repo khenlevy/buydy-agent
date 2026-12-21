@@ -1,7 +1,7 @@
 import { LOCAL_OWNER_USER_ID } from "../../context/agentExecutionContext.js";
 // Mongo-backed research store: one OPEN case, evidence, decisions and the pass cursor per user.
 import { getAgentStateDb } from "../../store/agentStateDb.js";
-import { readShadowComposites, withShadowComposite } from "../../shadow/compositeShadow.js";
+import { readMarketShadowComposites, withShadowComposite } from "../../shadow/compositeShadow.js";
 import { emptyOpenCase, screenIsFresh } from "../researchCase.js";
 import { upperSymbol } from "../../shared/upperSymbol.js";
 import {
@@ -132,7 +132,7 @@ function mongoEvidenceMethods(userId, db) {
       // Shadow only: the latest snapshot composite, recorded beside the decision.
       const [shadowed] = withShadowComposite(
         [doc],
-        await readShadowComposites(database, [doc?.symbol])
+        await readMarketShadowComposites([doc?.symbol])
       );
       const stored = { ...shadowed, userId };
       await database.collection(AGENT_RESEARCH_DECISIONS).insertOne(stored);

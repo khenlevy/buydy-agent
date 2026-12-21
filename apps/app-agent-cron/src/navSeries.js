@@ -1,5 +1,5 @@
-import fs from "node:fs";
 import path from "node:path";
+import { readJsonRecovered, writeJsonAtomic } from "@buydy/se-agent";
 
 const NAV_FILE = "nav.json";
 const MAX_POINTS = 800;
@@ -34,7 +34,8 @@ function navPath(dir) {
  */
 export function readNavPoints(dir) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(navPath(dir), "utf8"));
+    const parsed = readJsonRecovered(navPath(dir));
+    if (!parsed) return [];
     const points = Array.isArray(parsed?.points) ? parsed.points : [];
     return points
       .map((row) => ({ at: row?.at, value: finite(row?.value) }))
@@ -75,11 +76,7 @@ export function rememberNav(dir, account, at) {
   const last = points[points.length - 1];
   if (last && last.at.slice(0, 10) === at.slice(0, 10) && last.value === value) return points;
   const next = [...points, { at, value }].slice(-MAX_POINTS);
-  const file = navPath(dir);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temp, `${JSON.stringify({ points: next }, null, 2)}\n`, "utf8");
-  fs.renameSync(temp, file);
+  writeJsonAtomic(navPath(dir), { points: next });
   return next;
 }
 

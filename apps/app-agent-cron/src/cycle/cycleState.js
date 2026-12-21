@@ -34,7 +34,8 @@ export function createCycleState() {
     dossierBlock: "",
     resumeFingerprints: [],
     screenExpired: false,
-    marketDb: null,
+    /** The cycle's Buydy API data provider: every market read goes through it. */
+    market: null,
     indexDocs: [],
     indexLoad: { ok: false, count: 0, error: null },
     liveShock: null,

@@ -35,8 +35,43 @@ export function classifyLsofListeners(out, port) {
   return { listeners, exposed };
 }
 
+/**
+ * Windows has no lsof: `netstat -ano -p TCP` lines in LISTENING state for `port`. The local address
+ * is the first token ending in `:port`, so `classifyLsofListeners` reads them as is.
+ *
+ * @param {string} out full netstat output
+ * @param {number} port
+ */
+export function netstatListenLines(out, port) {
+  const suffix = `:${port}`;
+  return String(out || "")
+    .split(/\r?\n/)
+    .filter((line) => /\bLISTENING\b/.test(line))
+    .filter((line) => line.trim().split(/\s+/)[1]?.endsWith(suffix))
+    .join("\n");
+}
+
+function readNetstatListen(port) {
+  try {
+    const out = execFileSync("netstat", ["-ano", "-p", "TCP"], {
+      encoding: "utf8",
+      timeout: 5000,
+      windowsHide: true,
+    });
+    return netstatListenLines(out, port);
+  } catch (error) {
+    const err = new Error(
+      "Security check failed: netstat did not run, so loopback bindings cannot be verified."
+    );
+    err.code = "SOCKET_CHECK_UNAVAILABLE";
+    err.cause = error;
+    throw err;
+  }
+}
+
 /** Raw LISTEN output for `port`; "" when nothing listens. Throws SOCKET_CHECK_UNAVAILABLE without lsof. */
 function readLsofListen(port) {
+  if (process.platform === "win32") return readNetstatListen(port);
   try {
     return execFileSync("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN"], {
       encoding: "utf8",

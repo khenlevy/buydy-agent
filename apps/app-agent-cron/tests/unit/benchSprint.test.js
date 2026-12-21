@@ -61,7 +61,7 @@ function cycleState() {
     workingSymbolList: [],
     savedPicks: { opportunities: [] },
     boardSymbols: [],
-    marketDb: null,
+    market: null,
     seatLiquidity: {},
     strategySettings: {
       stockSeats: 8,

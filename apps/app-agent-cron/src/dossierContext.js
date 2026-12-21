@@ -39,18 +39,17 @@ export function journalSince(now = new Date()) {
 }
 
 /**
- * Stored headline index for this listing market. A miss leaves the regime unloaded.
+ * Stored headline index for this listing market, from the Buydy API. A miss leaves the regime
+ * unloaded.
  *
- * @param {{ collection: Function }|null|undefined} db
+ * @param {{ readIndexTouched?: Function }|null|undefined} market
  * @param {string} exchange
  */
-export async function loadIndexSnapshot(db, exchange) {
+export async function loadIndexSnapshot(market, exchange) {
   const headline = headlineIndexForExchange(exchange);
-  if (!headline || !db || typeof db.collection !== "function") return null;
+  if (!headline || typeof market?.readIndexTouched !== "function") return null;
   try {
-    const stored = await db
-      .collection("tracked_indexes")
-      .findOne({ symbol: headline.symbol }, { projection: { symbol: 1, touched: 1 } });
+    const stored = await market.readIndexTouched(headline.symbol);
     if (!stored) return null;
     return {
       symbol: stored.symbol || headline.symbol,

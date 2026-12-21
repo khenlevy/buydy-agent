@@ -40,14 +40,14 @@ test("one line per seat change with the composite beside it", () => {
 test("appends to the board's folder, and writes nothing when no seat changed", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "seat-shadow-"));
   try {
-    const written = await recordSeatChangeShadow({ before, after, dir, getDb: async () => null });
+    const written = await recordSeatChangeShadow({ before, after, dir, readComposites: async (symbols) => new Map(symbols.map((s) => [s, null])) });
     assert.equal(written, 2);
     assert.equal(
       fs.readFileSync(path.join(dir, SEAT_SHADOW_FILE), "utf8").trim().split("\n").length,
       2
     );
     assert.equal(
-      await recordSeatChangeShadow({ before, after: before, dir, getDb: async () => null }),
+      await recordSeatChangeShadow({ before, after: before, dir, readComposites: async (symbols) => new Map(symbols.map((s) => [s, null])) }),
       0
     );
   } finally {
@@ -60,7 +60,7 @@ test("a failure is swallowed so the board write never fails", async () => {
     before,
     after,
     dir: "/nonexistent/dir/for/test",
-    getDb: async () => null,
+    readComposites: async (symbols) => new Map(symbols.map((s) => [s, null])),
   });
   assert.equal(written, 0);
 });

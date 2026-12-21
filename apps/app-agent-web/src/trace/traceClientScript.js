@@ -118,7 +118,7 @@ export const TRACE_CLIENT_SCRIPT = `function localClockLabel() {
     }
     async function refreshRun() {
       try {
-        const res = await fetch('http://127.0.0.1:3927/trace-status.json?t=' + Date.now());
+        const res = await fetch(location.origin + '/trace-status.json?t=' + Date.now());
         if (res.ok) {
           const data = await res.json();
           applyCycle('stocks', data.stocks || data);

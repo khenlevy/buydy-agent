@@ -41,7 +41,7 @@ Buydy's shared vocabulary, for server and browser alike. It holds the metric cat
 
 - **Kind:** shared package (server and browser), `packages/iso/iso-business-types`. Test: `yarn workspace @buydy/iso-business-types test:unit`.
 - **Depends on:** iso-js, iso-opening-hours.
-- **Used by:** app-agent-web, app-stocks-api, app-stocks-cron, app-stocks-web, cl-heatmap, cl-indexes, cl-slider, iso-mongo, se-agent, se-agent-gateway, se-db, se-disclosure-xbrl, se-eodhd. A change here also runs their tests in pre-push (32 workspaces in all).
+- **Used by:** app-agent-web, app-stocks-api, app-stocks-cron, app-stocks-web, cl-heatmap, cl-indexes, cl-slider, iso-mongo, se-agent, se-agent-gateway, se-db, se-disclosure-esef, se-disclosure-xbrl, se-eodhd. A change here also runs their tests in pre-push (32 workspaces in all).
 - **Mongo collections named in src:** `heatmap_coverage_state`.
 - **Env vars read:** none.
 - Static scan; whole graph in [WORKSPACE_MAP](../../../docs/generated/WORKSPACE_MAP.md).

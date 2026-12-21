@@ -4,6 +4,7 @@
  * Recorded only. No decision, gate, rank or size reads it.
  */
 import logger from "@buydy/se-logger";
+import { boundMarketReader } from "../market/marketReader.js";
 
 export const METRICS_SNAPSHOTS = "metrics_snapshots";
 
@@ -63,6 +64,33 @@ export async function readShadowComposites(database, symbols) {
     logger.warn("shadow composite not read; the record keeps a null composite", {
       action: "shadowCompositeReadFailed",
       reason: "shadow_composite_read_failed",
+      symbols: wanted.slice(0, 20),
+      error: error?.message || String(error),
+    });
+  }
+  return out;
+}
+
+/**
+ * Latest snapshot composite per symbol through the bound market reader (the Buydy API on an
+ * agent). Unbound or failing, every symbol maps to null: a shadow field never stops the trader.
+ *
+ * @param {string[]} symbols
+ * @param {{ reader?: object|null }} [options]
+ * @returns {Promise<Map<string, object|null>>}
+ */
+export async function readMarketShadowComposites(symbols, options = {}) {
+  const wanted = upperSymbols(symbols);
+  const out = new Map(wanted.map((symbol) => [symbol, null]));
+  const reader = options.reader === undefined ? boundMarketReader() : options.reader;
+  if (!wanted.length || typeof reader?.readShadowComposites !== "function") return out;
+  try {
+    const rows = (await reader.readShadowComposites(wanted)) || {};
+    for (const symbol of wanted) out.set(symbol, rows[symbol] ?? null);
+  } catch (error) {
+    logger.warn("shadow composite not read; the record keeps a null composite", {
+      action: "shadowCompositeReadFailed",
+      reason: "shadow_composite_api_failed",
       symbols: wanted.slice(0, 20),
       error: error?.message || String(error),
     });

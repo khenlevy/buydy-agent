@@ -1,14 +1,12 @@
 # Buydy agent
 
-`yarn start` runs paper trading on this computer. It does not open an SSH tunnel, and it does not connect to a private database server.
-
-Real money is a separate step. Leave `AGENT_PROFILE=paper` until you intend to trade a live account. The live profile still has to pass the trading gate in your `.env`. This repository does not place that trade for you.
+Trades your own IBKR live account, with real money, from this computer. One command starts the local page, the trader, and the menu-bar icon.
 
 ## Start
 
-1. Install Node.js 24 or newer, then run `corepack enable`.
-2. Install MongoDB and start it so `mongodb://127.0.0.1:27017` answers.
-3. Clone this repository and install:
+1. On macOS or Windows, install Node.js 24, MongoDB, and Ollama with `qwen3.5:9b`.
+2. Start the IBKR Client Portal Gateway on `https://localhost:5055`.
+3. Clone, install, and start:
 
 ```bash
 git clone https://github.com/khenlevy/buydy-agent.git
@@ -17,9 +15,32 @@ yarn install
 cp .env.example .env
 ```
 
-4. Edit `.env`. Set `STOCKS_API_URL` to the https address Buydy gave you, and set `STOCKS_AGENT_SERVICE_TOKEN`. For the paper profile, set `IBKR_ACCOUNT_ID` to your IBKR paper account (it starts with DU or DF).
+4. In `.env`, set `IBKR_ACCOUNT_ID` to your IBKR live account (it starts with `U`). A paper account is refused.
 5. Run `yarn start`.
 
-The first start checks Node, Mongo, the API address, and the token. Then it installs Ollama if needed, pulls `qwen3.5:9b` if it is missing, and starts the trader and the trace page. Ollama and IBKR stay on 127.0.0.1.
+The first start installs the agent into a stable home and keeps `.env` and logs there. Later starts reuse that home. After a push to this repository, a running agent checks for the new release every minute and applies it when the trader is idle.
 
-`npm install` of this repository is not supported. Use the git checkout and Yarn.
+## Start small
+
+The agent places real orders. It starts with a small size, set in `.env`:
+
+- `AGENT_RISK_MAX_NOTIONAL_USD=1000`: the most it holds in total.
+- `AGENT_RISK_MAX_DAILY_LOSS_USD=100`: it stops buying for the day after this loss.
+- `AGENT_RISK_MAX_OPEN_POSITIONS=5`: the most positions at once.
+
+Raise them in `.env` when you are ready, then quit and run `yarn start` again. Buydy's own limits stay the ceiling. Pause in the menu stops new trades at any time.
+
+The browser opens the local agent page and Buydy registration. Create an account or sign in. Buydy issues a 3-month agent token and the local agent saves it.
+
+## Menu
+
+The menu-bar (or tray) icon and the agent page show the same menu:
+
+- **Buydy Login** connects the agent to your Buydy account. Once connected it shows **Buydy Logged In**. Its dot is the agent's status: green running, orange paused or updating, red not running.
+- **Broker Login** opens the IBKR gateway sign-in. Once signed in it shows **Broker Logged In** with a green dot.
+- **Buydy Agent UI** opens the local agent page.
+- **Buydy UI** opens Buydy.
+- **Start** / **Pause** resumes or pauses the trader.
+- **Quit** stops the agent.
+
+Leave the terminal open while the agent runs. `yarn start` is the only start command.

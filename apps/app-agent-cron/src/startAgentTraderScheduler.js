@@ -1,5 +1,7 @@
 import { makeJitteredSchedulerFn } from "@buydy/se-scheduler";
 import logger from "@buydy/se-logger";
+import { agentTraderLogDir } from "@buydy/se-agent";
+import { pruneIbkrSelfHealLogs } from "@buydy/se-ibkr";
 import { rotateAgentLogs } from "./audit/rotateAgentLogs.js";
 import { parseAgentScheduleIntervalMs } from "./parseAgentScheduleIntervalMs.js";
 import { runTraderCycle } from "./runTraderCycle.js";
@@ -37,6 +39,9 @@ export function startAgentTraderScheduler(options = {}) {
   const jitterPct = continuous ? 0 : (options.jitterPct ?? 5);
 
   const abort = new AbortController();
+  // A running cycle can be interrupted on pause without ending the scheduler. Each tick gets its
+  // own controller; `interruptCycle()` aborts the current one, and the next tick starts a fresh one.
+  let cycleAbort = null;
   const brokerMode = String(env.AGENT_BROKER_MODE || "").toLowerCase();
   const keepalive = brokerMode.startsWith("ibkr")
     ? startIbkrSessionKeepalive({ env, logger: log })
@@ -58,9 +63,15 @@ export function startAgentTraderScheduler(options = {}) {
   const tick =
     options.tickFn ||
     (async () => {
+      if (typeof options.beforeTick === "function") {
+        const allowed = await options.beforeTick();
+        if (allowed === false) return;
+      }
+      cycleAbort = new AbortController();
+      const signal = AbortSignal.any([abort.signal, cycleAbort.signal]);
       const res = await runTraderCycle({
         env,
-        signal: abort.signal,
+        signal,
         ibkrKeepalive: keepalive,
         onIbkrAuthenticated: () => keepalive.notifyAuthenticated(),
       });
@@ -81,13 +92,23 @@ export function startAgentTraderScheduler(options = {}) {
 
   const { logDir } = resolveIbkrGatewayPaths(env);
   const sweepLogs = () => {
-    try {
-      const { rotated } = rotateAgentLogs({ logDir });
-      if (rotated.length) {
-        log.business?.("[app-agent-cron] logs-rotated", { rotated });
+    const dirs = [...new Set([logDir, agentTraderLogDir()])];
+    const rotated = [];
+    for (const dir of dirs) {
+      try {
+        rotated.push(...rotateAgentLogs({ logDir: dir }).rotated);
+        pruneIbkrSelfHealLogs(dir);
+      } catch (error) {
+        log.warn("[app-agent-cron] log sweep failed", {
+          action: "agentLogSweepFailed",
+          reason: "agent_log_sweep_failed",
+          dir,
+          error: error?.message || String(error),
+        });
       }
-    } catch {
-      /* log hygiene never stops trading */
+    }
+    if (rotated.length) {
+      log.business?.("[app-agent-cron] logs-rotated", { rotated });
     }
   };
   sweepLogs();
@@ -110,6 +131,10 @@ export function startAgentTraderScheduler(options = {}) {
       return sched.stop();
     },
     isRunning: () => sched.isRunning(),
+    /** Abort the cycle in flight (pause) without stopping the scheduler. */
+    interruptCycle: () => {
+      if (cycleAbort && !cycleAbort.signal.aborted) cycleAbort.abort();
+    },
     baseIntervalMs,
   };
 }

@@ -1,5 +1,6 @@
-import fs from "node:fs";
 import path from "node:path";
+import { agentHome } from "@buydy/se-agent-profile";
+import { readJsonRecovered, writeJsonAtomic } from "../store/localJsonStore.js";
 
 /** True when this process was started by `node --test`, so ledgers stay out of the repo log. */
 export function runningUnderTest() {
@@ -8,7 +9,7 @@ export function runningUnderTest() {
 }
 
 /**
- * Directory for an explicit caller, otherwise the repo log.
+ * Directory for an explicit caller, otherwise the profile log.
  * Under `node --test`, an omitted directory means "do not touch the repo log".
  *
  * @param {string} [dir]
@@ -21,21 +22,15 @@ export function resolveAgentLogDir(dir) {
 }
 
 /**
- * Repo `logs/agent-trader`, or `AGENT_AUDIT_LOG_DIR` when a test points elsewhere.
+ * Profile storage when the launcher set `AGENT_AUDIT_LOG_DIR`, otherwise
+ * `<agent home>/logs/agent-trader`. The home is the repo in a checkout and
+ * `BUYDY_AGENT_HOME` when installed. The working directory is not consulted.
  *
  * @returns {string}
  */
 export function agentTraderLogDir() {
   if (process.env.AGENT_AUDIT_LOG_DIR) return process.env.AGENT_AUDIT_LOG_DIR;
-  let dir = path.resolve(process.cwd());
-  for (let i = 0; i < 6; i += 1) {
-    const candidate = path.join(dir, "logs", "agent-trader");
-    if (fs.existsSync(candidate)) return candidate;
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return path.resolve(process.cwd(), "logs", "agent-trader");
+  return path.join(agentHome(), "logs", "agent-trader");
 }
 
 /**
@@ -43,10 +38,7 @@ export function agentTraderLogDir() {
  * @param {unknown} value
  */
 export function writeJsonFileSync(filePath, value) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  const tmp = `${filePath}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`);
-  fs.renameSync(tmp, filePath);
+  writeJsonAtomic(filePath, value, { keepPrev: true });
 }
 
 /**
@@ -54,9 +46,6 @@ export function writeJsonFileSync(filePath, value) {
  * @returns {object|null}
  */
 export function readJsonFileSync(filePath) {
-  try {
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
-  } catch {
-    return null;
-  }
+  const value = readJsonRecovered(filePath);
+  return value && typeof value === "object" ? value : null;
 }

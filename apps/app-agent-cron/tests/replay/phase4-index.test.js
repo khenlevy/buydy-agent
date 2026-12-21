@@ -1,3 +1,4 @@
+import { createDbMarketReader } from "@buydy/se-agent";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { openExchangesByClose } from "@buydy/iso-opening-hours";
@@ -56,7 +57,7 @@ describe("phase 4 index routing", () => {
       },
     ];
     await db.collection("agent_opportunity_index").insertMany(rows);
-    const indexDocs = await loadOpportunityIndex(db, NOW);
+    const indexDocs = await loadOpportunityIndex(createDbMarketReader(db), NOW);
     assert.equal(
       indexDocs.some((row) => row.symbol === `AAAA.${exchange}`),
       false,

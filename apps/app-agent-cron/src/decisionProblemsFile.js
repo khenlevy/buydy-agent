@@ -1,10 +1,11 @@
-import fs from "node:fs";
 import path from "node:path";
 import {
   collectDecisionProblems,
   mergeDecisionProblems,
   openAbsentByField,
   agentTraderLogDir,
+  readJsonRecovered,
+  writeJsonAtomic,
 } from "@buydy/se-agent";
 
 const FILE_NAME = "decision-problems.json";
@@ -46,24 +47,14 @@ export function recordDecisionProblems(rows, extra = {}) {
     return [];
   }
   const file = problemsPath(dir);
-  let existing = [];
-  try {
-    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-    existing = Array.isArray(parsed?.problems) ? parsed.problems : [];
-  } catch {
-    existing = [];
-  }
+  const parsed = readJsonRecovered(file);
+  const existing = Array.isArray(parsed?.problems) ? parsed.problems : [];
   const at = new Date().toISOString();
   const problems = rankProblems(mergeDecisionProblems(existing, collected, at)).slice(
     0,
     MAX_PROBLEMS
   );
   const absent = openAbsentByField(problems);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(
-    file,
-    `${JSON.stringify({ updatedAt: at, openAbsentByField: absent, problems }, null, 2)}\n`,
-    "utf8"
-  );
+  writeJsonAtomic(file, { updatedAt: at, openAbsentByField: absent, problems });
   return problems;
 }

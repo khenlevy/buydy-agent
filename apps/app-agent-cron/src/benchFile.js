@@ -1,6 +1,5 @@
-import fs from "node:fs";
 import path from "node:path";
-import { agentTraderLogDir } from "@buydy/se-agent";
+import { agentTraderLogDir, readJsonRecovered, writeJsonAtomic } from "@buydy/se-agent";
 
 const FILE_NAME = "bench.json";
 
@@ -16,7 +15,8 @@ function benchPath(dir) {
  */
 export function readBench(dir) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(benchPath(dir), "utf8"));
+    const parsed = readJsonRecovered(benchPath(dir));
+    if (!parsed) return [];
     return Array.isArray(parsed?.entries) ? parsed.entries : [];
   } catch {
     return [];
@@ -28,14 +28,10 @@ export function readBench(dir) {
  * @param {string} [dir]
  */
 export function writeBench(entries, dir) {
-  const file = benchPath(dir);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
   const body = {
     updatedAt: new Date().toISOString(),
     entries: Array.isArray(entries) ? entries : [],
   };
-  const temp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temp, `${JSON.stringify(body, null, 2)}\n`, "utf8");
-  fs.renameSync(temp, file);
+  writeJsonAtomic(benchPath(dir), body);
   return body.entries;
 }

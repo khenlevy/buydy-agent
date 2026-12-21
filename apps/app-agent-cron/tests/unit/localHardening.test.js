@@ -69,3 +69,19 @@ test('trading settings are the same for dev and prod and ignore the shell', () =
     }
   }
 });
+
+test('Windows netstat listeners are read and a wildcard bind is exposed', async () => {
+  const { netstatListenLines } = await import('../../src/deploy/releaseLocalMac/loopbackSockets.js');
+  const out = [
+    '  Proto  Local Address          Foreign Address        State           PID',
+    '  TCP    127.0.0.1:11434        0.0.0.0:0              LISTENING       4120',
+    '  TCP    0.0.0.0:27017          0.0.0.0:0              LISTENING       3300',
+    '  TCP    127.0.0.1:50000        127.0.0.1:27017        ESTABLISHED     9',
+    '  TCP    [::1]:5055             [::]:0                 LISTENING       77',
+  ].join('\r\n');
+  assert.equal(classifyLsofListeners(netstatListenLines(out, 11434), 11434).exposed.length, 0);
+  assert.equal(classifyLsofListeners(netstatListenLines(out, 5055), 5055).exposed.length, 0);
+  const mongo = classifyLsofListeners(netstatListenLines(out, 27017), 27017);
+  assert.equal(mongo.listeners.length, 1);
+  assert.equal(mongo.exposed.length, 1);
+});

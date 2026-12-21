@@ -1,0 +1,145 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { agentMenuItems } from "@buydy/se-agent";
+import { buildTrayMenu, startTray } from "../../src/trayAdapter.mjs";
+import { runSupervisor } from "../../start.mjs";
+
+const MENU_STATE = {
+  control: { paused: false, status: "running" },
+  profileName: "paper",
+  buydyConnected: false,
+  brokerLoggedIn: false,
+};
+
+test("tray menu is the agent menu, in order", () => {
+  const titles = buildTrayMenu(agentMenuItems(MENU_STATE)).items.map((item) => item.title);
+  assert.deepEqual(titles, [
+    "Buydy Login",
+    "Broker Login",
+    "Buydy Agent UI",
+    "Buydy UI",
+    "Pause",
+    "Quit",
+  ]);
+});
+
+test("the Buydy item carries the agent status color; a signed-in broker is green; paused shows Start", () => {
+  const items = buildTrayMenu(
+    agentMenuItems({
+      ...MENU_STATE,
+      control: { paused: true },
+      buydyConnected: true,
+      brokerLoggedIn: true,
+    })
+  ).items;
+  const byId = Object.fromEntries(items.map((item) => [item.id, item]));
+  assert.equal(byId["buydy-login"].title, "Buydy Logged In");
+  assert.ok(byId["buydy-login"].icon);
+  assert.equal(byId["buydy-login"].enabled, false);
+  assert.equal(byId["broker-login"].title, "Broker Logged In");
+  assert.equal(byId["broker-login"].enabled, false);
+  assert.equal(byId["start-pause"].title, "Start");
+  assert.equal(byId["buydy-login"].tooltip, "Paused");
+  const dot = (state) =>
+    agentMenuItems({ ...MENU_STATE, buydyConnected: true, ...state }).find(
+      (item) => item.id === "buydy-login"
+    ).dot;
+  assert.equal(dot({}), "green");
+  assert.equal(dot({ control: { paused: true } }), "orange");
+  assert.equal(dot({ updateState: "updating", running: false }), "orange");
+  assert.equal(dot({ running: false }), "red");
+  assert.equal(dot({ control: { status: "error" } }), "red");
+});
+
+test("HEADLESS skips the tray and does not throw", async () => {
+  const previous = process.env.HEADLESS;
+  process.env.HEADLESS = "true";
+  try {
+    const tray = await startTray({
+      readMenu: async () => agentMenuItems(MENU_STATE),
+      onQuit() {},
+    });
+    assert.equal(tray.started, false);
+    assert.equal(tray.reason, "headless");
+  } finally {
+    if (previous == null) delete process.env.HEADLESS;
+    else process.env.HEADLESS = previous;
+  }
+});
+
+test("a tray init failure does not throw", async () => {
+  const previous = process.env.HEADLESS;
+  delete process.env.HEADLESS;
+  try {
+    const tray = await startTray({
+      readMenu: async () => agentMenuItems(MENU_STATE),
+      onQuit() {},
+      loadTray: async () => {
+        throw new Error("tray binary missing");
+      },
+    });
+    assert.equal(tray.started, false);
+    assert.match(tray.reason, /tray binary missing/);
+  } finally {
+    if (previous == null) delete process.env.HEADLESS;
+    else process.env.HEADLESS = previous;
+  }
+});
+
+test("supervisor starts the web child before the trader and a tray failure leaves both running", async () => {
+  const order = [];
+  const children = [];
+  process.env.AGENT_DEPLOY_MODE = "customer";
+  process.env.AGENT_PROFILE = "live";
+  process.env.NODE_ENV = "production";
+  process.env.AGENT_BROKER_MODE = "ibkr-live";
+  process.env.IBKR_TRADING_MODE = "live";
+  process.env.IBKR_ACCOUNT_ID = "U1234567";
+  process.env.AGENT_ALLOW_ORDER_PLACEMENT = "true";
+  process.env.STOCKS_API_URL = "https://api.example.com";
+  process.env.STOCKS_AGENT_SERVICE_TOKEN = "token";
+  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(
+    path.join(os.tmpdir(), "buydy-supervisor-"),
+  );
+  process.env.HEADLESS = "true";
+  const result = await runSupervisor({
+    preflight: async () => {},
+    waitForHealth: async () => {
+      order.push("health");
+    },
+    spawnChild: (script) => {
+      order.push(script.includes("agentServer") ? "web" : "trader");
+      const child = {
+        exitCode: null,
+        killed: false,
+        kill() {
+          this.killed = true;
+          this.exitCode = 0;
+          this.exitListener?.();
+        },
+        once(event, listener) {
+          if (event === "exit") this.exitListener = listener;
+        },
+      };
+      children.push(child);
+      return child;
+    },
+  });
+  assert.deepEqual(order, ["web", "health", "trader"]);
+  await result.shutdown("test");
+  assert.equal(
+    children.every((child) => child.killed),
+    true,
+  );
+});
+
+test("a refused live gate prints one actionable sentence", async () => {
+  const { liveGateSentence } = await import("../../start.mjs");
+  assert.match(liveGateSentence(["ibkr_account_is_paper"]), /live account \(it starts with U\)/);
+  assert.match(liveGateSentence(["ibkr_account_missing"]), /Set IBKR_ACCOUNT_ID/);
+  assert.match(liveGateSentence(["something_new"]), /something_new/);
+  assert.match(liveGateSentence([], false), /set up for paper trading/);
+});

@@ -25,7 +25,7 @@ import { tranchePctForBuy } from "./trancheSize.js";
 import { floorToBrokerLot, minimumOrderExceedsSeat } from "./boardLot.js";
 import { claimBuyIntent } from "./orderIntent.js";
 import { activeContractCooldown, recordContractNoMatch } from "./contractCooldown.js";
-import { activeSaleCooldown } from "./postSaleCooldown.js";
+import { activeSaleCooldown, saleCooldownStateUnreadable } from "./postSaleCooldown.js";
 import { activeVenueCooldown, recordVenueRefusal, symbolExchange } from "./venueCooldown.js";
 import logger from "@buydy/se-logger";
 import { isGateway503, placeWithGateway503Retry } from "./openMarket/gatewayRetry.js";
@@ -120,6 +120,9 @@ function buyPreflight(input, { symbol, now, session, refuse }) {
         cooldownUntil: contractCooldown.cooldownUntil,
       }),
     };
+  }
+  if (saleCooldownStateUnreadable()) {
+    return { refusal: refuse({ reason: "LOCAL_STATE_UNREADABLE" }) };
   }
   const saleCooldown = activeSaleCooldown(symbol, now);
   if (saleCooldown) {
@@ -402,7 +405,9 @@ async function submitBuy(input, ctx, { stored, book, order, closeGuard, sizing }
     );
   }
   const intent = await claimBuyIntent(symbol, now);
-  if (!intent.ok) return refuse({ reason: "ORDER_INTENT_LOCKED" }, { budget });
+  if (!intent.ok) {
+    return refuse({ reason: intent.reason || "ORDER_INTENT_LOCKED" }, { budget });
+  }
 
   const placement = await placeBuy(input, { ...ctx, order, budget });
   if (placement.refusal) return placement.refusal;

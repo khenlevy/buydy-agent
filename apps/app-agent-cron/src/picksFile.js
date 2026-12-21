@@ -1,6 +1,11 @@
-import fs from "node:fs";
 import path from "node:path";
-import { agentTraderLogDir } from "@buydy/se-agent";
+import logger from "@buydy/se-logger";
+import {
+  agentTraderLogDir,
+  readJsonRecovered,
+  readJsonState,
+  writeJsonAtomic,
+} from "@buydy/se-agent";
 import { bookSource } from "./accountSource.js";
 import { rememberNav } from "./navSeries.js";
 import { recordSeatChangeShadow } from "./seatChangeShadow.js";
@@ -27,8 +32,8 @@ function symbolOf(row) {
  */
 export function readPicks(dir) {
   try {
-    const raw = fs.readFileSync(picksPath(dir), "utf8");
-    const parsed = JSON.parse(raw);
+    const parsed = readJsonRecovered(picksPath(dir));
+    if (!parsed) throw new Error("missing");
     const opportunities = Array.isArray(parsed?.opportunities) ? parsed.opportunities : [];
     return {
       updatedAt: parsed?.updatedAt || null,
@@ -57,10 +62,7 @@ export function writePicks(opportunities, dropped = null, dirOrOpts) {
     dropped: dropped || null,
   };
   const file = picksPath(dir);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temp, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  fs.renameSync(temp, file);
+  writeJsonAtomic(file, next, { keepPrev: true });
   // Shadow only, never awaited: a seat change with its snapshot composite beside it.
   void recordSeatChangeShadow({
     before: current.opportunities,
@@ -84,7 +86,8 @@ function bookPath(dir) {
  */
 export function readBook(dir) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(bookPath(dir), "utf8"));
+    const parsed = readJsonRecovered(bookPath(dir));
+    if (!parsed) throw new Error("missing");
     return {
       updatedAt: parsed?.updatedAt || null,
       positions: Array.isArray(parsed?.positions) ? parsed.positions : [],
@@ -134,10 +137,18 @@ export function writeBook(book, dir) {
     account: bookAccount(book?.account, dir, source),
   };
   const file = bookPath(dir);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temp, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  fs.renameSync(temp, file);
+  if (
+    !next.positions.length &&
+    readJsonState(file, { recoverPrev: true }).status === "unreadable"
+  ) {
+    logger.warn("empty book write skipped; the stored book is unreadable", {
+      action: "bookWriteSkipped",
+      reason: "local_state_unreadable",
+      file: BOOK_FILE,
+    });
+    return readBook(dir);
+  }
+  writeJsonAtomic(file, next, { keepPrev: true });
   rememberNav(dir || picksDir(), next.account, next.updatedAt);
   return next;
 }

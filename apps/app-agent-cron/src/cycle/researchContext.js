@@ -4,7 +4,6 @@ import {
   beginResearchPass,
   formatResearchPass,
   listJournalEntries,
-  loadSeatLiquidityBySymbol,
   seatCase,
 } from "@buydy/se-agent";
 import { composeDossierBlock, journalSince, loadIndexSnapshot } from "../dossierContext.js";
@@ -17,20 +16,18 @@ import { occupiedList, slateOptions, slateSeats } from "./cycleState.js";
 
 const DOSSIER_JOURNAL_KINDS = ["outcome", "order", "review", "decision"];
 
-async function marketDatabase() {
-  const { getAgentStateDb } = await import("@buydy/se-agent");
-  return getAgentStateDb();
-}
-
 function errorText(err) {
   return err?.message || String(err);
 }
 
-/** Connect to markets_data and load the opportunity index. A failure is recorded, not thrown. */
+/**
+ * Load the opportunity index from the Buydy API (`state.market`, the cycle's API data provider).
+ * The agent never opens product Mongo. A failure is recorded, not thrown.
+ */
 export async function loadIndex(state) {
   try {
-    state.marketDb = await marketDatabase();
-    state.indexDocs = await loadOpportunityIndex(state.marketDb, new Date());
+    if (!state.market) throw new Error("market_reader_missing: no Buydy API data provider");
+    state.indexDocs = await loadOpportunityIndex(state.market, new Date());
     state.indexLoad = { ok: true, count: state.indexDocs.length, error: null };
   } catch (err) {
     state.indexDocs = [];
@@ -40,12 +37,12 @@ export async function loadIndex(state) {
 
 /** Live price-shock poll for held IBKR names while the session can trade. */
 export async function pollLiveShock(state, { canTrade, session, broker }) {
-  if (!canTrade || !state.marketDb || session.broker !== "ibkr") return;
+  if (!canTrade || !state.market || session.broker !== "ibkr") return;
   try {
     const { maybePollLiveShock } = await import("../liveShockPoll.js");
     state.liveShock = await maybePollLiveShock({
       now: new Date(),
-      db: state.marketDb,
+      db: state.market,
       broker,
       positions: state.initialHeldPositions,
       sessionReady: true,
@@ -66,7 +63,7 @@ export async function stampBoardLiquidity(state) {
   const symbols = (state.savedPicks?.opportunities || [])
     .map((row) => String(row?.symbol || "").toUpperCase())
     .filter(Boolean);
-  if (!symbols.length || !state.marketDb) {
+  if (!symbols.length || typeof state.market?.readSeatReadings !== "function") {
     state.seatLiquidity = state.seatLiquidity || {};
     return;
   }
@@ -76,7 +73,7 @@ export async function stampBoardLiquidity(state) {
         .filter((row) => row?.type === "etf" && row.etfLabel)
         .map((row) => [String(row.symbol).toUpperCase(), row.etfLabel])
     );
-    state.seatLiquidity = await loadSeatLiquidityBySymbol(state.marketDb, symbols, { etfLabels });
+    state.seatLiquidity = await state.market.readSeatReadings(symbols, { etfLabels });
   } catch (err) {
     state.seatLiquidity = {};
     logger.business("[app-agent-cron] seat-liquidity-warn", {
@@ -140,8 +137,7 @@ function heldSectors(positions) {
 /** Attach filings that landed after the snapshot and save the case. Best-effort. */
 async function attachLateDisclosures(state, researchStore, begun) {
   try {
-    if (!state.marketDb) state.marketDb = await marketDatabase();
-    begun.case = await attachPostSnapshotDisclosures(state.marketDb, begun.case);
+    begun.case = await attachPostSnapshotDisclosures(null, begun.case);
     if (typeof researchStore.saveCase === "function") {
       await researchStore.saveCase(begun.case);
     }
@@ -153,12 +149,12 @@ async function attachLateDisclosures(state, researchStore, begun) {
 /** Index dossier, index snapshot, and recent journal rows for the open case. "" on failure. */
 async function dossierFor(state, symbol) {
   try {
-    const lines = await dossierLinesForSymbol(state.marketDb, state.indexDocs, symbol);
+    const lines = await dossierLinesForSymbol(state.market, state.indexDocs, symbol);
     const key = String(symbol || "").toUpperCase();
     const indexDoc = (Array.isArray(state.indexDocs) ? state.indexDocs : []).find(
       (row) => String(row?.symbol || "").toUpperCase() === key
     ) || { symbol: key, dossierLines: lines };
-    const indexSnapshot = await loadIndexSnapshot(state.marketDb, indexDoc.exchange);
+    const indexSnapshot = await loadIndexSnapshot(state.market, indexDoc.exchange);
     const journalEntries = await listJournalEntries({
       since: journalSince(),
       kinds: DOSSIER_JOURNAL_KINDS,

@@ -14,3 +14,4 @@ export {
   stripThinkBlocks,
 } from "./completeMessages.js";
 export { checkOllamaHealth, resolveOllamaBinaryPath, ensureOllamaReady } from "./health.js";
+export { unloadOllamaModel } from "./unloadModel.js";

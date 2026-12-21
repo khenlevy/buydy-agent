@@ -64,3 +64,30 @@ export function agentTradingSettings(profile) {
   const name = profile?.name || AGENT_PROFILES.live.name;
   return AGENT_TRADING_SETTINGS[name];
 }
+
+/**
+ * A public install trades the user's own money, so it starts small. These keys are the size the
+ * user chooses in their `.env`; unset keys take the starting value. The profile's own value stays
+ * the ceiling, so a `.env` can raise the size up to it and never past it.
+ */
+export const CUSTOMER_START_SIZING = Object.freeze({
+  AGENT_RISK_MAX_NOTIONAL_USD: "1000",
+  AGENT_RISK_MAX_DAILY_LOSS_USD: "100",
+  AGENT_RISK_MAX_OPEN_POSITIONS: "5",
+});
+
+/**
+ * @param {Record<string, string|undefined>} fileEnv the user's `.env`
+ * @param {Record<string, string>} profileSettings `agentTradingSettings(profile)`
+ * @returns {Record<string, string>}
+ */
+export function customerSizing(fileEnv, profileSettings) {
+  const out = {};
+  for (const [key, start] of Object.entries(CUSTOMER_START_SIZING)) {
+    const ceiling = Number(profileSettings[key]);
+    const asked = Number(String(fileEnv?.[key] ?? "").trim());
+    const chosen = Number.isFinite(asked) && asked > 0 ? asked : Number(start);
+    out[key] = String(Number.isFinite(ceiling) && ceiling > 0 ? Math.min(chosen, ceiling) : chosen);
+  }
+  return out;
+}

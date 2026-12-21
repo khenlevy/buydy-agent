@@ -4,11 +4,13 @@ import logger from "@buydy/se-logger";
 import { sshFailureReason, sshStderrLine } from "./sshFailureReason.js";
 import { localMacAgentEnvForwardKeys } from "../../deployConfig.js";
 import { applyProfileOwnerScope, resolveLaunchProfile } from "./agentLaunchProfile.js";
+import { assertCustomerBrokerProfile, hydrateCustomerEnv } from "../customerEnv.js";
 import {
   AGENT_TUNNEL_FORWARDS,
   agentEnvFilePath,
   agentHome,
   agentTradingSettings,
+  parseSimpleDotEnvFile,
   assertLoopbackEndpoints,
   buildAgentSshArgs,
   resolveAgentDeployMode,
@@ -24,24 +26,7 @@ function isDockerRuntime() {
   }
 }
 
-export function parseSimpleDotEnvFile(filePath) {
-  if (!fs.existsSync(filePath)) return {};
-  const content = fs.readFileSync(filePath, "utf8");
-  const out = {};
-  for (const rawLine of content.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const eqIdx = line.indexOf("=");
-    if (eqIdx <= 0) continue;
-    const key = line.slice(0, eqIdx).trim();
-    let val = line.slice(eqIdx + 1).trim();
-    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-      val = val.slice(1, -1);
-    }
-    out[key] = val;
-  }
-  return out;
-}
+export { parseSimpleDotEnvFile } from "@buydy/se-agent-profile";
 
 /**
  * Hydrates `DO_DROPLET_HOST` and `MONGO_*` from `.env.production` into `env`
@@ -105,30 +90,7 @@ function isCustomerDeploy(env) {
 }
 
 export function hydrateAgentConfigEnv(env = process.env) {
-  if (isCustomerDeploy(env)) {
-    const fileEnv = parseSimpleDotEnvFile(agentEnvFilePath(".env", env));
-    const pinnedKeys = new Set([
-      ...localMacAgentEnvForwardKeys,
-      "AGENT_BROKER_MODE",
-      "AGENT_ALLOW_ORDER_PLACEMENT",
-      "AGENT_SCHEDULE_INTERVAL_MINUTES",
-      "STOCKS_API_URL",
-      "MONGO_URL",
-      "MONGO_HOST",
-    ]);
-    pinnedKeys.delete("AGENT_PROFILE");
-    pinnedKeys.delete("AGENT_DEPLOY_MODE");
-    for (const key of pinnedKeys) {
-      if (!env[key] && fileEnv[key]) env[key] = fileEnv[key];
-    }
-    const launch = resolveLaunchProfile(env, agentHome(env));
-    for (const [key, value] of Object.entries(agentTradingSettings(launch.profile))) {
-      env[key] = value;
-    }
-    if (launch.profile) Object.assign(env, launch.runtimeEnv);
-    applyProfileOwnerScope(launch);
-    return env;
-  }
+  if (isCustomerDeploy(env)) return hydrateCustomerEnv(env);
   const prodEnv = parseSimpleDotEnvFile(agentEnvFilePath(".env.production"));
   const devEnv = parseSimpleDotEnvFile(agentEnvFilePath(".env.dev"));
   const launch = resolveLaunchProfile(env, agentHome());
@@ -184,16 +146,7 @@ const BROKER_PROFILE_KEYS = Object.freeze(["AGENT_BROKER_MODE", "AGENT_ALLOW_ORD
  */
 export function assertBrokerProfilePinned(env = process.env) {
   const launch = resolveLaunchProfile(env, agentHome());
-  if (isCustomerDeploy(env)) {
-    const winningFile = parseSimpleDotEnvFile(agentEnvFilePath(".env", env));
-    if (launch.profile) {
-      launch.assertCoherent(env);
-      if (launch.profile.accountKind !== "none") {
-        launch.assertCoherent({ ...winningFile, AGENT_PROFILE: launch.profile.name });
-      }
-    }
-    return env;
-  }
+  if (isCustomerDeploy(env)) return assertCustomerBrokerProfile(env);
   const useDevOverlay = launch.profile
     ? launch.profile.envFile === ".env.dev"
     : ["development", "dev"].includes(

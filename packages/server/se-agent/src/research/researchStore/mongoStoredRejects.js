@@ -1,6 +1,6 @@
 // Mongo writes for stored rejects: closed cases recorded without a research pass, singly or in bulk.
 import { AGENT_RESEARCH_CASES, AGENT_RESEARCH_DECISIONS } from "./collections.js";
-import { readShadowComposites, withShadowComposite } from "../../shadow/compositeShadow.js";
+import { readMarketShadowComposites, withShadowComposite } from "../../shadow/compositeShadow.js";
 
 /** Unordered bulk insert; per-document failures (e.g. duplicates) are ignored as before. */
 function insertManyQuietly(database, name, docs, userId) {
@@ -41,10 +41,7 @@ export function mongoStoredRejectMethods(userId, db) {
       }
       if (decisionDocs.length) {
         // Shadow only: the latest snapshot composite, recorded beside each decision.
-        const composites = await readShadowComposites(
-          database,
-          decisionDocs.map((doc) => doc?.symbol)
-        );
+        const composites = await readMarketShadowComposites(decisionDocs.map((doc) => doc?.symbol));
         const shadowed = withShadowComposite(decisionDocs, composites);
         await insertManyQuietly(database, AGENT_RESEARCH_DECISIONS, shadowed, userId);
       }
