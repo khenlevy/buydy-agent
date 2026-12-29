@@ -125,7 +125,7 @@ const FIELDS = {
     "order",
     "orderId",
   ],
-  live_shock: ["skipped", "promoted", "cleared", "error"],
+  live_shock: ["skipped", "promoted", "cleared", "watched", "checked", "quoteFailures", "error"],
   index_load: ["ok", "count", "error"],
   persist: ["error"],
   book_integrity: ["critical", "warn", "info", "settled"],

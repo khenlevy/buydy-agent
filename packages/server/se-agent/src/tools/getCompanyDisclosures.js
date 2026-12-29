@@ -31,6 +31,7 @@ export function createGetCompanyDisclosuresTool(provider) {
         companyKey: input.companyKey,
         region: input.region,
         limit,
+        publishedAfter: input.publishedAfter,
       });
       const unreachable = Array.isArray(result?.unreachable) ? result.unreachable : [];
       logger.business("[agent] disclosure-access", {
@@ -42,6 +43,12 @@ export function createGetCompanyDisclosuresTool(provider) {
         unreachable,
         error: result?.error || null,
       });
+      // A failed read is a tool failure, never evidence: it must not count as filings reviewed.
+      if (result?.error) {
+        throw new Error(
+          `filings not read: ${result.transportReason || result.error} (${result.statusCode ?? "no status"})`
+        );
+      }
       return result;
     },
   });

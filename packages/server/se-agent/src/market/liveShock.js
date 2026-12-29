@@ -1,13 +1,16 @@
+/**
+ * Price-shock rules: which stored names are worth a live quote, and when one live price promotes
+ * a name. Pure. The stocks API filters the watchlist with the same bar (`shockWatch.js`); the agent
+ * judges each live price with `evaluateLiveShock`.
+ */
+import { finiteReading as finite } from "../shared/numbers.js";
+
 /** Near-bar names are watched from this stored DCF upside. Promotion still needs 50%. */
 export const NEAR_BAR_MIN_UPSIDE = 0.3;
 export const PROMOTE_MIN_LIVE_UPSIDE = 0.5;
 export const PROMOTE_MAX_ATR_SHOCK = -2.5;
 
 const CASH_KEYS = ["cashRoe", "cfoToNetIncome", "fcfConversion"];
-
-function finite(value) {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
 
 function cashClears(input) {
   return CASH_KEYS.every((key) => {

@@ -18,6 +18,9 @@ export function liveShockRow(liveShock) {
     skipped: liveShock.skipped || null,
     promoted: liveShock.promoted ?? null,
     cleared: liveShock.cleared ?? null,
+    watched: liveShock.watched ?? null,
+    checked: liveShock.checked ?? null,
+    quoteFailures: liveShock.quoteFailures ?? null,
     error: liveShock.error || null,
   };
 }

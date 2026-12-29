@@ -1,91 +1,6 @@
+import logger from "@buydy/se-logger";
+
 export const DISCLOSURE_API_UNREACHABLE = "disclosure_api_unreachable";
-
-const DOWNLOAD_FAILURES = new Set([
-  "attachment_download_failed",
-  "attachment_decode_failed",
-  "attachment_too_large",
-]);
-
-function compactAttachment(attachment) {
-  if (!attachment || typeof attachment !== "object" || !attachment.url) return null;
-  return {
-    url: String(attachment.url),
-    fileType: attachment.fileType || attachment.type || null,
-    isPrimary: attachment.isPrimary === true,
-  };
-}
-
-/**
- * Classify one stored filing for the agent. `reachable_metadata` means a document
- * URL is stored. It does not mean the PDF text was read.
- *
- * @param {Record<string, unknown>} doc
- * @param {{ reasonCodeIfEmpty?: string|null, succeeded?: boolean, pathTaken?: string|null }|null} [trace]
- */
-export function assessDisclosureItem(doc = {}, trace = null) {
-  const attachments = (Array.isArray(doc.attachments) ? doc.attachments : [])
-    .map(compactAttachment)
-    .filter(Boolean);
-  const traceReason = trace?.reasonCodeIfEmpty || null;
-  const storedReason =
-    (typeof doc.reasonCodeIfEmpty === "string" && doc.reasonCodeIfEmpty) || traceReason || null;
-
-  let access = "reachable_metadata";
-  let reasonCode = storedReason;
-
-  if (doc.parseStatus === "failed") {
-    access = "unreachable";
-    reasonCode = storedReason || "parse_failed";
-  } else if (storedReason && DOWNLOAD_FAILURES.has(storedReason)) {
-    access = "unreachable";
-    reasonCode = storedReason;
-  } else if (attachments.length === 0) {
-    access = "unreachable";
-    reasonCode = storedReason || "no_attachment_url";
-  }
-
-  return {
-    id: doc._id || doc.id || null,
-    title: doc.title || null,
-    publishedAt: doc.publishedAt || null,
-    region: doc.region || null,
-    sourceName: doc.sourceName || doc.source || null,
-    ticker: doc.ticker || null,
-    companyKey: doc.companyKey || null,
-    companyName: doc.companyName || null,
-    classification: doc.classification || null,
-    externalUrl: doc.externalUrl || null,
-    isin: doc.isin || null,
-    parseStatus: doc.parseStatus || null,
-    attachmentCount: attachments.length,
-    primaryUrl: attachments.find((item) => item.isPrimary)?.url || attachments[0]?.url || null,
-    access,
-    reasonCode,
-    extractionSucceeded: trace ? trace.succeeded === true : null,
-  };
-}
-
-/**
- * @param {Array<ReturnType<typeof assessDisclosureItem>>} items
- */
-export function summarizeDisclosureAccess(items = []) {
-  const unreachable = items.filter((item) => item.access === "unreachable");
-  return {
-    counts: {
-      items: items.length,
-      reachable: items.length - unreachable.length,
-      unreachable: unreachable.length,
-    },
-    unreachable: unreachable.slice(0, 8).map((item) => ({
-      id: item.id,
-      title: item.title,
-      publishedAt: item.publishedAt,
-      sourceName: item.sourceName,
-      reasonCode: item.reasonCode,
-      externalUrl: item.externalUrl,
-    })),
-  };
-}
 
 /**
  * Stable filing payload when the stocks API route is absent or errors.
@@ -110,6 +25,7 @@ export function unreachableDisclosureRead(filter = {}, extra = {}) {
       region: filter.region || null,
     },
     counts: { items: 0, reachable: 0, unreachable: 0 },
+    publishedAfterCount: null,
     unreachable: [],
     items: [],
     fundamentals: [],
@@ -117,19 +33,38 @@ export function unreachableDisclosureRead(filter = {}, extra = {}) {
 }
 
 /**
- * Product Mongo is not opened. The HTTP provider is the only filing read.
- * @param {unknown} _db
- * @param {{ symbol?: string, companyKey?: string, region?: string }} [filter]
- */
-export async function loadDisclosureRead(_db, filter = {}) {
-  return unreachableDisclosureRead(filter);
-}
-
-/**
- * A filing count is not invented when the route is absent. The case is returned unchanged.
- * @param {unknown} _db
+ * Count filings published after the case's metric snapshot, read from the Buydy API, and store it
+ * on the case: a new filing must be read before the name can qualify. A failed read or a missing
+ * snapshot leaves the case unchanged; a count is never invented.
+ *
+ * @param {{ getCompanyDisclosures?: Function }|null|undefined} market the API data provider
  * @param {object|null} caseDoc
  */
-export async function attachPostSnapshotDisclosures(_db, caseDoc) {
-  return caseDoc;
+export async function attachPostSnapshotDisclosures(market, caseDoc) {
+  const asOf = caseDoc?.findings?.metricsAsOf;
+  if (!caseDoc?.symbol || !asOf || typeof market?.getCompanyDisclosures !== "function") {
+    return caseDoc;
+  }
+  const read = await market.getCompanyDisclosures({
+    symbol: caseDoc.symbol,
+    publishedAfter: asOf,
+    limit: 1,
+  });
+  const count = read?.error ? null : read?.publishedAfterCount;
+  if (!Number.isInteger(count)) {
+    logger.warn("[agent] filings after the metric snapshot not counted", {
+      action: "postSnapshotFilingsUnread",
+      reason: read?.reason || "count_missing",
+      symbol: caseDoc.symbol,
+      transportReason: read?.transportReason || null,
+    });
+    return caseDoc;
+  }
+  return {
+    ...caseDoc,
+    findings: {
+      ...caseDoc.findings,
+      postSnapshotDisclosures: { count, asOf: String(asOf) },
+    },
+  };
 }

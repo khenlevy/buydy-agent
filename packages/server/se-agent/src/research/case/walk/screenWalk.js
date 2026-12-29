@@ -70,7 +70,12 @@ function indexWalkSymbols(indexDocs, now, options) {
     holdings: options.holdings,
     equityUsd: options.equityUsd,
   });
-  return uniqueSymbols([...queued.symbols, ...queued.etfSymbols], excludeOption(options));
+  // A live price shock goes first. It must already be admitted to the queue: order only, no gate.
+  const shocked = new Set(
+    indexDocs.filter((doc) => doc?.priorityOverride === 1).map((doc) => upperSymbol(doc.symbol))
+  );
+  const first = queued.symbols.filter((symbol) => shocked.has(symbol));
+  return uniqueSymbols([...first, ...queued.symbols, ...queued.etfSymbols], excludeOption(options));
 }
 
 /** Stratified triage per open venue, soonest close first. Null when no row is on an open venue. */

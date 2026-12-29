@@ -211,8 +211,8 @@ export const AGENT_OWNED_COLLECTIONS = Object.freeze([
 
 /**
  * Market collections the agent still reads directly (read-only) until those reads move behind
- * the stocks-api agent gateway: liveShockPoll (metrics, technicals), dossierContext
- * (tracked_indexes), the disclosure fallback (disclosure collections).
+ * the stocks-api agent gateway: the shock watchlist (metrics, technicals, fundamentals),
+ * dossierContext (tracked_indexes), and filings (disclosure collections).
  */
 export const AGENT_READ_ONLY_COLLECTIONS = Object.freeze([
   "metrics",

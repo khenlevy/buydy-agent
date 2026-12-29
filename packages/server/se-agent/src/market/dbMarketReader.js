@@ -8,6 +8,7 @@
  */
 import { loadSeatLiquidityBySymbol } from "../decisions/seatLiquidity.js";
 import { readShadowComposites } from "../shadow/compositeShadow.js";
+import { readShockWatchRows } from "./shockWatch.js";
 
 export const AGENT_OPPORTUNITY_INDEX = "agent_opportunity_index";
 export const TRACKED_INDEXES = "tracked_indexes";
@@ -57,7 +58,11 @@ export function createDbMarketReader(db) {
       if (!keys.length) return [];
       const col = db.collection(AGENT_OPPORTUNITY_INDEX);
       const stocks = await col
-        .find({ assetType: "STOCK", exchange: { $in: keys }, isPrimaryListing: { $ne: false } })
+        .find({
+          assetType: "STOCK",
+          exchange: { $in: keys },
+          isPrimaryListing: { $ne: false },
+        })
         .toArray();
       const etfs = await col
         .find({
@@ -96,6 +101,10 @@ export function createDbMarketReader(db) {
       return loadSeatLiquidityBySymbol(db, cleanMarketKeys(symbols, MARKET_READ_MAX_SYMBOLS), {
         etfLabels,
       });
+    },
+    /** Stored numbers of near-bar names on these exchanges, for the agent's price-shock scan. */
+    async readShockWatch(exchanges) {
+      return readShockWatchRows(db, cleanMarketKeys(exchanges, MARKET_READ_MAX_EXCHANGES));
     },
     /** Latest snapshot composite per symbol, as a plain object (null per miss). */
     async readShadowComposites(symbols) {

@@ -49,6 +49,9 @@ describe("cycle audit rows", () => {
       skipped: null,
       promoted: 0,
       cleared: null,
+      watched: null,
+      checked: null,
+      quoteFailures: null,
       error: null,
     });
     const start = cycleStartRow({
@@ -77,7 +80,12 @@ describe("cycle audit rows", () => {
     assert.equal(start.executionBroker, "ibkr-paper");
 
     const done = cycleDoneRow({
-      result: { toolCalls: [{}, {}], usage: { inputTokens: 5 }, quotas: {}, stopReason: "stop" },
+      result: {
+        toolCalls: [{}, {}],
+        usage: { inputTokens: 5 },
+        quotas: {},
+        stopReason: "stop",
+      },
       durationMs: 9,
       broker: { kind: "paper-local" },
       allowOrderPlacement: false,
@@ -99,7 +107,10 @@ describe("cycle audit rows", () => {
       },
       durationMs: 1,
       persist: {
-        memory: { opportunities: [{ symbol: "A.US", score: 0 }], nextFocus: "" },
+        memory: {
+          opportunities: [{ symbol: "A.US", score: 0 }],
+          nextFocus: "",
+        },
         halt: { active: false },
       },
       outcome: { halt: "ignored" },
@@ -155,7 +166,11 @@ describe("cycle broker setup", () => {
   });
 
   it("leaves a non-IBKR broker's position read alone", () => {
-    const broker = { kind: "paper-local", getPositions() {}, rememberInstrument() {} };
+    const broker = {
+      kind: "paper-local",
+      getPositions() {},
+      rememberInstrument() {},
+    };
     const original = broker.getPositions;
     createCycleBroker({ broker }, {}, { kind: "fixture" });
     assert.equal(broker.getPositions, original);

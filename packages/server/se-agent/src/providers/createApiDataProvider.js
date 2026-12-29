@@ -1,6 +1,7 @@
 import logger from "@buydy/se-logger";
 import { unreachableDisclosureRead } from "../disclosures/disclosureAccess.js";
 import { noteTraffic } from "./buydyTraffic.js";
+import { readWithRetry } from "./transientRetry.js";
 
 function joinUrl(baseUrl, path) {
   return `${String(baseUrl).replace(/\/+$/, "")}${path}`;
@@ -28,6 +29,8 @@ export const MARKET_PATH = "/api/v1/agent/v1/market";
 
 export const HEATMAP_MIN_GAP_MS = 5_000;
 export const HEATMAP_TIMEOUT_MS = 75_000;
+/** Filings and the shock watchlist are small reads; a slower one is a failure to retry. */
+export const MARKET_READ_TIMEOUT_MS = 20_000;
 
 /** Named transport failure: `screen_timeout` / `api_timeout` when we gave up, else `api_unavailable`. */
 export function apiTransportError(error, { method, path, timeoutMs, heatmap }) {
@@ -116,12 +119,16 @@ export function createApiDataProvider(options) {
     return body;
   }
 
-  function postJson(path, payload) {
-    return request(path, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+  function postJson(path, payload, options) {
+    return request(
+      path,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+      options
+    );
   }
 
   let heatmapQueue = Promise.resolve();
@@ -247,7 +254,11 @@ export function createApiDataProvider(options) {
       const query = { symbol, companyKey, region, limit, publishedAfter };
       const qs = toQuery(query);
       try {
-        const payload = await request(`/api/v1/agent/disclosures?${qs}`);
+        const payload = await readWithRetry(
+          () =>
+            request(`/api/v1/agent/disclosures?${qs}`, {}, { timeoutMs: MARKET_READ_TIMEOUT_MS }),
+          { route: "disclosures", symbol: symbol || null, sleep }
+        );
         return { ...payload, transport: payload?.transport || "stocks-api" };
       } catch (apiError) {
         const transportReason =
@@ -310,7 +321,9 @@ export function createApiDataProvider(options) {
 
     // Market reads: the same contract as `createDbMarketReader`, served by the stocks API.
     async readOpportunityIndex(exchanges) {
-      const body = await postJson(`${MARKET_PATH}/opportunity-index`, { exchanges });
+      const body = await postJson(`${MARKET_PATH}/opportunity-index`, {
+        exchanges,
+      });
       return Array.isArray(body?.docs) ? body.docs : [];
     },
 
@@ -325,12 +338,32 @@ export function createApiDataProvider(options) {
     },
 
     async readSeatReadings(symbols, { etfLabels = {} } = {}) {
-      const body = await postJson(`${MARKET_PATH}/seat-readings`, { symbols, etfLabels });
+      const body = await postJson(`${MARKET_PATH}/seat-readings`, {
+        symbols,
+        etfLabels,
+      });
       return body?.readings || {};
     },
 
+    /** Names worth one live quote on these exchanges. Throws when the API cannot answer. */
+    async readShockWatch(exchanges) {
+      const body = await readWithRetry(
+        () =>
+          postJson(
+            `${MARKET_PATH}/shock-watch`,
+            { exchanges },
+            { timeoutMs: MARKET_READ_TIMEOUT_MS }
+          ),
+        { route: "shock-watch", sleep }
+      );
+      if (!Array.isArray(body?.rows)) throw new Error("shock_watch_malformed: no rows in answer");
+      return body.rows;
+    },
+
     async readShadowComposites(symbols) {
-      const body = await postJson(`${MARKET_PATH}/shadow-composites`, { symbols });
+      const body = await postJson(`${MARKET_PATH}/shadow-composites`, {
+        symbols,
+      });
       return body?.composites || {};
     },
   };

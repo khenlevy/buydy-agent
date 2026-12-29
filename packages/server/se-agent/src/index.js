@@ -183,12 +183,7 @@ export {
   refreshPromptSessionHeader,
   attachSessionsToIndexMarkets,
 } from "./sessions/exchangeSessions.js";
-export {
-  assessDisclosureItem,
-  summarizeDisclosureAccess,
-  loadDisclosureRead,
-  attachPostSnapshotDisclosures,
-} from "./disclosures/disclosureAccess.js";
+export { attachPostSnapshotDisclosures } from "./disclosures/disclosureAccess.js";
 export { readCustomerHealth } from "./customerHealth.js";
 export { drainTrader } from "./drainTrader.js";
 export {
@@ -412,6 +407,13 @@ export {
   createDbMarketReader,
 } from "./market/dbMarketReader.js";
 export { bindMarketReader, boundMarketReader } from "./market/marketReader.js";
+export {
+  NEAR_BAR_MIN_UPSIDE,
+  PROMOTE_MAX_ATR_SHOCK,
+  PROMOTE_MIN_LIVE_UPSIDE,
+  evaluateLiveShock,
+  passesNearBarWatch,
+} from "./market/liveShock.js";
 export {
   METRICS_SNAPSHOTS,
   readMarketShadowComposites,

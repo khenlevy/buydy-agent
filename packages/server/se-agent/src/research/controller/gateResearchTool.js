@@ -25,8 +25,9 @@ function opensCase(name, symbol) {
   return Boolean(symbol) && (isTickerResearchTool(name) || name === "screen_etf_heatmap");
 }
 
-function withPostSnapshotFiling(merged, name, input) {
-  if (name !== "get_company_disclosures" || !input?.publishedAfter) return merged;
+/** A completed read of the filings after the snapshot clears the news gate. A failed one does not. */
+function withPostSnapshotFiling(merged, name, input, error) {
+  if (error || name !== "get_company_disclosures" || !input?.publishedAfter) return merged;
   return {
     ...merged,
     findings: {
@@ -176,7 +177,7 @@ async function recordOnOpenCase(store, { name, symbol, input, fp, classified, er
   if (error && classified.state === "FAILED_TRANSIENT") return null;
   const updatedCase = await store.saveCase({
     ...open,
-    ...withPostSnapshotFiling(mergeFindings(open, classified), name, input),
+    ...withPostSnapshotFiling(mergeFindings(open, classified), name, input, error),
     callsUsed: (open.callsUsed || 0) + 1,
     evidenceIds: [...(open.evidenceIds || []), fp],
   });
@@ -242,7 +243,15 @@ export async function gateResearchTool(
   const existing = await store.findEvidence(fp);
   const screenCursor = await optionalCall(store, "getCursor");
   if (shouldReuseEvidence(existing, now, screenCursor?.screenValidAfter)) {
-    return serveSavedEvidence(store, { name, symbol, fp, existing, open, now, pass });
+    return serveSavedEvidence(store, {
+      name,
+      symbol,
+      fp,
+      existing,
+      open,
+      now,
+      pass,
+    });
   }
   if (!open && opensCase(name, symbol)) {
     const claim = await claimCase(store, symbol, now);
@@ -255,7 +264,11 @@ export async function gateResearchTool(
   const run = await runTool(execute);
   const call = { name, input, fp, symbol, existing, now, pass };
   const { classified, saved } = await saveFreshEvidence(store, call, run);
-  const nextAction = await recordOnOpenCase(store, { ...call, classified, error: run.error });
+  const nextAction = await recordOnOpenCase(store, {
+    ...call,
+    classified,
+    error: run.error,
+  });
   return {
     executed: true,
     cached: false,

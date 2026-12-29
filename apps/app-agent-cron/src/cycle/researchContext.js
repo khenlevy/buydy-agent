@@ -38,21 +38,25 @@ export async function loadIndex(state) {
 /** Live price-shock poll for held IBKR names while the session can trade. */
 export async function pollLiveShock(state, { canTrade, session, broker }) {
   if (!canTrade || !state.market || session.broker !== "ibkr") return;
+  const { applyLiveShockMarks, maybePollLiveShock } = await import("../liveShockPoll.js");
   try {
-    const { maybePollLiveShock } = await import("../liveShockPoll.js");
     state.liveShock = await maybePollLiveShock({
       now: new Date(),
-      db: state.market,
+      market: state.market,
       broker,
-      positions: state.initialHeldPositions,
       sessionReady: true,
     });
   } catch (err) {
     state.liveShock = { error: errorText(err) };
-    logger.business("[app-agent-cron] live-shock-warn", {
+    logger.warn("[agent] live-shock poll failed", {
+      action: "liveShockPollFailed",
+      reason: err?.reason || "poll_failed",
+      statusCode: err?.statusCode ?? null,
       error: state.liveShock.error,
     });
   }
+  // Marks from earlier polls stay in force until they expire, even on a skipped poll.
+  state.indexDocs = applyLiveShockMarks(state.indexDocs, new Date());
 }
 
 /**
@@ -73,7 +77,9 @@ export async function stampBoardLiquidity(state) {
         .filter((row) => row?.type === "etf" && row.etfLabel)
         .map((row) => [String(row.symbol).toUpperCase(), row.etfLabel])
     );
-    state.seatLiquidity = await state.market.readSeatReadings(symbols, { etfLabels });
+    state.seatLiquidity = await state.market.readSeatReadings(symbols, {
+      etfLabels,
+    });
   } catch (err) {
     state.seatLiquidity = {};
     logger.business("[app-agent-cron] seat-liquidity-warn", {
@@ -100,7 +106,11 @@ export function createApplySeat(state) {
       liquidityBySymbol: state.seatLiquidity || null,
     });
     if (!seated.changed) return { changed: false, opportunities: seated.opportunities };
-    const recorded = recordSlate({ slate: seated, occupied, allowEmpty: seated.allowEmpty });
+    const recorded = recordSlate({
+      slate: seated,
+      occupied,
+      allowEmpty: seated.allowEmpty,
+    });
     state.savedPicks = recorded.picks;
     state.boardSymbols = recorded.boardSymbols;
     try {
@@ -134,15 +144,23 @@ function heldSectors(positions) {
     }));
 }
 
-/** Attach filings that landed after the snapshot and save the case. Best-effort. */
+/**
+ * Count filings that landed after the metric snapshot, through the Buydy API, and save the case.
+ * A failed read leaves the case without a count, so no plunge regime is claimed, and is logged.
+ */
 async function attachLateDisclosures(state, researchStore, begun) {
   try {
-    begun.case = await attachPostSnapshotDisclosures(null, begun.case);
+    begun.case = await attachPostSnapshotDisclosures(state.market, begun.case);
     if (typeof researchStore.saveCase === "function") {
       await researchStore.saveCase(begun.case);
     }
-  } catch {
-    /* a missing disclosure read leaves the case without a plunge regime */
+  } catch (err) {
+    logger.warn("[agent] filings after the metric snapshot not attached", {
+      action: "postSnapshotFilingsUnread",
+      reason: "attach_failed",
+      symbol: begun.case?.symbol || null,
+      error: errorText(err),
+    });
   }
 }
 
@@ -153,7 +171,10 @@ async function dossierFor(state, symbol) {
     const key = String(symbol || "").toUpperCase();
     const indexDoc = (Array.isArray(state.indexDocs) ? state.indexDocs : []).find(
       (row) => String(row?.symbol || "").toUpperCase() === key
-    ) || { symbol: key, dossierLines: lines };
+    ) || {
+      symbol: key,
+      dossierLines: lines,
+    };
     const indexSnapshot = await loadIndexSnapshot(state.market, indexDoc.exchange);
     const journalEntries = await listJournalEntries({
       since: journalSince(),
@@ -161,7 +182,10 @@ async function dossierFor(state, symbol) {
       limit: 80,
     }).catch(() => []);
     const dossierLines = composeDossierBlock(
-      { ...indexDoc, dossierLines: lines.length ? lines : indexDoc.dossierLines },
+      {
+        ...indexDoc,
+        dossierLines: lines.length ? lines : indexDoc.dossierLines,
+      },
       { indexSnapshot, journalEntries }
     );
     return dossierLines.length ? dossierLines.join("\n") : "";

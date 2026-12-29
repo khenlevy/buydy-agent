@@ -5,7 +5,7 @@ import { evidenceFromEtfHeatmap } from "./etfEvidence.js";
 import { evidenceFromFilings } from "./filingEvidence.js";
 import { evidenceFromScreen } from "./screenEvidence.js";
 
-const TRANSIENT_ERROR = /timeout|ECONN|aborted|502|503|fetch failed/i;
+const TRANSIENT_ERROR = /timeout|ECONN|aborted|429|502|503|504|fetch failed|api_unavailable/i;
 
 function evidenceFromError(tool, error) {
   const transient = TRANSIENT_ERROR.test(String(error));

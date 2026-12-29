@@ -16,7 +16,7 @@ export {
   ratioOrNull,
   roundToDecimals,
   parsePercentString,
-} from './parse.js';
+} from "./parse.js";
 
 export {
   isNonEmptyString,
@@ -26,9 +26,9 @@ export {
   splitDotPath,
   joinDotPath,
   escapeRegExp,
-} from './strings.js';
+} from "./strings.js";
 
-export { uniquePreserveOrder, groupByKey, processInBatches } from './arrays.js';
+export { uniquePreserveOrder, groupByKey, processInBatches } from "./arrays.js";
 
 export {
   configToken,
@@ -37,11 +37,11 @@ export {
   parseCsvList,
   parseBoundedInt,
   boundedIntIssue,
-} from './envValues.js';
+} from "./envValues.js";
 
-export { createAsyncTtlCache } from './asyncTtlCache.js';
+export { createAsyncTtlCache } from "./asyncTtlCache.js";
 
-export { isPlainObject, pickDefined } from './objects.js';
+export { isPlainObject, pickDefined } from "./objects.js";
 
 export {
   parseIsoDateToUtcMs,
@@ -51,7 +51,7 @@ export {
   utcYear,
   utcMonthDiff,
   addUtcYears,
-} from './time.js';
+} from "./time.js";
 
 // Re-export math utilities
 export {
@@ -67,7 +67,7 @@ export {
   average,
   trimmedMean,
   cagrSimple,
-} from './math.js';
+} from "./math.js";
 
 // Re-export time series utilities
 export {
@@ -84,7 +84,7 @@ export {
   findMostRecentValidPoint,
   findValidPointNPointsAgo,
   latestAtrPoint,
-} from './timeSeries.js';
+} from "./timeSeries.js";
 
 /**
  * Sleep for a specified number of milliseconds
@@ -104,6 +104,18 @@ export function sleep(ms) {
  */
 export function exponentialBackoffMs(attempt, { baseMs, capMs = Infinity }) {
   return Math.min(baseMs * 2 ** attempt, capMs);
+}
+
+/**
+ * An HTTP status a repeat of the same request can cure: 408, 429 and every 5xx.
+ * The one rule for retry loops over HTTP (disclosure feeds, the agent's API reads).
+ * @param {number} status
+ * @returns {boolean}
+ */
+export function isRetryableHttpStatus(status) {
+  const code = Number(status);
+  if (code === 408 || code === 429) return true;
+  return code >= 500 && code <= 599;
 }
 
 /**
@@ -135,7 +147,7 @@ export function emptyMetrics() {
  * @param {number} q - Quantile (0 to 1)
  * @returns {number|null} Quantile value or null if array is empty
  */
-export { getNestedValue, getNestedValueFromDotPath } from './objectPath.js';
+export { getNestedValue, getNestedValueFromDotPath } from "./objectPath.js";
 
 export function quantileSorted(sorted, q) {
   if (!sorted.length) return null;
@@ -181,9 +193,7 @@ export function buildStats(arr) {
   // Cap-weighted average (normalize zero weights away)
   const totalW = arr.reduce((s, x) => s + (Number(x.w) || 0), 0);
   const wavg =
-    totalW > 0
-      ? arr.reduce((s, x) => s + (x.v ?? 0) * (Number(x.w) || 0), 0) / totalW
-      : avg;
+    totalW > 0 ? arr.reduce((s, x) => s + (x.v ?? 0) * (Number(x.w) || 0), 0) / totalW : avg;
 
   const percentiles = {
     p10: quantileSorted(vals, 0.1),

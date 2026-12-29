@@ -1,6 +1,6 @@
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { evaluateLiveShock } from '../../src/liveShock.js';
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { evaluateLiveShock } from "../../src/market/liveShock.js";
 
 function assertClose(actual, expected, digits = 6) {
   assert.ok(
