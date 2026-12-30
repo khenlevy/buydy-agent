@@ -51,4 +51,7 @@ tar -xzf "$WORK/release.tar.gz" -C "$WORK/release"
 
 say "Installing the agent and the local model (the model is a few GB the first time)"
 "$NODE" "$WORK/release/packages/server/se-agent-update/bin/linkWorkspaces.js" "$WORK/release"
-BUYDY_ADDED_TOOLS="brew:${ADDED# }" "$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js"
+# `curl | bash` takes up stdin, so the setup questions read from the terminal itself.
+INPUT=/dev/null
+if (: </dev/tty) 2>/dev/null; then INPUT=/dev/tty; fi
+BUYDY_ADDED_TOOLS="brew:${ADDED# }" "$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js" <"$INPUT"

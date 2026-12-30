@@ -30,6 +30,7 @@ import {
   agentConnectCors,
   buydyRegisterUrl,
   newAgentConnectState,
+  renderAgentConnected,
 } from "./agentConnect.js";
 
 function json(res, status, body) {
@@ -197,6 +198,10 @@ export function createAgentServer(options = {}) {
               })
             : null,
         });
+        return;
+      }
+      if (url.pathname === "/connected" && req.method === "GET") {
+        html(res, renderAgentConnected());
         return;
       }
       if (url.pathname === "/connect" && req.method === "GET") {

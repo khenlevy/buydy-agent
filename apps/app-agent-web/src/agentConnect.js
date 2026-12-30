@@ -10,6 +10,34 @@ export function agentConnectCallback(port) {
   return `http://127.0.0.1:${port}/api/agent-connect`;
 }
 
+/**
+ * Where Buydy sends the browser after sign-in. The token arrives after `#`, which a browser never
+ * sends over the network; this page saves it and clears the address. A plain page visit works in
+ * every browser, while Safari blocks, and Chrome asks about, a request from Buydy to this computer.
+ */
+export function renderAgentConnected() {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Buydy agent</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d14;color:#e6ebf5;font:18px/1.5 system-ui,sans-serif;text-align:center}p{color:#aab4c5;margin:8px 24px}</style></head>
+<body><main><h1 id="title">Connecting to Buydy</h1><p id="text">One moment.</p></main>
+<script>
+const params = new URLSearchParams(location.hash.slice(1));
+history.replaceState(null, "", "/connected");
+const show = (title, text) => {
+  document.getElementById("title").textContent = title;
+  document.getElementById("text").textContent = text;
+};
+fetch("/api/agent-connect", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ state: params.get("state"), token: params.get("token") }),
+}).then((res) => {
+  if (!res.ok) throw new Error("refused");
+  show("Connected to Buydy", "Close this tab and go back to the install window.");
+}).catch(() => show("Not connected", "Choose Buydy Login in the Buydy menu to try again."));
+</script></body></html>`;
+}
+
 export function buydyRegisterUrl(webOrigin, { callback, state }) {
   const origin = String(webOrigin || "https://app.buydy.co").replace(/\/+$/, "");
   const url = new URL("/register", `${origin}/`);

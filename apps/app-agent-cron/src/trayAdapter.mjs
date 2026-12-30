@@ -50,7 +50,11 @@ export function openCustomerUrl(url) {
     return;
   }
   if (process.platform === "win32") {
-    spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore" }).unref();
+    // `cmd /c start` would cut the address at its first `&`.
+    spawn("rundll32", ["url.dll,FileProtocolHandler", url], {
+      detached: true,
+      stdio: "ignore",
+    }).unref();
     return;
   }
   spawn("xdg-open", [url], { detached: true, stdio: "ignore" }).unref();
@@ -180,7 +184,7 @@ export async function startTray(options) {
       copyDir: options.copyDir ?? trayCopyDir(),
     });
     if (typeof tray.ready === "function") await tray.ready();
-    async function refresh() {
+    const refresh = async () => {
       try {
         const next = await options.readMenu();
         if (JSON.stringify(next) === JSON.stringify(items)) return;
@@ -189,7 +193,7 @@ export async function startTray(options) {
       } catch {
         // The worker is restarting for an update. The next refresh redraws the menu.
       }
-    }
+    };
     tray.onClick(async (action) => {
       const item = clickedItem(action, items);
       if (!item || !item.enabled) return;

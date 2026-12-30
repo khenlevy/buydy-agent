@@ -25,6 +25,7 @@ import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
 import { customerSetupMissing } from "./src/customerEnv.js";
 import { ensureCustomerNode, ensureCustomerRuntime } from "./src/customerRuntime.js";
 import { confirmUninstall } from "./src/install/confirmUninstall.js";
+import { terminalSetupActive } from "./src/install/setupMarker.js";
 import { uninstallAgent } from "./src/install/uninstallAgent.js";
 import { keepTray, openCustomerUrl, readTrayMenu } from "./src/trayAdapter.mjs";
 
@@ -245,8 +246,9 @@ export async function runLauncher(options = {}) {
   }, options.pollMs || POLL_MS);
   pollTimer.unref?.();
 
-  // The page opens only while setup is unfinished, so a start at login stays quiet.
-  if (customerSetupMissing(process.env).length) {
+  // The page opens only while setup is unfinished, so a start at login stays quiet. The installer
+  // guides setup in its own window, so the page stays closed then.
+  if (customerSetupMissing(process.env).length && !terminalSetupActive(process.env)) {
     openCustomerUrl(`http://127.0.0.1:${port}`);
   }
   pollUpdates().catch((err) => {

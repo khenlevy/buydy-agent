@@ -61,6 +61,11 @@ test("registration handoff saves the token only for Buydy and the start state", 
     assert.equal(connect.status, 302);
     assert.equal(connect.headers.get("location"), startBody.url);
 
+    const landing = await fetch(`http://127.0.0.1:${port}/connected`);
+    assert.equal(landing.status, 200);
+    assert.match(landing.headers.get("content-type"), /text\/html/);
+    assert.match(await landing.text(), /\/api\/agent-connect/);
+
     const refused = await fetch(`http://127.0.0.1:${port}/api/agent-connect`, {
       method: "POST",
       headers: {
