@@ -8,7 +8,7 @@ import {
   agentTracePort,
   customerCurrentPath,
   customerDataHome,
-  customerLauncherDir,
+  customerInstallHome,
   customerReleaseDir,
   loadCustomerEnv,
 } from "@buydy/se-agent-profile";
@@ -23,10 +23,22 @@ import {
 } from "@buydy/se-agent-update";
 import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
 import { customerSetupMissing } from "./src/customerEnv.js";
+import { ensureCustomerNode, ensureCustomerRuntime } from "./src/customerRuntime.js";
 import { keepTray, openCustomerUrl, readTrayMenu } from "./src/trayAdapter.mjs";
 
-const LAUNCHER_VERSION = "1.0.0";
 const POLL_MS = 60_000;
+
+/**
+ * Exit code that asks the login item (launchd KeepAlive on failure, the Windows task's restart on
+ * failure) to start the launcher again. The login item runs the launcher from `current`, so after
+ * an update the next start runs the new launcher too: every part of a client is the latest release.
+ */
+export const RELAUNCH_EXIT_CODE = 75;
+
+function isInside(child, parent) {
+  const rel = path.relative(path.resolve(parent), path.resolve(child));
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+}
 
 function waitForExit(child, ms) {
   if (!child || child.exitCode != null) return Promise.resolve();
@@ -68,12 +80,13 @@ function workerEnv(dataHome, codeRoot) {
 }
 
 export async function runLauncher(options = {}) {
+  if (options.ensureNode !== false) ensureCustomerNode();
   const cloneRoot =
     options.cloneRoot || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const publicClone = fs.existsSync(path.join(cloneRoot, ".buydy-source-sha"));
   // The installed launcher (`install.sh` / `install.ps1`) is already in place; a public tree run
   // from elsewhere installs itself into the stable home first.
-  const installed = path.resolve(cloneRoot) === path.resolve(customerLauncherDir());
+  const installed = isInside(cloneRoot, customerInstallHome());
   const boot =
     options.bootstrap === false || !publicClone || installed
       ? null
@@ -81,6 +94,7 @@ export async function runLauncher(options = {}) {
   const dataHome = customerDataHome();
   process.env.BUYDY_AGENT_HOME = dataHome;
   loadCustomerEnv(process.env);
+  await (options.ensureRuntime || ensureCustomerRuntime)(process.env);
 
   let codeRoot = publicClone ? fs.realpathSync(customerCurrentPath()) : cloneRoot;
   process.env.BUYDY_AGENT_CODE = codeRoot;
@@ -95,6 +109,9 @@ export async function runLauncher(options = {}) {
 
   let stopping = false;
   let pollTimer = null;
+  // A release that failed its health check and was rolled back is not retried by this launcher;
+  // the next publish (or the next start) tries again.
+  let failedSha = null;
   // The icon comes up first and stays while the launcher runs: a worker that fails to start
   // shows as a red Buydy item instead of no icon at all.
   const tray = (options.keepTray || keepTray)({
@@ -145,8 +162,11 @@ export async function runLauncher(options = {}) {
       await startWorker(codeRoot);
       pruneReleases([sha, previousSha].filter(Boolean));
       writeUpdateStatus({ state: "idle", message: "Running", sha });
+      // The new worker answered; now restart the launcher itself from the new release.
+      await (options.relaunch || relaunch)();
       return true;
     } catch (err) {
+      failedSha = sha;
       rollbackCurrent(previous);
       codeRoot = previous;
       await startWorker(codeRoot);
@@ -172,14 +192,7 @@ export async function runLauncher(options = {}) {
         });
         return;
       }
-      if (result.manifest.minLauncherVersion > LAUNCHER_VERSION) {
-        writeUpdateStatus({
-          state: "idle",
-          message: "A newer launcher is required",
-          sha: result.manifest.sha,
-        });
-        return;
-      }
+      if (result.manifest.sha === failedSha) return;
       writeUpdateStatus({
         state: "staging",
         message: "Staging update",
@@ -195,6 +208,11 @@ export async function runLauncher(options = {}) {
         message: err?.message || "Update check failed",
       });
     }
+  }
+
+  async function relaunch() {
+    await shutdown("update");
+    process.exit(RELAUNCH_EXIT_CODE);
   }
 
   async function shutdown(reason) {

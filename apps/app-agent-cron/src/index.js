@@ -1,9 +1,7 @@
 export { verifyZeroInboundPosture } from "./security/verifyZeroInboundPosture.js";
 export {
-  hydrateDropletTunnelEnv,
   hydrateAgentConfigEnv,
   assertBrokerProfilePinned,
-  ensureAgentSshTunnel,
 } from "./security/ensureAgentSshTunnel.js";
 export { agentApiHeaders } from "./security/agentApiHeaders.js";
 export { writeIbkrLoginHold } from "./security/recoverPaperGatewaySession.js";

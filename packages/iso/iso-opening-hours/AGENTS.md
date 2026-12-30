@@ -33,7 +33,7 @@ The exchange clock: is a market open right now, and when does it open or close. 
 
 - **Kind:** shared package (server and browser), `packages/iso/iso-opening-hours`. Test: `yarn workspace @buydy/iso-opening-hours test:unit`.
 - **Depends on:** none.
-- **Used by:** app-agent-cron, app-agent-web, app-stocks-api, app-stocks-web, cl-indexes, iso-business-types, se-agent, se-eodhd. A change here also runs their tests in pre-push (33 workspaces in all).
+- **Used by:** app-agent-cron, app-agent-web, app-stocks-api, app-stocks-web, cl-indexes, iso-business-types, se-agent, se-eodhd. A change here also runs their tests in pre-push (34 workspaces in all).
 - **Mongo collections named in src:** none.
 - **Env vars read:** none.
 - Static scan; whole graph in [WORKSPACE_MAP](../../../docs/generated/WORKSPACE_MAP.md).

@@ -105,6 +105,7 @@ test("supervisor starts the web child before the trader and a tray failure leave
   process.env.HEADLESS = "true";
   const result = await runSupervisor({
     preflight: async () => {},
+    ensureRuntime: async () => {},
     waitForHealth: async () => {
       order.push("health");
     },

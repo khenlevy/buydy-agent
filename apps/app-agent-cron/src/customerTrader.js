@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import logger from "@buydy/se-logger";
+import { installHttpAgentState } from "@buydy/se-agent";
+import { agentApiHeaders } from "./security/agentApiHeaders.js";
 import { agentHome, resolveAgentDeployMode } from "@buydy/se-agent-profile";
 import {
   assertCustomerBrokerProfile,
@@ -14,6 +16,10 @@ bootCustomerProcess(process.env);
 resolveAgentDeployMode(process.env);
 assertCustomerBrokerProfile(process.env);
 bootAgentProfile(process.env, agentHome());
+installHttpAgentState({
+  baseUrl: process.env.STOCKS_API_URL,
+  headers: agentApiHeaders(process.env),
+});
 
 /** Trader status while no Buydy agent token is saved. */
 const WAITING_FOR_BUYDY = "waiting for Buydy connection";

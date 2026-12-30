@@ -25,7 +25,6 @@
     "packages/server/se-ibkr",
     "packages/server/se-index-catalog",
     "packages/server/se-logger",
-    "packages/server/se-mongo",
     "packages/server/se-ollama",
     "packages/server/se-openai",
     "packages/server/se-request-context",

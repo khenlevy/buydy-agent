@@ -1,4 +1,5 @@
 import { getAgentStateDb } from "../store/agentStateDb.js";
+import { httpAgentState } from "../store/agentStateBackend.js";
 import { LOCAL_OWNER_USER_ID } from "../context/agentExecutionContext.js";
 import { emptyTraderPolicy, normalizeTraderPolicy } from "../policy/updateTraderPolicy.js";
 import { clipJournalText } from "./agentTraderJournal.js";
@@ -90,6 +91,8 @@ export async function ensureAgentTraderMemoryIndexes(db) {
  * @param {{ userId?: string, getDb?: Function }} [options]
  */
 export async function getTraderMemory(options = {}) {
+  const http = !options.getDb && httpAgentState();
+  if (http) return http.getTraderMemory(options);
   const getDb = options.getDb || getAgentStateDb;
   const db = await getDb();
   await ensureAgentTraderMemoryIndexes(db);
@@ -106,6 +109,8 @@ export async function getTraderMemory(options = {}) {
  * @param {{ userId?: string, getDb?: Function }} [options]
  */
 export async function upsertTraderMemory(next, options = {}) {
+  const http = !options.getDb && httpAgentState();
+  if (http) return http.upsertTraderMemory(next, options);
   const getDb = options.getDb || getAgentStateDb;
   const db = await getDb();
   await ensureAgentTraderMemoryIndexes(db);

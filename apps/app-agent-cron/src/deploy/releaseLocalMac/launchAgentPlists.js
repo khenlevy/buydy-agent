@@ -145,6 +145,9 @@ export function buildTraderLaunchAgentPlist(opts) {
     workingDirectory: opts.workingDirectory || agentHomeDir,
     programArguments: [
       opts.nodeBinPath,
+      "--import",
+      opts.ownerBootPath ||
+        path.resolve(packageRoot, "../../packages/server/se-agent-owner/src/boot.js"),
       opts.scriptPath || path.join(packageRoot, "src", "main.js"),
     ],
     env: [...baseEnv, ...extraEnv],

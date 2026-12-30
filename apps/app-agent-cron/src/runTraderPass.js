@@ -8,6 +8,7 @@ import {
   resolveCloseGuardMinutes,
   resolvePositionScope,
   resolveRiskLimitsFromEnv,
+  reconnectAgentDataPath,
   runAgentLoop,
   upsertTraderThesis,
 } from "@buydy/se-agent";
@@ -16,7 +17,6 @@ import { placePreparedOpenMarketBuy, recordOpenMarketBuy } from "./openMarketCyc
 import { readOpenMarketBuyDayState, writeOpenMarketBuyDayState } from "./openMarketBuyDayFile.js";
 import { readBook, readPicks } from "./picksFile.js";
 import { preparedMarkets } from "./prepareUpcomingMarkets.js";
-import { ensureAgentSshTunnel } from "./security/ensureAgentSshTunnel.js";
 import { syncLiveBook } from "./syncLiveBook.js";
 import { isLegacyCodeExit } from "./persist/legacyCodeExit.js";
 
@@ -242,7 +242,7 @@ export async function runTraderPass(deps) {
       );
       deps.holdingShadow?.onBuyResult(buyRes);
     },
-    reconnectDataPath: () => ensureAgentSshTunnel({ env, forceRestart: true }),
+    reconnectDataPath: () => reconnectAgentDataPath(),
     onCaseObserved: (openCase) => deps.onCaseObserved(openCase),
     onCaseClosed: (closed) => deps.onCaseClosed(closed),
     onLlm: (event) => deps.audit({ kind: "llm", ...event }),

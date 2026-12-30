@@ -36,7 +36,6 @@
     "@buydy/se-ibkr": "workspace:*",
     "@buydy/se-index-catalog": "workspace:*",
     "@buydy/se-logger": "workspace:*",
-    "@buydy/se-mongo": "workspace:*",
     "@buydy/se-ollama": "workspace:*",
     "@buydy/se-openai": "workspace:*",
     "@buydy/se-request-context": "workspace:*"

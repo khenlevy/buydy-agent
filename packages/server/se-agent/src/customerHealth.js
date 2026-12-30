@@ -1,5 +1,4 @@
 import net from "node:net";
-import { pingMongo } from "@buydy/se-mongo";
 import {
   IBKR_DEFAULT_GATEWAY_URL,
   buildIbkrGatewayLoginUrl,
@@ -77,11 +76,9 @@ async function readIbkrSession(url, timeoutMs) {
 /** Shared customer health. Preflight and the local UI read this one result. */
 export async function readCustomerHealth(env = process.env, timeoutMs = 2000) {
   const api = String(env.STOCKS_API_URL || "").replace(/\/+$/, "");
-  const mongoUrl = env.MONGO_URL || "mongodb://127.0.0.1:27017/buydy_agent";
   const gateway = gatewayTarget(env);
-  const [apiProbe, mongo, ollamaProbe, ibkrGateway] = await Promise.all([
+  const [apiProbe, ollamaProbe, ibkrGateway] = await Promise.all([
     api ? probe(api, timeoutMs) : Promise.resolve({ reachable: false, ok: false }),
-    pingMongo(mongoUrl, timeoutMs),
     probe("http://127.0.0.1:11434/api/tags", timeoutMs),
     portOpen(gateway.host, gateway.port, timeoutMs),
   ]);
@@ -101,7 +98,6 @@ export async function readCustomerHealth(env = process.env, timeoutMs = 2000) {
   const ibkrLoggedIn = ibkrGateway ? await readIbkrSession(gateway.url, timeoutMs) : false;
   return {
     hostedApi: apiProbe.reachable === true,
-    mongo: mongo === true,
     ollama: ollamaProbe.ok === true,
     ollamaModel,
     ibkrGateway,

@@ -126,11 +126,11 @@ export function assertLoopbackEndpoints(env) {
     assertCustomerStocksApi(endpoints.stocksApi);
   }
   const remote = Object.entries(endpoints)
-    .filter(([name]) => !(mode === "customer" && name === "stocksApi"))
+    .filter(([name]) => !(mode === "customer" && (name === "stocksApi" || name === "mongo")))
     .map(([name, value]) => ({ name, host: hostOf(value) }))
     .filter((e) => !isLoopbackHost(e.host));
   const mongoUrl = String(env.MONGO_URL || "").trim();
-  if (mongoUrl) {
+  if (mode !== "customer" && mongoUrl) {
     const host = hostOf(mongoUrl);
     if (host && !isLoopbackHost(host)) remote.push({ name: "mongo", host });
   }

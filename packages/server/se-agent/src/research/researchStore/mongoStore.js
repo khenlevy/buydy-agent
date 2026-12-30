@@ -1,6 +1,7 @@
 import { LOCAL_OWNER_USER_ID } from "../../context/agentExecutionContext.js";
 // Mongo-backed research store: one OPEN case, evidence, decisions and the pass cursor per user.
 import { getAgentStateDb } from "../../store/agentStateDb.js";
+import { httpAgentState } from "../../store/agentStateBackend.js";
 import { readMarketShadowComposites, withShadowComposite } from "../../shadow/compositeShadow.js";
 import { emptyOpenCase, screenIsFresh } from "../researchCase.js";
 import { upperSymbol } from "../../shared/upperSymbol.js";
@@ -194,6 +195,8 @@ function mongoCursorMethods(userId, db) {
 }
 
 export function createMongoResearchStore(options = {}) {
+  const http = !options.getDb && httpAgentState();
+  if (http) return http.createResearchStore(options);
   const userId = options.userId || LOCAL_OWNER_USER_ID;
   const getDb = options.getDb || getAgentStateDb;
 

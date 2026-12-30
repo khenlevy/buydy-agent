@@ -48,6 +48,7 @@ export { alphaScorecard } from "./attribution/alphaScorecard.js";
 export { attachCloseBenchmarks } from "./attribution/attachCloseBenchmarks.js";
 export { readIndexHistory } from "./attribution/indexHistoryCache.js";
 export { loadSeatLiquidityBySymbol } from "./decisions/seatLiquidity.js";
+export { readShockWatchRows } from "./market/shockWatch.js";
 export { evaluateConcentration } from "./decisions/concentration.js";
 export { evaluateThesisDelta } from "./decisions/thesisDelta.js";
 export {
@@ -401,12 +402,21 @@ export {
 export { saleCooldownStateUnreadable } from "./decisions/postSaleCooldown.js";
 export { getAgentStateDb, getAgentStateDbIfConnected } from "./store/agentStateDb.js";
 export {
+  agentStateBackend,
+  httpAgentState,
+  installAgentStateBackend,
+  installReconnectDataPath,
+  reconnectAgentDataPath,
+} from "./store/agentStateBackend.js";
+export { installHttpAgentState } from "./store/installHttpAgentState.js";
+export { createApiStateClient, STATE_PATH } from "./providers/createApiStateClient.js";
+export {
   AGENT_OPPORTUNITY_INDEX,
   MARKET_READ_MAX_EXCHANGES,
   MARKET_READ_MAX_SYMBOLS,
   TRACKED_INDEXES,
   cleanMarketKeys,
-  createDbMarketReader,
+  INDEX_ETF_LIMIT,
 } from "./market/dbMarketReader.js";
 export { bindMarketReader, boundMarketReader } from "./market/marketReader.js";
 export {

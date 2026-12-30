@@ -1,4 +1,3 @@
-import { createDbMarketReader } from "@buydy/se-agent";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { openExchangesByClose } from "@buydy/iso-opening-hours";
@@ -57,7 +56,20 @@ describe("phase 4 index routing", () => {
       },
     ];
     await db.collection("agent_opportunity_index").insertMany(rows);
-    const indexDocs = await loadOpportunityIndex(createDbMarketReader(db), NOW);
+    const indexDocs = await loadOpportunityIndex(
+      {
+        async readOpportunityIndex(exchanges) {
+          const keys = new Set((exchanges || []).map((key) => String(key).toUpperCase()));
+          return db
+            .documents("agent_opportunity_index")
+            .filter(
+              (doc) =>
+                keys.has(String(doc.exchange || "").toUpperCase()) && doc.isPrimaryListing !== false
+            );
+        },
+      },
+      NOW
+    );
     assert.equal(
       indexDocs.some((row) => row.symbol === `AAAA.${exchange}`),
       false,

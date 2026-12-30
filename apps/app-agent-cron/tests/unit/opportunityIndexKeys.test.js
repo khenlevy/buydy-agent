@@ -1,4 +1,3 @@
-import { createDbMarketReader } from '@buydy/se-agent';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { openExchangesByClose } from '@buydy/iso-opening-hours';
@@ -6,33 +5,11 @@ import { indexExchangeKeys, loadOpportunityIndex } from '../../src/opportunityIn
 
 const TOKYO_OPEN = new Date('2026-11-30T05:30:00.000Z');
 
-function memoryDb(docs) {
+function memoryReader(docs) {
   return {
-    collection() {
-      return {
-        find(query) {
-          const exchanges = query?.exchange?.$in || [];
-          let rows = docs.filter((doc) => {
-            if (query.assetType && doc.assetType !== query.assetType) return false;
-            if (query.archetype && doc.archetype !== query.archetype) return false;
-            if (query.buyBarEligible != null && doc.buyBarEligible !== query.buyBarEligible) {
-              return false;
-            }
-            if (exchanges.length && !exchanges.includes(doc.exchange)) return false;
-            return true;
-          });
-          return {
-            sort() {
-              return this;
-            },
-            limit(n) {
-              rows = rows.slice(0, n);
-              return this;
-            },
-            toArray: async () => rows,
-          };
-        },
-      };
+    async readOpportunityIndex(exchanges) {
+      const keys = new Set((exchanges || []).map((key) => String(key).toUpperCase()));
+      return docs.filter((doc) => keys.has(String(doc.exchange || '').toUpperCase()));
     },
   };
 }
@@ -46,11 +23,11 @@ describe('opportunity index exchange keys', () => {
     assert.ok(keys.includes('T'));
     assert.ok(keys.includes('TSE'));
     const loaded = await loadOpportunityIndex(
-      createDbMarketReader(memoryDb([
+      memoryReader([
         { symbol: '7203.T', assetType: 'STOCK', exchange: 'T', rankScore: 1 },
         { symbol: '005930.KO', assetType: 'STOCK', exchange: 'KO', rankScore: 2 },
         { symbol: 'AAA.US', assetType: 'STOCK', exchange: 'US', rankScore: 9 },
-      ])),
+      ]),
       TOKYO_OPEN,
     );
     // Seoul closes the same minute as Tokyo, so both load; the US (closed) does not.

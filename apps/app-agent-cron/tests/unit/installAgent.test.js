@@ -40,7 +40,15 @@ test("Windows registers a logon task and runs it now", () => {
       ["schtasks", "/Run"],
     ]
   );
-  assert.ok(calls[0].includes("ONLOGON"));
+  assert.ok(calls[0].includes("/XML"));
+});
+
+test("the Windows task restarts after a failed exit and runs the current launcher", async () => {
+  const { clientLogonTaskXml } = await import("../../src/install/loginItem.js");
+  const xml = clientLogonTaskXml({ nodePath: "C:\\node.exe", env: home() });
+  assert.match(xml, /<RestartOnFailure>/);
+  assert.match(xml, /<ExecutionTimeLimit>PT0S</);
+  assert.match(xml, /current[\\/]apps[\\/]app-agent-cron[\\/]launcher\.mjs/);
 });
 
 test("install keeps dependencies, links workspaces, seeds .env once, and registers login", () => {

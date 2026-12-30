@@ -7,9 +7,9 @@ import {
   resolveBrokerAdapter,
   agentTraderLogDir,
 } from "@buydy/se-agent";
+import { assertLoopbackEndpoints, resolveAgentDeployMode } from "@buydy/se-agent-profile";
 import { ensureOllamaReady } from "@buydy/se-ollama";
 import { agentApiHeaders } from "../security/agentApiHeaders.js";
-import { ensureAgentSshTunnel } from "../security/ensureAgentSshTunnel.js";
 import { recoverIbkrGatewaySession } from "../security/recoverIbkrGatewaySession.js";
 import { verifyLocalLoopbackSocketBindings } from "../deploy/releaseLocalMac.js";
 
@@ -21,9 +21,21 @@ const LOCAL_LLM_PROVIDERS = new Set(["ollama", "local"]);
  * Throws when a guarded port listens beyond loopback (hard rule 11).
  */
 export function ensureCycleTransport(options, env) {
-  const sshTunnel = options.dataProvider ? null : ensureAgentSshTunnel({ env });
-  if (!options.dataProvider) verifyLocalLoopbackSocketBindings();
-  return sshTunnel;
+  if (options.dataProvider) return null;
+  const mode = resolveAgentDeployMode(env);
+  if (mode === "customer") {
+    assertLoopbackEndpoints(env);
+    return {
+      enabled: false,
+      reason: "customer_mode",
+      apiBaseUrl: env.STOCKS_API_URL,
+    };
+  }
+  verifyLocalLoopbackSocketBindings();
+  return {
+    enabled: true,
+    apiBaseUrl: env.STOCKS_API_URL || DEFAULT_STOCKS_API_URL,
+  };
 }
 
 /** Start the local Ollama daemon and model when no injected model client is used. */

@@ -1,5 +1,5 @@
 {
-  "sourceSha": "5173011f98e6509993d51fcd9fedb57c146af8e1",
+  "sourceSha": "dd41508fcc3a82084b51a98e5a2f2c344c7401d4",
   "packages": [
     {
       "name": "@buydy/app-agent-cron",
@@ -85,11 +85,6 @@
       "name": "@buydy/se-logger",
       "version": "1.0.0",
       "path": "packages/server/se-logger"
-    },
-    {
-      "name": "@buydy/se-mongo",
-      "version": "1.0.0",
-      "path": "packages/server/se-mongo"
     },
     {
       "name": "@buydy/se-ollama",

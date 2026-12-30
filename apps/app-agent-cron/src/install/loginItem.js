@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { customerDataHome, customerLauncherDir } from "@buydy/se-agent-profile";
+import { customerCurrentPath, customerDataHome } from "@buydy/se-agent-profile";
 import {
   LAUNCHD_PATH,
   buildLaunchAgentPlist,
@@ -14,8 +14,34 @@ import { loadLaunchAgent, unloadLaunchAgent } from "../deploy/releaseLocalMac/la
 export const CLIENT_LOGIN_LABEL = "co.buydy.agent";
 export const CLIENT_LOGIN_TASK = "Buydy Agent";
 
+/** The launcher of the current release: after an update the next start runs the new one. */
 function launcherScript(env) {
-  return path.join(customerLauncherDir(env), "apps", "app-agent-cron", "launcher.mjs");
+  return path.join(customerCurrentPath(env), "apps", "app-agent-cron", "launcher.mjs");
+}
+
+function xmlEscape(text) {
+  return String(text).replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+/**
+ * The Windows task: at logon, and again one minute after any failed exit (a crash, or the
+ * launcher's restart after an update), with no time limit.
+ */
+export function clientLogonTaskXml({ nodePath, env = process.env }) {
+  return `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>
+  <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <RestartOnFailure><Interval>PT1M</Interval><Count>999</Count></RestartOnFailure>
+  </Settings>
+  <Actions Context="Author"><Exec><Command>${xmlEscape(nodePath)}</Command><Arguments>"${xmlEscape(launcherScript(env))}"</Arguments></Exec></Actions>
+</Task>
+`;
 }
 
 /** Path of the client LaunchAgent plist. */
@@ -32,7 +58,7 @@ export function clientLoginPlist({ nodePath, env = process.env }) {
   const logs = path.join(customerDataHome(env), "logs");
   return buildLaunchAgentPlist({
     label: CLIENT_LOGIN_LABEL,
-    workingDirectory: customerLauncherDir(env),
+    workingDirectory: customerDataHome(env),
     programArguments: [nodePath, launcherScript(env)],
     env: [["PATH", LAUNCHD_PATH]],
     stdoutPath: path.join(logs, "launcher.stdout.log"),
@@ -71,23 +97,11 @@ export function registerLoginItem(options = {}) {
     return { kind: "launchagent", path: plist };
   }
   if (platform === "win32") {
-    const command = `"${nodePath}" "${launcherScript(env)}"`;
-    runQuiet(
-      "schtasks",
-      [
-        "/Create",
-        "/F",
-        "/SC",
-        "ONLOGON",
-        "/RL",
-        "LIMITED",
-        "/TN",
-        CLIENT_LOGIN_TASK,
-        "/TR",
-        command,
-      ],
-      spawn
-    );
+    const xml = path.join(customerDataHome(env), "logon-task.xml");
+    fs.mkdirSync(path.dirname(xml), { recursive: true });
+    // schtasks reads task XML as UTF-16.
+    fs.writeFileSync(xml, `\ufeff${clientLogonTaskXml({ nodePath, env })}`, "utf16le");
+    runQuiet("schtasks", ["/Create", "/F", "/TN", CLIENT_LOGIN_TASK, "/XML", xml], spawn);
     runQuiet("schtasks", ["/Run", "/TN", CLIENT_LOGIN_TASK], spawn);
     return { kind: "logon_task" };
   }

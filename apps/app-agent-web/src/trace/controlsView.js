@@ -154,7 +154,6 @@ export function renderControls({ menu, health, paused, updateStatus, settings, m
     <div class="st-row">
       ${pill(health.hostedApi, "Buydy API")}
       ${pill(Boolean(String(settings?.STOCKS_AGENT_ACCESS_TOKEN || "")), "Buydy token", true)}
-      ${pill(health.mongo, "Local Mongo")}
       ${pill(health.ollama, "Ollama")}
       ${pill(health.ollama && health.ollamaModel, `Model ${health.model || ""}`.trim())}
       ${pill(health.ibkrGateway, "Broker gateway")}

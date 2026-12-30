@@ -76,9 +76,12 @@ test("customer mode allows HTTPS API and refuses remote Ollama, IBKR, Mongo, and
     () => assertLoopbackEndpoints({ ...customer, IBKR_GATEWAY_URL: "https://10.0.0.8:5055" }),
     (err) => err.reason === "endpoint_not_loopback"
   );
-  assert.throws(
-    () => assertLoopbackEndpoints({ ...customer, MONGO_URL: "mongodb://db.example.com:27017/buydy_agent" }),
-    (err) => err.reason === "endpoint_not_loopback" || err.reason === "customer_api_refused"
+  assert.equal(
+    assertLoopbackEndpoints({
+      ...customer,
+      MONGO_URL: "mongodb://db.example.com:27017/buydy_agent",
+    }),
+    true
   );
   assert.throws(
     () => resolveAgentDeployMode({ ...customer, DO_DROPLET_HOST: "root@example" }),

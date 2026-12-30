@@ -4,15 +4,11 @@ import { assertLoopbackEndpoints } from "@buydy/se-agent-profile";
 function fixCommands(platform) {
   if (platform === "win32") {
     return {
-      mongo:
-        "Install MongoDB Community Server from https://www.mongodb.com/try/download/community and start the MongoDB service.",
       ollama:
         "Install Ollama from https://ollama.com/download/windows and run: ollama pull qwen3.5:9b",
     };
   }
   return {
-    mongo:
-      "brew tap mongodb/brew && brew install mongodb-community && brew services start mongodb-community",
     ollama: "brew install ollama && ollama pull qwen3.5:9b",
   };
 }
@@ -26,7 +22,7 @@ export async function assertCustomerPreflight(env, options = {}) {
   const platform = options.platform || process.platform;
   const timeoutMs = options.timeoutMs || 2000;
   const fixes = fixCommands(platform);
-  const major = Number(String(process.versions.node).split(".")[0]);
+  const major = Number(options.nodeMajor ?? String(process.versions.node).split(".")[0]);
   if (!(major >= 24)) {
     throw new Error("Install Node.js 24 or newer, then run yarn start again.");
   }
@@ -41,7 +37,7 @@ export async function assertCustomerPreflight(env, options = {}) {
     }
     if (reason === "endpoint_not_loopback") {
       throw new Error(
-        "Ollama, IBKR, and Mongo must stay on 127.0.0.1. Only STOCKS_API_URL may be a public https address."
+        "Ollama and IBKR must stay on 127.0.0.1. Only STOCKS_API_URL may be a public https address."
       );
     }
     throw new Error(
@@ -50,10 +46,6 @@ export async function assertCustomerPreflight(env, options = {}) {
     );
   }
   const health = await (options.readHealth || readCustomerHealth)(env, timeoutMs);
-  if (!health.mongo) {
-    const mongoUrl = env.MONGO_URL || "mongodb://127.0.0.1:27017/buydy_agent";
-    throw new Error(`MongoDB did not answer at ${mongoUrl} within 2 seconds. ${fixes.mongo}`);
-  }
   if (!health.ollama) {
     throw new Error(
       `Ollama did not answer at http://127.0.0.1:11434 within 2 seconds. ${fixes.ollama}`

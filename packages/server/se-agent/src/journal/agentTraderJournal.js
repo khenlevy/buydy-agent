@@ -1,4 +1,5 @@
 import { getAgentStateDb } from "../store/agentStateDb.js";
+import { httpAgentState } from "../store/agentStateBackend.js";
 import { LOCAL_OWNER_USER_ID } from "../context/agentExecutionContext.js";
 
 export const AGENT_TRADER_JOURNAL_COLLECTION = "agent_trader_journal";
@@ -51,6 +52,8 @@ export async function ensureAgentTraderJournalIndexes(db) {
  * @param {{ getDb?: () => Promise<import("mongodb").Db>, userId?: string }} [options]
  */
 export async function insertJournalEntry(entry, options = {}) {
+  const http = !options.getDb && httpAgentState();
+  if (http) return http.insertJournalEntry(entry, options);
   const getDb = options.getDb || getAgentStateDb;
   const db = await getDb();
   await ensureAgentTraderJournalIndexes(db);
@@ -76,6 +79,8 @@ export async function insertJournalEntry(entry, options = {}) {
  * @param {{ userId?: string, kinds?: string[], symbol?: string, since?: Date|string, limit?: number, getDb?: Function }} [query]
  */
 export async function listJournalEntries(query = {}) {
+  const http = !query.getDb && httpAgentState();
+  if (http) return http.listJournalEntries(query);
   const getDb = query.getDb || getAgentStateDb;
   const db = await getDb();
   await ensureAgentTraderJournalIndexes(db);
@@ -249,6 +254,8 @@ function activeThesisFilter(userId, buydySymbol, thesis) {
  * @returns {Promise<Map<string, object>>}
  */
 export async function listActiveTheses(query = {}) {
+  const http = !query.getDb && httpAgentState();
+  if (http) return http.listActiveTheses(query);
   const getDb = query.getDb || getAgentStateDb;
   const db = await getDb();
   await ensureAgentTraderJournalIndexes(db);
@@ -277,6 +284,8 @@ export async function listActiveTheses(query = {}) {
  * @param {{ getDb?: Function, userId?: string }} [options]
  */
 export async function upsertTraderThesis(thesis, options = {}) {
+  const http = !options.getDb && httpAgentState();
+  if (http) return http.upsertTraderThesis(thesis, options);
   const getDb = options.getDb || getAgentStateDb;
   const db = await getDb();
   await ensureAgentTraderJournalIndexes(db);

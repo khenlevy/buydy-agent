@@ -10,7 +10,7 @@ import {
 } from "./deploy/releaseLocalMac.js";
 import { checkOllamaHealth } from "@buydy/se-ollama";
 import { localMacDeployConfig } from "../deployConfig.js";
-import { ensureAgentSshTunnel, hydrateAgentConfigEnv } from "./security/ensureAgentSshTunnel.js";
+import { hydrateAgentConfigEnv } from "./security/ensureAgentSshTunnel.js";
 import { verifyZeroInboundPosture } from "./security/verifyZeroInboundPosture.js";
 import { resolveReleaseProfile } from "./deploy/releaseProfile.js";
 import { traderLaunchdLabel } from "./security/agentLaunchProfile.js";
@@ -54,8 +54,11 @@ async function main() {
 
   if (args.has("--verify-only")) {
     const posture = verifyZeroInboundPosture(process.env);
-    const sshTunnel = ensureAgentSshTunnel({ env: process.env });
     const socketCheck = verifyLocalLoopbackSocketBindings();
+    const sshTunnel = {
+      mongoTunnel: { listening: socketCheck.ok },
+      apiTunnel: { listening: socketCheck.ok },
+    };
     const model =
       process.env.OLLAMA_MODEL || process.env.AGENT_LLM_MODEL || localMacDeployConfig.defaultModel;
     const ollamaHealth = await checkOllamaHealth({

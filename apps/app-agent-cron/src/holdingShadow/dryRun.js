@@ -23,7 +23,7 @@ import {
   tradePlanGap,
   tradePlanInput,
 } from "@buydy/se-agent";
-import { hydrateAgentConfigEnv, ensureAgentSshTunnel } from "../security/ensureAgentSshTunnel.js";
+import { hydrateAgentConfigEnv } from "../security/ensureAgentSshTunnel.js";
 import { createCycleDataProvider } from "../cycle/cycleBroker.js";
 import { loadHoldingThesis } from "../runTraderPass.js";
 import { recordHoldingCheck, recordRotationCheck } from "./holdingShadow.js";
@@ -120,8 +120,9 @@ async function main() {
       `Bank ${picks.updatedAt || "?"}: ${bank.length} rows, ${seats.length} buyable seats not held.\n\n`
   );
 
-  const tunnel = ensureAgentSshTunnel({ env });
-  const provider = createCycleDataProvider({}, env, tunnel);
+  const provider = createCycleDataProvider({}, env, {
+    apiBaseUrl: env.STOCKS_API_URL,
+  });
   const symbols = [...held, ...seats.map((row) => upper(row.symbol))];
   const companies = companyMap(await loadCompaniesFromDeepDive(provider, symbols));
 

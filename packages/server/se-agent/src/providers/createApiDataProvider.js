@@ -1,22 +1,8 @@
 import logger from "@buydy/se-logger";
 import { unreachableDisclosureRead } from "../disclosures/disclosureAccess.js";
+import { joinUrl, parseApiResponseText, toQuery } from "./agentApiHttp.js";
 import { noteTraffic } from "./buydyTraffic.js";
 import { readWithRetry } from "./transientRetry.js";
-
-function joinUrl(baseUrl, path) {
-  return `${String(baseUrl).replace(/\/+$/, "")}${path}`;
-}
-
-function toQuery(params) {
-  const qs = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value == null || value === "") continue;
-    if (Array.isArray(value)) qs.set(key, value.join(","));
-    else if (typeof value === "boolean") qs.set(key, value ? "true" : "false");
-    else qs.set(key, String(value));
-  }
-  return qs.toString();
-}
 
 /**
  * Heatmap requests run one at a time with a short rest between them, and give up before the
@@ -103,12 +89,7 @@ export function createApiDataProvider(options) {
       ms: Date.now() - started,
     });
     const text = await resp.text();
-    let body = null;
-    try {
-      body = text ? JSON.parse(text) : null;
-    } catch {
-      body = { raw: text.slice(0, 400) };
-    }
+    const body = parseApiResponseText(text);
     if (!resp.ok) {
       const err = new Error(
         `API ${resp.status} ${path}: ${apiErrorText(body) || text.slice(0, 200)}`
@@ -368,3 +349,5 @@ export function createApiDataProvider(options) {
     },
   };
 }
+
+export { STATE_PATH, createApiStateClient } from "./createApiStateClient.js";
