@@ -4,7 +4,7 @@ Trades your own IBKR live account, with real money, from your Mac or Windows PC.
 
 ## Install
 
-One line installs everything the agent needs (Node.js, MongoDB, Ollama and its model), the agent itself, and starts it at login.
+One line installs everything the agent needs (Node.js, Ollama and its model), the agent itself, and starts it at login.
 
 **Mac (Apple silicon)**, in Terminal:
 
@@ -51,3 +51,4 @@ The menu-bar (or tray) icon and the agent page show the same menu:
 - **Buydy UI** opens Buydy.
 - **Start** / **Pause** resumes or pauses the trader.
 - **Quit** stops the agent until the next login.
+- **Uninstall…** asks first, then stops the agent and the IBKR gateway and removes the agent, its model, its settings and logs, and the tools the installer added. Orders and positions at IBKR are not touched.

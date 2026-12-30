@@ -110,6 +110,7 @@ const WORKERLESS_ITEMS = new Set([
   AGENT_MENU_ITEM.buydyLogin,
   AGENT_MENU_ITEM.startPause,
   AGENT_MENU_ITEM.quit,
+  AGENT_MENU_ITEM.uninstall,
 ]);
 
 /**
@@ -118,7 +119,7 @@ const WORKERLESS_ITEMS = new Set([
  *
  * @param {number} port the agent page's loopback port
  */
-export async function readTrayMenu(port, fetchFn = fetch) {
+export async function readTrayMenu(port, fetchFn = fetch, { uninstallable = false } = {}) {
   try {
     const res = await fetchFn(`http://127.0.0.1:${port}/api/menu`);
     if (res.ok) return (await res.json()).items;
@@ -138,6 +139,7 @@ export async function readTrayMenu(port, fetchFn = fetch) {
     running: false,
     buydyConnected: true,
     brokerLoggedIn: false,
+    uninstallable,
   })
     .filter((item) => WORKERLESS_ITEMS.has(item.id))
     .map((item) =>
@@ -197,6 +199,9 @@ export async function startTray(options) {
         else pauseAgent();
       } else if (item.id === AGENT_MENU_ITEM.quit) {
         options.onQuit();
+        return;
+      } else if (item.id === AGENT_MENU_ITEM.uninstall && options.onUninstall) {
+        options.onUninstall();
         return;
       }
       await refresh();
@@ -264,6 +269,7 @@ export function keepTray(options) {
     tray = await start({
       readMenu: options.readMenu,
       onQuit: options.onQuit,
+      onUninstall: options.onUninstall,
       onHelperExit: (code) => later(`tray_helper_exited_${code ?? "signal"}`),
     });
     if (tray.started) return;

@@ -77,6 +77,8 @@ async function menuState({ env, port, read, health }) {
       String(env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || "").trim()
     ),
     brokerLoggedIn: snapshot.ibkrLoggedIn === true,
+    // The launcher marks its worker; only an installed client offers Uninstall.
+    uninstallable: env.BUYDY_AGENT_WORKER === "1",
   }).map((item) => (hrefs[item.id] ? { ...item, href: hrefs[item.id] } : item));
   return { items, control, health: snapshot, update };
 }

@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { localMacDeployConfig } from "../../deployConfig.js";
 import { bootstrapCustomerInstall } from "../customerBootstrap.js";
+import { recordAddedTools } from "./addedTools.js";
 import { registerLoginItem } from "./loginItem.js";
 
 const RELEASE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -30,6 +31,7 @@ export function pullModel(model = localMacDeployConfig.defaultModel, spawn = spa
  */
 export function installAgent(options = {}) {
   const env = options.env || process.env;
+  recordAddedTools(env.BUYDY_ADDED_TOOLS, env);
   (options.pull || pullModel)();
   const boot = bootstrapCustomerInstall(options.releaseRoot || RELEASE_ROOT, env, {
     prebuilt: true,

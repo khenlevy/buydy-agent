@@ -1,7 +1,7 @@
 #!/bin/bash
 # Buydy agent one-line installer for macOS on Apple silicon:
 #   curl -fsSL https://raw.githubusercontent.com/khenlevy/buydy-agent/main/install.sh | bash
-# Single job: put the system tools in place (Homebrew, Node 24, MongoDB, Ollama), download the
+# Single job: put the system tools in place (Homebrew, Node 24, Ollama), download the
 # release file for this Mac, check its checksum, and hand over to installAgent.js. Run it again
 # at any time; every step skips what is already there.
 set -euo pipefail
@@ -21,13 +21,16 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-say "Installing Node.js 24, MongoDB and Ollama"
-brew tap mongodb/brew >/dev/null
-for formula in node@24 mongodb/brew/mongodb-community ollama; do
-  brew list --formula "${formula##*/}" >/dev/null 2>&1 || brew install "$formula"
+say "Installing Node.js 24 and Ollama"
+# Only what this installer adds is recorded, so Uninstall removes it and leaves the rest alone.
+ADDED=""
+for formula in node@24 ollama; do
+  if ! brew list --formula "$formula" >/dev/null 2>&1; then
+    brew install "$formula"
+    ADDED="$ADDED $formula"
+  fi
 done
 NODE="$(brew --prefix node@24)/bin/node"
-brew services start mongodb/brew/mongodb-community >/dev/null
 brew services start ollama >/dev/null
 
 say "Downloading the Buydy agent"
@@ -48,4 +51,4 @@ tar -xzf "$WORK/release.tar.gz" -C "$WORK/release"
 
 say "Installing the agent and the local model (the model is a few GB the first time)"
 "$NODE" "$WORK/release/packages/server/se-agent-update/bin/linkWorkspaces.js" "$WORK/release"
-"$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js"
+BUYDY_ADDED_TOOLS="brew:${ADDED# }" "$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js"

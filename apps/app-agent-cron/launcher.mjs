@@ -24,6 +24,8 @@ import {
 import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
 import { customerSetupMissing } from "./src/customerEnv.js";
 import { ensureCustomerNode, ensureCustomerRuntime } from "./src/customerRuntime.js";
+import { confirmUninstall } from "./src/install/confirmUninstall.js";
+import { uninstallAgent } from "./src/install/uninstallAgent.js";
 import { keepTray, openCustomerUrl, readTrayMenu } from "./src/trayAdapter.mjs";
 
 const POLL_MS = 60_000;
@@ -115,8 +117,9 @@ export async function runLauncher(options = {}) {
   // The icon comes up first and stays while the launcher runs: a worker that fails to start
   // shows as a red Buydy item instead of no icon at all.
   const tray = (options.keepTray || keepTray)({
-    readMenu: () => readTrayMenu(port),
+    readMenu: () => readTrayMenu(port, fetch, { uninstallable: publicClone }),
     onQuit: () => shutdown("tray").finally(() => process.exit(0)),
+    onUninstall: () => uninstall(),
     ...(options.startTray ? { startTrayFn: options.startTray } : {}),
   });
 
@@ -215,6 +218,14 @@ export async function runLauncher(options = {}) {
     process.exit(RELAUNCH_EXIT_CODE);
   }
 
+  /** Uninstall from the menu: ask, stop the worker and the icon, then remove everything. */
+  async function uninstall() {
+    if (stopping || !(options.confirmUninstall || confirmUninstall)()) return;
+    await shutdown("uninstall");
+    (options.uninstallAgent || uninstallAgent)();
+    process.exit(0);
+  }
+
   async function shutdown(reason) {
     if (stopping) return;
     stopping = true;
@@ -251,7 +262,7 @@ export async function runLauncher(options = {}) {
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
 
-  return { port, tray, boot, shutdown, pollUpdates, applyRelease };
+  return { port, tray, boot, shutdown, pollUpdates, applyRelease, uninstall };
 }
 
 const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

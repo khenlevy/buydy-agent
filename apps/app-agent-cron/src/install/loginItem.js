@@ -107,3 +107,27 @@ export function registerLoginItem(options = {}) {
   }
   throw new Error(`The Buydy agent runs on macOS and Windows, not ${platform}.`);
 }
+
+/**
+ * Remove the login item. On macOS the plist goes first, then `bootout`, which also ends this
+ * process when it runs under that LaunchAgent, so call it last. On Windows the task is deleted.
+ *
+ * @param {{ platform?: string, spawn?: typeof spawnSync, home?: string, unload?: Function }} [options]
+ */
+export function unregisterLoginItem(options = {}) {
+  const platform = options.platform || process.platform;
+  const spawn = options.spawn || spawnSync;
+  if (platform === "darwin") {
+    const plist = clientLoginPlistPath(options.home);
+    const copy = path.join(os.tmpdir(), `${CLIENT_LOGIN_LABEL}.plist`);
+    if (fs.existsSync(plist)) fs.renameSync(plist, copy);
+    (options.unload || unloadLaunchAgent)(copy);
+    fs.rmSync(copy, { force: true });
+    return { kind: "launchagent" };
+  }
+  if (platform === "win32") {
+    spawn("schtasks", ["/Delete", "/F", "/TN", CLIENT_LOGIN_TASK], { encoding: "utf8" });
+    return { kind: "logon_task" };
+  }
+  return { kind: "none" };
+}

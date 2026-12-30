@@ -12,6 +12,7 @@ export const AGENT_MENU_ITEM = Object.freeze({
   brokerLogin: "broker-login",
   startPause: "start-pause",
   quit: "quit",
+  uninstall: "uninstall",
 });
 
 /** The dot colors the tray and the page draw beside an item. */
@@ -50,6 +51,7 @@ export function agentStatusDot({ control, updateState, running = true }) {
  *   running?: boolean,
  *   buydyConnected: boolean,
  *   brokerLoggedIn: boolean,
+ *   uninstallable?: boolean,
  * }} input
  * @returns {Array<{ id: string, label: string, enabled: boolean, dot: string|null, tooltip: string, status?: string }>}
  */
@@ -90,5 +92,15 @@ export function agentMenuItems(input) {
       input.control?.paused ? "Start the trader again" : "Pause the trader before its next cycle"
     ),
     item(AGENT_MENU_ITEM.quit, "Quit", "Stop the agent"),
+    // Only an installed client can remove itself; the owner's checkout is never uninstalled.
+    ...(input.uninstallable
+      ? [
+          item(
+            AGENT_MENU_ITEM.uninstall,
+            "Uninstall…",
+            "Remove the agent and everything it set up from this computer"
+          ),
+        ]
+      : []),
   ];
 }

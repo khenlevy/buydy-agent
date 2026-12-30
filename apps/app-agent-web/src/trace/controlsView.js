@@ -45,7 +45,11 @@ export function renderControlsSlot() {
 }
 
 /** Menu items the page shows as buttons. The page is the agent UI, and Quit belongs to the tray. */
-const PAGE_HIDDEN = new Set([AGENT_MENU_ITEM.agentUi, AGENT_MENU_ITEM.quit]);
+const PAGE_HIDDEN = new Set([
+  AGENT_MENU_ITEM.agentUi,
+  AGENT_MENU_ITEM.quit,
+  AGENT_MENU_ITEM.uninstall,
+]);
 
 const DOT_TONE = Object.freeze({ green: "good", orange: "wait", red: "bad" });
 
