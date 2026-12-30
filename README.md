@@ -33,15 +33,22 @@ The trader starts by itself once both are done. Then use **Broker Login** to sig
 
 Updates are automatic: the agent checks for a new release every minute and applies it when the trader is idle.
 
-## Start small
+## Limits
 
-The agent places real orders. It starts with a small size, set in `~/.buydy-agent/data/.env` (Windows: `%LOCALAPPDATA%\buydy-agent\data\.env`):
+The agent places real orders, and its size scales with your account:
 
-- `AGENT_RISK_MAX_NOTIONAL_USD=1000`: the most it spends on each buy. With 5 positions open, that can add up to $5,000 or more.
-- `AGENT_RISK_MAX_DAILY_LOSS_USD=100`: it stops buying for the day after this loss.
+- Each buy is up to 5% of the account, and one name is up to 10%.
+- It holds up to 40 positions and keeps about 14% in cash, so up to about 86% can be invested.
+- It stops buying for the day after a 3% loss, and stops buying after an 8% fall from the account's peak.
+- Every buy needs a stop-loss.
+
+To start smaller, add any of these to `~/.buydy-agent/data/.env` (Windows: `%LOCALAPPDATA%\buydy-agent\data\.env`), then Quit and start the agent again:
+
+- `AGENT_RISK_MAX_NOTIONAL_USD=1000`: the most it spends on each buy.
 - `AGENT_RISK_MAX_OPEN_POSITIONS=5`: the most positions at once.
+- `AGENT_RISK_MAX_DAILY_LOSS_USD=100`: it stops buying for the day after this loss.
 
-Raise them when you are ready, then Quit and start the agent again. Buydy's own limits stay the ceiling. Pause in the menu stops new trades at any time.
+These can lower the limits above, not raise them. Pause in the menu stops new trades at any time.
 
 ## Menu
 

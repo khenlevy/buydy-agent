@@ -16,8 +16,8 @@ export const AGENT_PROFILE_ENV_KEY = "AGENT_PROFILE";
 /** Customer supervisor default. A profile already named by the launcher or .env is left alone. */
 export function ensureCustomerProfile(env) {
   // A public install is production only: the live profile, real money, the user's IBKR live
-  // account. Paper and sim stay owner tools on this Mac. The user starts small (see
-  // customerSizing) and raises the size in their own `.env`.
+  // account. Paper and sim stay owner tools on this Mac. The size scales with the account (see
+  // customerSizing) and the user can set it smaller in their own `.env`.
   env[AGENT_PROFILE_ENV_KEY] = AGENT_PROFILES.live.name;
   return env;
 }

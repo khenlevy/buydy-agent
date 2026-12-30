@@ -65,29 +65,37 @@ export function agentTradingSettings(profile) {
   return AGENT_TRADING_SETTINGS[name];
 }
 
-/**
- * A public install trades the user's own money, so it starts small. These keys are the size the
- * user chooses in their `.env`; unset keys take the starting value. The profile's own value stays
- * the ceiling, so a `.env` can raise the size up to it and never past it.
- */
-export const CUSTOMER_START_SIZING = Object.freeze({
-  AGENT_RISK_MAX_NOTIONAL_USD: "1000",
-  AGENT_RISK_MAX_DAILY_LOSS_USD: "100",
-  AGENT_RISK_MAX_OPEN_POSITIONS: "5",
-});
+/** Daily loss stop of a public install, in percent of the day-start equity. Its own ceiling. */
+export const CUSTOMER_MAX_DAILY_LOSS_PCT = "3";
+
+/** The value the user asked for in `.env`, held to the ceiling; the ceiling when unset or invalid. */
+function withinCeiling(raw, ceiling) {
+  const asked = Number(String(raw ?? "").trim());
+  return String(asked > 0 ? Math.min(asked, Number(ceiling)) : Number(ceiling));
+}
 
 /**
+ * The size of a public install. It scales with the account, as the profile's percent limits do
+ * (tranche, position weight, cash reserve), so the agent can stay invested enough to outperform
+ * an index. The user can set a smaller size in `.env`, never a larger one.
+ *
+ * The daily loss stop is a percent, because one USD amount cannot fit every account. A USD stop
+ * applies too when the user sets one.
+ *
  * @param {Record<string, string|undefined>} fileEnv the user's `.env`
  * @param {Record<string, string>} profileSettings `agentTradingSettings(profile)`
  * @returns {Record<string, string>}
  */
 export function customerSizing(fileEnv, profileSettings) {
-  const out = {};
-  for (const [key, start] of Object.entries(CUSTOMER_START_SIZING)) {
-    const ceiling = Number(profileSettings[key]);
-    const asked = Number(String(fileEnv?.[key] ?? "").trim());
-    const chosen = Number.isFinite(asked) && asked > 0 ? asked : Number(start);
-    out[key] = String(Number.isFinite(ceiling) && ceiling > 0 ? Math.min(chosen, ceiling) : chosen);
-  }
-  return out;
+  const sized = (key) => withinCeiling(fileEnv?.[key], profileSettings[key]);
+  const usdStop = Number(String(fileEnv?.AGENT_RISK_MAX_DAILY_LOSS_USD ?? "").trim());
+  return {
+    AGENT_RISK_MAX_NOTIONAL_USD: sized("AGENT_RISK_MAX_NOTIONAL_USD"),
+    AGENT_RISK_MAX_OPEN_POSITIONS: sized("AGENT_RISK_MAX_OPEN_POSITIONS"),
+    AGENT_RISK_MAX_DAILY_LOSS_PCT: withinCeiling(
+      fileEnv?.AGENT_RISK_MAX_DAILY_LOSS_PCT,
+      CUSTOMER_MAX_DAILY_LOSS_PCT
+    ),
+    AGENT_RISK_MAX_DAILY_LOSS_USD: usdStop > 0 ? sized("AGENT_RISK_MAX_DAILY_LOSS_USD") : "0",
+  };
 }

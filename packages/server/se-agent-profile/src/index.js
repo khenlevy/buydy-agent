@@ -54,7 +54,7 @@ export {
 } from "./customerInstallPaths.js";
 export {
   AGENT_TRADING_SETTINGS,
-  CUSTOMER_START_SIZING,
+  CUSTOMER_MAX_DAILY_LOSS_PCT,
   agentTradingSettings,
   customerSizing,
 } from "./agentTradingSettings.js";

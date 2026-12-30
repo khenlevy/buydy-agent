@@ -110,6 +110,10 @@ export function clampUserRiskLimitsToCeiling(userLimits = {}, platformCeiling = 
       Number(ceiling.maxDailyLossUsd) > 0 || Number(user.maxDailyLossUsd) > 0
         ? minPositive(user.maxDailyLossUsd, ceiling.maxDailyLossUsd)
         : 0,
+    maxDailyLossPct:
+      Number(ceiling.maxDailyLossPct) > 0 || Number(user.maxDailyLossPct) > 0
+        ? minPositive(user.maxDailyLossPct, ceiling.maxDailyLossPct)
+        : 0,
     maxDrawdownPct:
       Number(ceiling.maxDrawdownPct) > 0 || Number(user.maxDrawdownPct) > 0
         ? minPositive(user.maxDrawdownPct, ceiling.maxDrawdownPct)

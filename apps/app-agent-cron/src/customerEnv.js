@@ -58,7 +58,7 @@ export function hydrateCustomerEnv(env = process.env) {
   for (const [key, value] of Object.entries(settings)) {
     env[key] = value;
   }
-  // The user's own size: small by default, raised in `.env`, never past the profile's ceiling.
+  // The size scales with the account; a `.env` can lower it, never raise it past the ceiling.
   Object.assign(env, customerSizing(fileEnv, settings));
   if (launch.profile) Object.assign(env, launch.runtimeEnv);
   applyProfileOwnerScope(launch);

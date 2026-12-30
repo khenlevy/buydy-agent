@@ -23,6 +23,16 @@ function dailyLossUsdOf(equity, dayStart) {
     : 0;
 }
 
+/** The USD limit and the percent-of-day-start limit; either one set and reached halts new buys. */
+function dailyLossReached(dailyLossUsd, dayStart, limits) {
+  if (limits.maxDailyLossUsd > 0 && dailyLossUsd >= limits.maxDailyLossUsd) return true;
+  return (
+    limits.maxDailyLossPct > 0 &&
+    dayStart > 0 &&
+    (dailyLossUsd / dayStart) * 100 >= limits.maxDailyLossPct
+  );
+}
+
 /**
  * Effective deploy cap and whether the configured cap (not the cash floor) binds.
  * The reported halt reason is `max_deployed` only when the configured cap is tighter.
@@ -61,12 +71,13 @@ export function evaluatePortfolioHalt(snapshot = {}, limits = {}) {
   const positionCount = Number(snapshot.positionCount) || 0;
   const deployedPct = Number(snapshot.deployedPct);
   const drawdownPct = drawdownPctOf(equity, Number(snapshot.peakEquityUsd));
-  const dailyLossUsd = dailyLossUsdOf(equity, Number(snapshot.dayStartEquityUsd));
+  const dayStart = Number(snapshot.dayStartEquityUsd);
+  const dailyLossUsd = dailyLossUsdOf(equity, dayStart);
 
   if (merged.maxDrawdownPct > 0 && drawdownPct >= merged.maxDrawdownPct) {
     return halt("drawdown", drawdownPct, dailyLossUsd);
   }
-  if (merged.maxDailyLossUsd > 0 && dailyLossUsd >= merged.maxDailyLossUsd) {
+  if (dailyLossReached(dailyLossUsd, dayStart, merged)) {
     return halt("daily_loss", drawdownPct, dailyLossUsd, utcDayEndIso());
   }
   if (merged.maxOpenPositions > 0 && positionCount >= merged.maxOpenPositions) {

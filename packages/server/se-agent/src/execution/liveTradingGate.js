@@ -75,7 +75,8 @@ function bybitModeChecks(env, mode, reasons) {
 function brakeChecks(env, reasons) {
   const limits = resolveRiskLimitsFromEnv(env);
   if (!(limits.maxOpenPositions > 0)) reasons.push("brake_max_open_positions_unset");
-  if (!(limits.maxDailyLossUsd > 0)) reasons.push("brake_max_daily_loss_unset");
+  if (!(limits.maxDailyLossUsd > 0 || limits.maxDailyLossPct > 0))
+    reasons.push("brake_max_daily_loss_unset");
   if (!(limits.maxDrawdownPct > 0)) reasons.push("brake_max_drawdown_unset");
   if (limits.requireStopLoss !== true) reasons.push("brake_require_stop_loss_off");
   return limits;

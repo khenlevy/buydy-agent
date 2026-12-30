@@ -60,6 +60,14 @@ describe("live trading gate", () => {
     assert.deepEqual(drop("AGENT_RISK_MAX_OPEN_POSITIONS", "0").reasons, [
       "brake_max_open_positions_unset",
     ]);
+    assert.equal(
+      evaluateLiveTradingGate({
+        ...ARMED_LIVE,
+        AGENT_RISK_MAX_DAILY_LOSS_USD: "0",
+        AGENT_RISK_MAX_DAILY_LOSS_PCT: "3",
+      }).armed,
+      true
+    );
     assert.deepEqual(drop("AGENT_RISK_MAX_DAILY_LOSS_USD", "").reasons, [
       "brake_max_daily_loss_unset",
     ]);

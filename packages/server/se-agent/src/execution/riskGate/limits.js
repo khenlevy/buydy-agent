@@ -15,6 +15,8 @@ export const DEFAULT_LIMITS = Object.freeze({
   firstAddPct: 5,
   maxOpenPositions: 0,
   maxDailyLossUsd: 0,
+  /** Percent of the day-start equity. Works beside the USD limit; the first one reached halts. */
+  maxDailyLossPct: 0,
   maxDrawdownPct: 0,
   allowedSides: Object.freeze(["BUY", "SELL"]),
   allowedOrderTypes: Object.freeze(["LMT"]),
@@ -67,6 +69,11 @@ const NUMERIC_ENV_LIMITS = Object.freeze([
     key: "maxDailyLossUsd",
     env: "AGENT_RISK_MAX_DAILY_LOSS_USD",
     valid: positive,
+  },
+  {
+    key: "maxDailyLossPct",
+    env: "AGENT_RISK_MAX_DAILY_LOSS_PCT",
+    valid: (n) => n > 0 && n <= 100,
   },
   {
     key: "maxDrawdownPct",

@@ -45,6 +45,7 @@ describe("resolveRiskLimitsFromEnv characterization", () => {
       firstAddPct: 5,
       maxOpenPositions: 0,
       maxDailyLossUsd: 0,
+      maxDailyLossPct: 0,
       maxDrawdownPct: 0,
       requireStopLoss: false,
       requireThesis: false,
@@ -84,7 +85,7 @@ describe("resolveRiskLimitsFromEnv characterization", () => {
         trailingExit: "shadow",
       },
     });
-    assert.deepEqual(Object.keys(limits).slice(0, 12), [
+    assert.deepEqual(Object.keys(limits).slice(0, 13), [
       "maxNotionalUsd",
       "maxPositionWeightPct",
       "maxLimitPriceSlippagePct",
@@ -93,6 +94,7 @@ describe("resolveRiskLimitsFromEnv characterization", () => {
       "firstAddPct",
       "maxOpenPositions",
       "maxDailyLossUsd",
+      "maxDailyLossPct",
       "maxDrawdownPct",
       "requireStopLoss",
       "requireThesis",
@@ -157,6 +159,13 @@ describe("evaluatePortfolioHalt characterization", () => {
       { maxDrawdownPct: 25, maxDailyLossUsd: 10 }
     );
     assert.equal(daily.reason, "daily_loss");
+    const day = (equityUsd) =>
+      evaluatePortfolioHalt(
+        { equityUsd, peakEquityUsd: 20_000, dayStartEquityUsd: 20_000 },
+        { maxDailyLossPct: 3 }
+      ).reason;
+    assert.equal(day(19_401), "none");
+    assert.equal(day(19_400), "daily_loss");
     assert.match(daily.until, /T00:00:00\.000Z$/);
     assert.equal(
       evaluatePortfolioHalt({ positionCount: 3 }, { maxOpenPositions: 3 }).reason,
