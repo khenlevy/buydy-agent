@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import logger from "@buydy/se-logger";
+import { classifyListeners, readListeningSockets } from "../shared/listeningSockets.js";
 import {
   isPersistedTimeActive,
   persistIbkrPenaltyBox,
@@ -9,19 +10,17 @@ import { buildIbkrGatewayLoginUrl, normalizeGatewayUrl } from "./gatewayConfig.j
 import { EMPTY_JSON_POST, fetchIbkrGatewayJson } from "./gatewayJson.js";
 import { checkJavaRuntime } from "./javaRuntime.js";
 
-/** `lsof` LISTEN lines on `port` (header and macOS ControlCenter rows dropped); [] when none. */
+/** Listener rows on `port`; [] when none, or when the system tool cannot tell. */
 function listLoopbackListeners(port) {
   try {
-    const out = execFileSync("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN"], {
-      encoding: "utf8",
-      timeout: 3000,
+    return classifyListeners(readListeningSockets(port), port).listeners;
+  } catch (error) {
+    logger.warn("[ibkr:gateway] could not read listening ports", {
+      action: "gatewayListenerReadFailed",
+      reason: "socket_check_unavailable",
+      port,
+      error: error?.message || String(error),
     });
-    return out
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l && !l.startsWith("COMMAND") && !l.startsWith("ControlCe"));
-  } catch {
-    // lsof exits non-zero when nothing listens on the port.
     return [];
   }
 }

@@ -2,6 +2,8 @@
 
 Trades your own IBKR live account, with real money, from your Mac or Windows PC.
 
+It is not trying to beat the market. The goal is to outperform the major indexes overall, through opportunities backed by Buydy platform data. That is a goal, not a guarantee, and you can lose money.
+
 ## Install
 
 One line installs everything the agent needs (Node.js, Ollama and its model), the agent itself, and starts it at login.
@@ -18,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/khenlevy/buydy-agent/main/install.s
 irm https://raw.githubusercontent.com/khenlevy/buydy-agent/main/install.ps1 | iex
 ```
 
-The installer downloads a prebuilt release, checks its checksum, and installs it in `~/.buydy-agent`. Run it again at any time; it skips what is there and keeps your settings.
+The installer downloads a prebuilt release, checks its checksum, and installs it in `~/.buydy-agent` (Windows: `%LOCALAPPDATA%\buydy-agent`). Run it again at any time; it skips what is there and keeps your settings.
 
 ## Set up
 
@@ -33,9 +35,9 @@ Updates are automatic: the agent checks for a new release every minute and appli
 
 ## Start small
 
-The agent places real orders. It starts with a small size, set in `~/.buydy-agent/data/.env`:
+The agent places real orders. It starts with a small size, set in `~/.buydy-agent/data/.env` (Windows: `%LOCALAPPDATA%\buydy-agent\data\.env`):
 
-- `AGENT_RISK_MAX_NOTIONAL_USD=1000`: the most it holds in total.
+- `AGENT_RISK_MAX_NOTIONAL_USD=1000`: the most it spends on each buy. With 5 positions open, that can add up to $5,000 or more.
 - `AGENT_RISK_MAX_DAILY_LOSS_USD=100`: it stops buying for the day after this loss.
 - `AGENT_RISK_MAX_OPEN_POSITIONS=5`: the most positions at once.
 

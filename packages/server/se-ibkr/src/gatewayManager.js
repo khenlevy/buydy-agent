@@ -4,6 +4,7 @@
  *
  * - `gatewayConfig.js`      download URLs, locked loopback `conf.yaml`, login URL
  * - `vertxLoopbackPatch.js` Vert.x `0.0.0.0` → `127.0.0.1` bind patch
+ * - `zipArchive.js`       zip and jar reads on Mac and Windows
  * - `javaRuntime.js`        Java runtime discovery
  * - `loginTab.js`           browser login tab reuse/open decisions (never submits credentials)
  * - `gatewayJson.js`        loopback JSON fetch, test override, tickle parsing
@@ -14,7 +15,7 @@
  */
 export {
   IBKR_CLIENT_PORTAL_ZIP_URL,
-  MACOS_ARM64_JRE_TAR_URL,
+  portableJreDownload,
   ibkrGatewayCorsOriginPattern,
   buildLockedIbkrGatewayConfYaml,
   buildIbkrGatewayLoginUrl,

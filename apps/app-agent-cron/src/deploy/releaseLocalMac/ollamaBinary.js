@@ -5,24 +5,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import logger from "@buydy/se-logger";
+import { resolveOllamaBinaryPath } from "@buydy/se-ollama";
 
 const OLLAMA_DARWIN_DOWNLOAD_URL =
   "https://github.com/ollama/ollama/releases/latest/download/ollama-darwin.tgz";
 
-function resolveBinaryPath(binName) {
-  const candidates = [
-    `/opt/homebrew/bin/${binName}`,
-    path.join(os.homedir(), ".local", "bin", binName),
-    `/usr/local/bin/${binName}`,
-    `/usr/bin/${binName}`,
-  ];
-  const found = candidates.find((candidate) => fs.existsSync(candidate));
-  if (found) return found;
-  try {
-    return execFileSync("which", [binName], { encoding: "utf8" }).trim();
-  } catch {
-    return null;
-  }
+function resolveBrewPath() {
+  return (
+    ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"].find((bin) => fs.existsSync(bin)) || null
+  );
 }
 
 function installOllamaStandaloneBinary() {
@@ -39,8 +30,12 @@ function installOllamaStandaloneBinary() {
   });
 
   try {
-    execFileSync("curl", ["-fL", "-o", tmpTar, downloadUrl], { stdio: "inherit" });
-    execFileSync("tar", ["-xzf", tmpTar, "-C", targetDir], { stdio: "inherit" });
+    execFileSync("curl", ["-fL", "-o", tmpTar, downloadUrl], {
+      stdio: "inherit",
+    });
+    execFileSync("tar", ["-xzf", tmpTar, "-C", targetDir], {
+      stdio: "inherit",
+    });
     const binPath = path.join(targetDir, "ollama");
     if (fs.existsSync(binPath)) {
       fs.chmodSync(binPath, 0o755);
@@ -59,7 +54,7 @@ function tryBrewInstallOllama(brewPath) {
   try {
     logger.business("[release:agent] attempting ollama install via Homebrew");
     execFileSync(brewPath, ["install", "ollama"], { stdio: "inherit" });
-    return resolveBinaryPath("ollama");
+    return resolveOllamaBinaryPath();
   } catch (brewErr) {
     logger.business(
       "[release:agent] Homebrew install unavailable (e.g. Xcode license), falling back to standalone binary",
@@ -71,10 +66,14 @@ function tryBrewInstallOllama(brewPath) {
 
 /** Path of an installed ollama binary, installing it first when none is found. */
 export function ensureOllamaInstalled() {
-  const existing = resolveBinaryPath("ollama");
+  const existing = resolveOllamaBinaryPath();
   if (existing) return existing;
+  // The builds below are for macOS. On Windows the installer puts Ollama in place.
+  if (process.platform !== "darwin") {
+    throw new Error("Ollama is not installed. Run the Buydy agent installer again.");
+  }
 
-  const brewPath = resolveBinaryPath("brew");
+  const brewPath = resolveBrewPath();
   const installed = brewPath ? tryBrewInstallOllama(brewPath) : null;
   return installed || installOllamaStandaloneBinary();
 }

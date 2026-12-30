@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+const JAVA_BIN = process.platform === "win32" ? "java.exe" : "java";
+
 function findLocalBundledJava(installDir) {
   if (!installDir) return null;
   const jreDir = path.join(installDir, "jre");
@@ -9,7 +11,7 @@ function findLocalBundledJava(installDir) {
   for (const entry of fs.readdirSync(jreDir)) {
     const candidateMac = path.join(jreDir, entry, "Contents", "Home", "bin", "java");
     if (fs.existsSync(candidateMac)) return candidateMac;
-    const candidatePlain = path.join(jreDir, entry, "bin", "java");
+    const candidatePlain = path.join(jreDir, entry, "bin", JAVA_BIN);
     if (fs.existsSync(candidatePlain)) return candidatePlain;
   }
   return null;
@@ -38,6 +40,7 @@ function javaBinaryWorks(bin) {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       timeout: 4000,
+      windowsHide: true,
     });
     return true;
   } catch (err) {

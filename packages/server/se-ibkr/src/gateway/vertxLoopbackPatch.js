@@ -1,6 +1,7 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import logger from "@buydy/se-logger";
+import { readZipEntry } from "./zipArchive.js";
 
 const VERTX_TARGET_CLASSES = [
   "io/vertx/core/net/NetServerOptions.class",
@@ -25,7 +26,7 @@ export function patchVertxLoopbackBindClasses(installDir) {
 
   for (const relClassPath of VERTX_TARGET_CLASSES) {
     try {
-      const rawBuf = execFileSync("unzip", ["-p", vertxJar, relClassPath]);
+      const rawBuf = readZipEntry(vertxJar, relClassPath);
       const idx = rawBuf.indexOf(WILDCARD_HOST_CONSTANT);
       if (idx < 0) continue;
       const patched = Buffer.concat([
@@ -36,8 +37,14 @@ export function patchVertxLoopbackBindClasses(installDir) {
       const outPath = path.join(installDir, "root", relClassPath);
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, patched);
-    } catch {
-      // Ignore if class not found
+    } catch (error) {
+      // The start checks the real socket and stops a gateway that is not on loopback.
+      logger.warn("[ibkr:setup] could not patch a gateway class to loopback", {
+        action: "gatewayLoopbackPatchFailed",
+        reason: "class_patch_failed",
+        classPath: relClassPath,
+        error: error?.message || String(error),
+      });
     }
   }
 }

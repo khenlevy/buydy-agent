@@ -3,8 +3,25 @@ import { IBKR_DEFAULT_GATEWAY_URL, IBKR_GATEWAY_LOGIN_PATH } from "../config.js"
 export const IBKR_CLIENT_PORTAL_ZIP_URL =
   "https://download2.interactivebrokers.com/portal/clientportal.gw.zip";
 
-export const MACOS_ARM64_JRE_TAR_URL =
-  "https://api.adoptium.net/v3/binary/latest/21/ga/mac/aarch64/jre/hotspot/normal/eclipse";
+const TEMURIN_JRE_21 = "https://api.adoptium.net/v3/binary/latest/21/ga";
+const JRE_BUILD = "jre/hotspot/normal/eclipse";
+
+/** The portable Java for each system the agent runs on. The key is `<platform>-<arch>`. */
+const PORTABLE_JRE = Object.freeze({
+  "darwin-arm64": {
+    url: `${TEMURIN_JRE_21}/mac/aarch64/${JRE_BUILD}`,
+    file: "temurin-jre21.tar.gz",
+  },
+  "win32-x64": {
+    url: `${TEMURIN_JRE_21}/windows/x64/${JRE_BUILD}`,
+    file: "temurin-jre21.zip",
+  },
+});
+
+/** Portable Java download for this system, or null when there is none. */
+export function portableJreDownload(platform = process.platform, arch = process.arch) {
+  return PORTABLE_JRE[`${platform}-${arch}`] || null;
+}
 
 export const IBKR_DEFAULT_GATEWAY_PORT = 5055;
 

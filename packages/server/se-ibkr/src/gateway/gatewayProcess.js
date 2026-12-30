@@ -2,19 +2,26 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import logger from "@buydy/se-logger";
+import {
+  classifyListeners,
+  listenerPids,
+  readListeningSockets,
+} from "../shared/listeningSockets.js";
 import { sleepMs } from "../shared/sleepMs.js";
 import {
   IBKR_CLIENT_PORTAL_ZIP_URL,
   IBKR_DEFAULT_GATEWAY_PORT,
   IBKR_GATEWAY_KEYSTORE_PASSWORD,
-  MACOS_ARM64_JRE_TAR_URL,
   buildLockedIbkrGatewayConfYaml,
+  portableJreDownload,
 } from "./gatewayConfig.js";
 import { checkIbkrGatewayStatus } from "./gatewayStatus.js";
 import { checkJavaRuntime } from "./javaRuntime.js";
 import { patchVertxLoopbackBindClasses } from "./vertxLoopbackPatch.js";
+import { extractZip } from "./zipArchive.js";
 
-const START_WAIT_MS = 10_000;
+/** The first start on a slow PC takes longer than on a Mac. */
+const START_WAIT_MS = 30_000;
 const START_POLL_MS = 600;
 
 function downloadAndUnzipGateway(installDir, zipPath) {
@@ -25,28 +32,26 @@ function downloadAndUnzipGateway(installDir, zipPath) {
   execFileSync("curl", ["-fL", "-o", zipPath, IBKR_CLIENT_PORTAL_ZIP_URL], {
     stdio: "inherit",
   });
-  execFileSync("unzip", ["-q", "-o", zipPath, "-d", installDir], {
-    stdio: "inherit",
-  });
+  extractZip(zipPath, installDir);
 }
 
-function downloadPortableJre(installDir) {
+function downloadPortableJre(installDir, jre) {
   const jreDir = path.join(installDir, "jre");
   fs.mkdirSync(jreDir, { recursive: true });
-  const jreTarPath = path.join(installDir, "temurin-jre21.tar.gz");
+  const archivePath = path.join(installDir, jre.file);
   logger.business("[ibkr:setup] downloading portable Eclipse Temurin JRE 21", {
-    url: MACOS_ARM64_JRE_TAR_URL,
+    url: jre.url,
     jreDir,
   });
-  execFileSync("curl", ["-fL", "-o", jreTarPath, MACOS_ARM64_JRE_TAR_URL], {
+  execFileSync("curl", ["-fL", "-o", archivePath, jre.url], {
     stdio: "inherit",
   });
-  execFileSync("tar", ["-xzf", jreTarPath, "-C", jreDir], {
-    stdio: "inherit",
-  });
-  if (fs.existsSync(jreTarPath)) {
-    fs.unlinkSync(jreTarPath);
-  }
+  if (jre.file.endsWith(".zip")) extractZip(archivePath, jreDir);
+  else
+    execFileSync("tar", ["-xzf", archivePath, "-C", jreDir], {
+      stdio: "inherit",
+    });
+  fs.rmSync(archivePath, { force: true });
 }
 
 /**
@@ -67,8 +72,9 @@ export function setupIbkrGatewayFiles(options) {
   }
 
   let javaCheck = checkJavaRuntime({ installDir });
-  if (!javaCheck.ok && process.platform === "darwin") {
-    downloadPortableJre(installDir);
+  const jre = portableJreDownload();
+  if (!javaCheck.ok && jre) {
+    downloadPortableJre(installDir, jre);
     javaCheck = checkJavaRuntime({ installDir });
   }
 
@@ -89,6 +95,36 @@ export function setupIbkrGatewayFiles(options) {
   };
 }
 
+/** IBKR's own start script for this system. */
+function gatewayCommand() {
+  return process.platform === "win32"
+    ? { cmd: "cmd.exe", args: ["/d", "/c", "bin\\run.bat", "root\\conf.yaml"] }
+    : { cmd: "sh", args: ["bin/run.sh", "root/conf.yaml"] };
+}
+
+/** The environment with `javaBin`'s folder first on PATH. Windows spells the key `Path`. */
+function envWithJava(javaBin) {
+  const key = Object.keys(process.env).find((name) => name.toUpperCase() === "PATH") || "PATH";
+  const value = [path.dirname(javaBin), process.env[key]].filter(Boolean).join(path.delimiter);
+  return { ...process.env, [key]: value };
+}
+
+/** A gateway reachable from the network is stopped at once: the agent is loopback only. */
+function assertGatewayOnLoopback() {
+  const port = IBKR_DEFAULT_GATEWAY_PORT;
+  const { exposed } = classifyListeners(readListeningSockets(port), port);
+  if (!exposed.length) return;
+  stopIbkrGatewayProcess({ port });
+  logger.error("[ibkr:gateway] stopped: the gateway was reachable from the network", {
+    action: "gatewayStoppedNotLoopback",
+    reason: "gateway_not_loopback",
+    port,
+  });
+  const err = new Error("The IBKR gateway was not limited to this computer, so it was stopped.");
+  err.code = "WILDCARD_PORT_EXPOSURE";
+  throw err;
+}
+
 /**
  * Starts the local IBKR Client Portal Gateway in the background.
  *
@@ -107,21 +143,23 @@ export async function startIbkrGatewayProcess(options) {
   const outFd = fs.openSync(path.join(logDir, "ibkr-gateway.stdout.log"), "a");
   const errFd = fs.openSync(path.join(logDir, "ibkr-gateway.stderr.log"), "a");
 
-  const child = spawn("sh", ["bin/run.sh", "root/conf.yaml"], {
+  const { cmd, args } = gatewayCommand();
+  const child = spawn(cmd, args, {
     cwd: installDir,
     detached: true,
     stdio: ["ignore", outFd, errFd],
-    env: {
-      ...process.env,
-      PATH: `${path.dirname(javaCheck.javaBin)}:${process.env.PATH || ""}`,
-    },
+    env: envWithJava(javaCheck.javaBin),
+    windowsHide: true,
   });
   child.unref();
 
   const started = Date.now();
   while (Date.now() - started < START_WAIT_MS) {
     const status = await checkIbkrGatewayStatus({ installDir });
-    if (status.running) return { ...status, setup };
+    if (status.running) {
+      assertGatewayOnLoopback();
+      return { ...status, setup };
+    }
     await sleepMs(START_POLL_MS);
   }
 
@@ -160,25 +198,13 @@ export async function ensureIbkrGatewayProcessRunning(options = {}) {
 export function stopIbkrGatewayProcess(options = {}) {
   const port = Number(options.port) || IBKR_DEFAULT_GATEWAY_PORT;
   const killedPids = [];
-  try {
-    const out = execFileSync("lsof", ["-ti", `TCP:${port}`, "-sTCP:LISTEN"], {
-      encoding: "utf8",
-      timeout: 3000,
-    });
-    const pids = out
-      .split("\n")
-      .map((s) => Number(s.trim()))
-      .filter((n) => Number.isFinite(n) && n > 0);
-    for (const pid of pids) {
-      try {
-        process.kill(pid, "SIGTERM");
-        killedPids.push(pid);
-      } catch {
-        // Process already exited between lsof and kill.
-      }
+  for (const pid of listenerPids(classifyListeners(readListeningSockets(port), port).listeners)) {
+    try {
+      process.kill(pid, "SIGTERM");
+      killedPids.push(pid);
+    } catch {
+      // Process already exited between the read and the kill.
     }
-  } catch {
-    // No listener on port
   }
   return { stopped: true, port, killedPids };
 }

@@ -75,17 +75,25 @@ export async function checkOllamaHealth(options = {}) {
 }
 
 export function resolveOllamaBinaryPath() {
-  const candidates = [
-    "/opt/homebrew/bin/ollama",
-    path.join(os.homedir(), ".local", "bin", "ollama"),
-    "/usr/local/bin/ollama",
-    "/usr/bin/ollama",
-  ];
+  const windows = process.platform === "win32";
+  const candidates = windows
+    ? [path.join(process.env.LOCALAPPDATA || "", "Programs", "Ollama", "ollama.exe")]
+    : [
+        "/opt/homebrew/bin/ollama",
+        path.join(os.homedir(), ".local", "bin", "ollama"),
+        "/usr/local/bin/ollama",
+        "/usr/bin/ollama",
+      ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
   }
   try {
-    return execFileSync("which", ["ollama"], { encoding: "utf8" }).trim();
+    // `where` prints every match, one per line.
+    return execFileSync(windows ? "where" : "which", ["ollama"], {
+      encoding: "utf8",
+    })
+      .split(/\r?\n/)[0]
+      .trim();
   } catch {
     return null;
   }
@@ -130,6 +138,7 @@ export async function ensureOllamaReady(options = {}) {
     const child = spawn(ollamaBin, ["serve"], {
       detached: true,
       stdio: "ignore",
+      windowsHide: true,
       env: {
         ...process.env,
         OLLAMA_HOST: bindHostPort,

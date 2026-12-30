@@ -9,6 +9,11 @@ export {
   isIbkrPaperAccountId,
   resolveIbkrConfig,
 } from "./config.js";
+export {
+  classifyListeners,
+  netstatListenLines,
+  readListeningSockets,
+} from "./shared/listeningSockets.js";
 export { isLoopbackHostname, ibkrLoopbackFetch } from "./loopbackFetch.js";
 export { buildIbkrOrderPayload, createIbkrBrokerAdapter } from "./createIbkrBrokerAdapter.js";
 export {

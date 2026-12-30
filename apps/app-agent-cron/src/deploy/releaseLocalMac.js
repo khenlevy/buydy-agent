@@ -11,10 +11,7 @@ export {
   unloadLaunchAgent,
 } from "./releaseLocalMac/launchctl.js";
 export { ensureOllamaLaunchAgent, stopOllamaDaemon } from "./releaseLocalMac/ollamaDaemon.js";
-export {
-  classifyLsofListeners,
-  verifyLocalLoopbackSocketBindings,
-} from "./releaseLocalMac/loopbackSockets.js";
+export { verifyLocalLoopbackSocketBindings } from "./releaseLocalMac/loopbackSockets.js";
 export {
   traderLaunchAgentPlistPath,
   writeTraderLaunchAgentPlist,
