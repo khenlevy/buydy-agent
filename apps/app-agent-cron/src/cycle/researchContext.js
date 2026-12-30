@@ -213,6 +213,7 @@ async function beginPassInto(state, { researchStore, canTrade, applySeat }) {
     filledExchanges: state.filledExchanges,
     buysToday: state.buyDay.buys?.length || 0,
     deployedPct: state.promptBudget?.deployedPct ?? null,
+    maxDeployedPct: state.promptBudget?.maxDeployedPct ?? null,
   });
   if (begun?.case) {
     await attachLateDisclosures(state, researchStore, begun);

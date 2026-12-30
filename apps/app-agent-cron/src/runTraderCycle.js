@@ -132,6 +132,7 @@ function delayAfterPass(result, state) {
     filledExchanges: state.filledExchanges,
     buysToday: state.buyDay.buys?.length || 0,
     deployedPct: state.promptBudget?.deployedPct ?? null,
+    maxDeployedPct: state.promptBudget?.maxDeployedPct ?? null,
   });
 }
 

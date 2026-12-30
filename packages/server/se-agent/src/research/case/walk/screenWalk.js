@@ -26,12 +26,14 @@ import {
 import { docExchange, stagedClosedIndexSymbols } from "./stagedIndex.js";
 
 const MAX_BUYS_PER_DAY = 12;
-const MAX_DEPLOYED_PCT = 86.25;
+/** Used when the caller has no budget to read the cap from. */
+const DEFAULT_MAX_DEPLOYED_PCT = 86.25;
 
 /** No new buy names once the day's buys or the deployed share hit their caps. */
 export function buyDiscoveryClosed(options = {}) {
   return (
-    Number(options.buysToday) >= MAX_BUYS_PER_DAY || Number(options.deployedPct) >= MAX_DEPLOYED_PCT
+    Number(options.buysToday) >= MAX_BUYS_PER_DAY ||
+    Number(options.deployedPct) >= (Number(options.maxDeployedPct) || DEFAULT_MAX_DEPLOYED_PCT)
   );
 }
 
@@ -178,7 +180,7 @@ function hasTriageLists(screen) {
  * @param {object|string[]|null} screenOrSymbols
  * @param {Date} [now]
  * @param {object|null} [earningsBySymbol]
- * @param {{ exclude?: Iterable<string>, holdings?: object[], equityUsd?: number|null, filledExchanges?: Iterable<string>, buysToday?: number, deployedPct?: number }} [options]
+ * @param {{ exclude?: Iterable<string>, holdings?: object[], equityUsd?: number|null, filledExchanges?: Iterable<string>, buysToday?: number, deployedPct?: number, maxDeployedPct?: number }} [options]
  * @returns {string[]}
  */
 function withoutLondonIob(symbols) {
@@ -207,6 +209,7 @@ export function screenWalkSymbols(
     filledExchanges: options.filledExchanges,
     buysToday: options.buysToday,
     deployedPct: options.deployedPct,
+    maxDeployedPct: options.maxDeployedPct,
   });
   if (stratified) return withoutLondonIob(stratified);
   if (hasTriageLists(screen))

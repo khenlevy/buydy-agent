@@ -22,6 +22,12 @@ irm https://raw.githubusercontent.com/khenlevy/buydy-agent/main/install.ps1 | ie
 
 The installer downloads a prebuilt release, checks its checksum, and installs it in `~/.buydy-agent` (Windows: `%LOCALAPPDATA%\buydy-agent`). Run it again at any time; it skips what is there and keeps your settings.
 
+## Your IBKR account
+
+- Open a brand new IBKR Pro account for the agent and start with a small amount you can afford to lose. Choose a cash account, so the agent can only spend money you put in.
+- It is your account. Buydy cannot sign in to it, trade from its servers, or withdraw money. The agent on your computer only places buy and sell orders on your behalf.
+- IBKR may ask how you use its API. If you run the agent alone, the true answers are: orders are generated and submitted by an automated system, the software is Buydy Agent, and an individual manages it.
+
 ## Set up
 
 The agent page opens by itself:
@@ -38,7 +44,7 @@ Updates are automatic: the agent checks for a new release every minute and appli
 The agent places real orders, and its size scales with your account:
 
 - Each buy is up to 5% of the account, and one name is up to 10%.
-- It holds up to 40 positions and keeps about 14% in cash, so up to about 86% can be invested.
+- It holds up to 40 positions and can invest all available cash. About 1% stays for fees and currency conversion.
 - It stops buying for the day after a 3% loss, and stops buying after an 8% fall from the account's peak.
 - Every buy needs a stop-loss.
 
@@ -46,6 +52,7 @@ To start smaller, add any of these to `~/.buydy-agent/data/.env` (Windows: `%LOC
 
 - `AGENT_RISK_MAX_NOTIONAL_USD=1000`: the most it spends on each buy.
 - `AGENT_RISK_MAX_OPEN_POSITIONS=5`: the most positions at once.
+- `AGENT_RISK_MAX_DEPLOYED_PCT=50`: the most of the account it invests, in percent.
 - `AGENT_RISK_MAX_DAILY_LOSS_USD=100`: it stops buying for the day after this loss.
 
 These can lower the limits above, not raise them. Pause in the menu stops new trades at any time.

@@ -119,6 +119,7 @@ export function renderSetup({ menu, settings }) {
   return `<div class="st-card">
     <h2>Set up</h2>
     ${steps.join("\n    ")}
+    <p style="color:#8b98aa;font-size:13px;margin:8px 0 0">Use a new IBKR account with a small amount first. It stays your account: Buydy cannot sign in to it or withdraw money.</p>
     <p style="color:#8b98aa;font-size:13px;margin:8px 0 0">The trader starts by itself when both are done. Then sign in to IBKR with Broker Login.</p>
   </div>
   `;

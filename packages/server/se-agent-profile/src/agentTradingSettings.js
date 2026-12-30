@@ -68,6 +68,13 @@ export function agentTradingSettings(profile) {
 /** Daily loss stop of a public install, in percent of the day-start equity. Its own ceiling. */
 export const CUSTOMER_MAX_DAILY_LOSS_PCT = "3";
 
+/**
+ * A public install invests all available cash. The last 1% covers fees and currency conversion,
+ * so an order never needs borrowed money.
+ */
+const CUSTOMER_MAX_DEPLOYED_PCT = "99";
+const CUSTOMER_RESERVED_CASH_PCT = "1";
+
 /** The value the user asked for in `.env`, held to the ceiling; the ceiling when unset or invalid. */
 function withinCeiling(raw, ceiling) {
   const asked = Number(String(raw ?? "").trim());
@@ -76,7 +83,7 @@ function withinCeiling(raw, ceiling) {
 
 /**
  * The size of a public install. It scales with the account, as the profile's percent limits do
- * (tranche, position weight, cash reserve), so the agent can stay invested enough to outperform
+ * (tranche, position weight), so the agent can stay invested enough to outperform
  * an index. The user can set a smaller size in `.env`, never a larger one.
  *
  * The daily loss stop is a percent, because one USD amount cannot fit every account. A USD stop
@@ -92,6 +99,11 @@ export function customerSizing(fileEnv, profileSettings) {
   return {
     AGENT_RISK_MAX_NOTIONAL_USD: sized("AGENT_RISK_MAX_NOTIONAL_USD"),
     AGENT_RISK_MAX_OPEN_POSITIONS: sized("AGENT_RISK_MAX_OPEN_POSITIONS"),
+    AGENT_RISK_RESERVED_CASH_PCT: CUSTOMER_RESERVED_CASH_PCT,
+    AGENT_RISK_MAX_DEPLOYED_PCT: withinCeiling(
+      fileEnv?.AGENT_RISK_MAX_DEPLOYED_PCT,
+      CUSTOMER_MAX_DEPLOYED_PCT
+    ),
     AGENT_RISK_MAX_DAILY_LOSS_PCT: withinCeiling(
       fileEnv?.AGENT_RISK_MAX_DAILY_LOSS_PCT,
       CUSTOMER_MAX_DAILY_LOSS_PCT

@@ -10,6 +10,7 @@ export function walkOptionsFrom(options) {
     filledExchanges: options?.filledExchanges,
     buysToday: options?.buysToday,
     deployedPct: options?.deployedPct,
+    maxDeployedPct: options?.maxDeployedPct,
   };
 }
 
@@ -32,6 +33,7 @@ export async function suggestedSymbol(store, now, exclude, slotExclude = [], wal
     filledExchanges: walkOptions.filledExchanges,
     buysToday: walkOptions.buysToday,
     deployedPct: walkOptions.deployedPct,
+    maxDeployedPct: walkOptions.maxDeployedPct,
   });
   return (
     walk.find(

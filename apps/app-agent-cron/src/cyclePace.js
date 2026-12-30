@@ -1,13 +1,14 @@
 export const BURST_CYCLE_DELAY_MS = 250;
 export const IDLE_CYCLE_DELAY_MS = 5_000;
 const DAILY_BUY_CAP = 12;
-const DEPLOYED_CAP_PCT = 86.25;
+/** Used when the pass has no budget to read the cap from. */
+const DEFAULT_DEPLOYED_CAP_PCT = 86.25;
 
 /**
  * Gap before the next research turn.
  * 250ms only while a stock exchange is open, a case is still open, and that
- * exchange still has its daily buy. A full slot, the 12-buy day, or 86.25% deployed
- * capital waits the usual 5 seconds.
+ * exchange still has its daily buy. A full slot, the 12-buy day, or a book at its
+ * deployed cap waits the usual 5 seconds.
  *
  * @param {{
  *   marketOpen?: boolean,
@@ -16,12 +17,14 @@ const DEPLOYED_CAP_PCT = 86.25;
  *   filledExchanges?: Set<string>|string[],
  *   buysToday?: number,
  *   deployedPct?: number|null,
+ *   maxDeployedPct?: number|null,
  * }} input
  */
 export function nextCycleDelayMs(input = {}) {
   if (!input.marketOpen || !input.caseOpen) return IDLE_CYCLE_DELAY_MS;
   if (Number(input.buysToday) >= DAILY_BUY_CAP) return IDLE_CYCLE_DELAY_MS;
-  if (Number(input.deployedPct) >= DEPLOYED_CAP_PCT) return IDLE_CYCLE_DELAY_MS;
+  if (Number(input.deployedPct) >= (Number(input.maxDeployedPct) || DEFAULT_DEPLOYED_CAP_PCT))
+    return IDLE_CYCLE_DELAY_MS;
   const filled =
     input.filledExchanges instanceof Set
       ? input.filledExchanges
