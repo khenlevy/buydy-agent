@@ -4,6 +4,8 @@ Trades your own IBKR live account, with real money, from your own computer.
 
 It is not trying to beat the market. The goal is to outperform the major indexes overall, through opportunities backed by Buydy platform data. That is a goal, not a guarantee, and you can lose money.
 
+The agent is in early access and free today. We plan to charge for it in the future, and no price or date is set. Buydy's research tools stay free.
+
 ## Install
 
 One line installs everything the agent needs (Node.js, Ollama and its model), the agent itself, and starts it at login.
