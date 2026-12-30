@@ -3,7 +3,16 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AGENT_MENU_ITEM, pauseAgent, readControl, resumeAgent } from "@buydy/se-agent";
+import {
+  AGENT_MENU_ITEM,
+  agentMenuItems,
+  pauseAgent,
+  readControl,
+  resumeAgent,
+} from "@buydy/se-agent";
+import { resolveAgentProfile } from "@buydy/se-agent-profile";
+import { readUpdateStatus } from "@buydy/se-agent-update";
+import logger from "@buydy/se-logger";
 
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
 
@@ -93,6 +102,49 @@ export function buildTrayMenu(items) {
 
 const MENU_REFRESH_MS = 10_000;
 
+/**
+ * Items the tray keeps while the agent page is down (a restart, an update, a failed start): the
+ * Buydy item with its dot orange or red, Start or Pause, and Quit.
+ */
+const WORKERLESS_ITEMS = new Set([
+  AGENT_MENU_ITEM.buydyLogin,
+  AGENT_MENU_ITEM.startPause,
+  AGENT_MENU_ITEM.quit,
+]);
+
+/**
+ * The agent menu from the local agent server's `/api/menu`. While it does not answer, the tray
+ * keeps a local menu, so the icon is up for as long as the agent process runs.
+ *
+ * @param {number} port the agent page's loopback port
+ */
+export async function readTrayMenu(port, fetchFn = fetch) {
+  try {
+    const res = await fetchFn(`http://127.0.0.1:${port}/api/menu`);
+    if (res.ok) return (await res.json()).items;
+  } catch {
+    // The agent page is restarting. The local menu below stands in until it answers.
+  }
+  let profileName = null;
+  try {
+    profileName = resolveAgentProfile(process.env).name;
+  } catch {
+    // Without a profile the menu still shows the agent as not running; the name is not shown then.
+  }
+  return agentMenuItems({
+    control: readControl(),
+    profileName,
+    updateState: readUpdateStatus().state,
+    running: false,
+    buydyConnected: true,
+    brokerLoggedIn: false,
+  })
+    .filter((item) => WORKERLESS_ITEMS.has(item.id))
+    .map((item) =>
+      item.id === AGENT_MENU_ITEM.buydyLogin ? { ...item, label: "Buydy Agent" } : item
+    );
+}
+
 function clickedItem(action, items) {
   const clicked = action?.item || {};
   return (
@@ -151,15 +203,23 @@ export async function startTray(options) {
     });
     const timer = setInterval(refresh, MENU_REFRESH_MS);
     timer.unref?.();
-    return {
+    let stopped = false;
+    const handle = {
       started: true,
       pid: tray.process?.pid || null,
       update: refresh,
       stop() {
+        stopped = true;
         clearInterval(timer);
         tray.kill(false);
       },
     };
+    // The menu-bar helper is its own process. When it dies, say so, so the owner can bring it back.
+    tray.process?.once?.("exit", (code) => {
+      clearInterval(timer);
+      if (!stopped) options.onHelperExit?.(code);
+    });
+    return handle;
   } catch (err) {
     return {
       started: false,
@@ -168,4 +228,62 @@ export async function startTray(options) {
       update() {},
     };
   }
+}
+
+const TRAY_RETRY_MS = 30_000;
+
+/**
+ * Keep the menu-bar icon up for as long as this process runs: start it, and start it again 30
+ * seconds after a failed start or a helper that died. Every miss is logged with its reason.
+ * HEADLESS and a platform without a menu bar are not misses.
+ *
+ * @param {{ readMenu: () => Promise<object[]>, onQuit: () => void, startTrayFn?: typeof startTray, retryMs?: number }} options
+ * @returns {{ stop(): void, update(): Promise<void>|void, current(): object }}
+ */
+export function keepTray(options) {
+  const start = options.startTrayFn || startTray;
+  const retryMs = options.retryMs ?? TRAY_RETRY_MS;
+  let tray = { started: false, stop() {}, update() {} };
+  let retry = null;
+  let stopped = false;
+
+  function later(reason) {
+    if (stopped) return;
+    logger.warn("[agent] menu-bar icon not shown, retrying", {
+      action: "agentTrayDown",
+      reason,
+      retryMs,
+    });
+    retry = setTimeout(open, retryMs);
+    retry.unref?.();
+  }
+
+  async function open() {
+    retry = null;
+    if (stopped) return;
+    tray = await start({
+      readMenu: options.readMenu,
+      onQuit: options.onQuit,
+      onHelperExit: (code) => later(`tray_helper_exited_${code ?? "signal"}`),
+    });
+    if (tray.started) return;
+    if (tray.reason === "headless" || tray.reason === "no_tray_platform") return;
+    later(
+      String(tray.reason || "tray_init_failed").startsWith("tray_")
+        ? tray.reason
+        : "tray_init_failed"
+    );
+  }
+
+  const ready = open();
+  return {
+    ready,
+    current: () => tray,
+    update: () => tray.update(),
+    stop() {
+      stopped = true;
+      if (retry) clearTimeout(retry);
+      tray.stop();
+    },
+  };
 }

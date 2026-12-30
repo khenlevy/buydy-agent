@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 import logger from "@buydy/se-logger";
-import { agentTraderLogDir, markTraderStatus, readControl } from "@buydy/se-agent";
 import { agentHome, resolveAgentDeployMode } from "@buydy/se-agent-profile";
-import { unloadOllamaModel } from "@buydy/se-ollama";
 import {
   assertCustomerBrokerProfile,
   bootCustomerProcess,
@@ -10,6 +8,7 @@ import {
 } from "./customerEnv.js";
 import { bootAgentProfile } from "./security/agentLaunchProfile.js";
 import { startAgentTraderScheduler } from "./startAgentTraderScheduler.js";
+import { createTraderPauseGate } from "./traderPauseGate.js";
 
 bootCustomerProcess(process.env);
 resolveAgentDeployMode(process.env);
@@ -19,58 +18,19 @@ bootAgentProfile(process.env, agentHome());
 /** Trader status while no Buydy agent token is saved. */
 const WAITING_FOR_BUYDY = "waiting for Buydy connection";
 
-const dir = agentTraderLogDir();
-// The model stays resident between cycles. When the trader goes idle (paused, or waiting for a
-// token) we unload it once so RAM and CPU drop; running again reloads it on the next cycle.
-let modelResident = true;
-async function releaseModelWhileIdle() {
-  if (!modelResident) return;
-  modelResident = false;
-  const result = await unloadOllamaModel({ env: process.env });
-  logger.business("[customer-trader] idle, released the local model", {
-    action: "customerTraderModelUnloaded",
-    reason: result.unloaded ? "idle_unload" : result.reason || "ollama_unreachable",
-  });
-}
-
-const scheduler = startAgentTraderScheduler({
-  beforeTick: async () => {
+const gate = createTraderPauseGate({
+  blockedStatus() {
     reloadCustomerAgentToken(process.env);
     // Every market read needs the Buydy agent token. Without one a cycle would only burn the
     // local model, so the trader waits until Buydy Login saves it.
-    if (!String(process.env.STOCKS_AGENT_ACCESS_TOKEN || "").trim()) {
-      markTraderStatus(WAITING_FOR_BUYDY, dir);
-      await releaseModelWhileIdle();
-      return false;
-    }
-    const control = readControl(dir);
-    if (control.paused) {
-      markTraderStatus("paused", dir);
-      await releaseModelWhileIdle();
-      return false;
-    }
-    modelResident = true;
-    markTraderStatus("running", dir);
-    return true;
+    return String(process.env.STOCKS_AGENT_ACCESS_TOKEN || "").trim() ? null : WAITING_FOR_BUYDY;
   },
 });
-
-// Pause must take effect without waiting out the running cycle, which can be minutes. A short
-// watcher interrupts the in-flight cycle (a clean stop, no partial orders) and unloads the model,
-// so RAM and CPU drop within seconds of a pause.
-const pauseWatch = setInterval(() => {
-  try {
-    if (!readControl(dir).paused) return;
-    scheduler.interruptCycle?.();
-    void releaseModelWhileIdle();
-  } catch {
-    // A transient control-file read keeps the trader running; the next tick re-checks.
-  }
-}, 2_000);
-pauseWatch.unref?.();
+const scheduler = startAgentTraderScheduler({ beforeTick: gate.beforeTick });
+const stopPauseWatch = gate.watch(scheduler);
 
 function shutdown(signal) {
-  clearInterval(pauseWatch);
+  stopPauseWatch();
   logger.business(`[customer-trader] ${signal} received, stopping scheduler`);
   Promise.resolve(scheduler.stop())
     .catch((err) => {

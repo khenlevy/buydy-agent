@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* eslint-env node */
 import logger from "@buydy/se-logger";
+import { readControl } from "@buydy/se-agent";
 import { resolveAgentDeployMode } from "@buydy/se-agent-profile";
 import {
   assertBrokerProfilePinned,
@@ -10,6 +11,8 @@ import { ensureAgentServiceToken } from "./security/ensureAgentServiceToken.js";
 import { bootAgentProfile } from "./security/agentLaunchProfile.js";
 import { agentHomeDir } from "./deploy/releaseLocalMac/localMacPaths.js";
 import { startAgentTraderScheduler } from "./startAgentTraderScheduler.js";
+import { startOwnerTray } from "./ownerTray.js";
+import { createTraderPauseGate } from "./traderPauseGate.js";
 
 const serviceToken = ensureAgentServiceToken();
 if (serviceToken.status !== "present") {
@@ -32,10 +35,24 @@ try {
   process.exit(1);
 }
 
-const scheduler = startAgentTraderScheduler();
+// Pause and Start in the menu bar work here as on a client install.
+const gate = createTraderPauseGate();
+if (readControl().paused) {
+  // A pause outlives a restart on purpose. Say so, so a quiet trader is never a mystery.
+  logger.business("[app-agent-cron] started paused from the menu bar; Start resumes it", {
+    action: "traderStartedPaused",
+    reason: "menu_paused",
+  });
+}
+const scheduler = startAgentTraderScheduler({ beforeTick: gate.beforeTick });
+const stopPauseWatch = gate.watch(scheduler);
+// The icon is up for as long as this trader runs.
+const tray = startOwnerTray(process.env);
 
 function shutdown(signal) {
   logger.business(`[app-agent-cron] ${signal} received, stopping scheduler`);
+  stopPauseWatch();
+  tray.stop();
   const settled = Promise.resolve(scheduler.stop()).catch(() => {});
   const limit = new Promise((resolve) => {
     setTimeout(resolve, 25_000);

@@ -54,7 +54,10 @@ async function menuState({ env, port, read, health }) {
     control,
     profileName: resolveAgentProfile(env).name,
     updateState: update?.state,
-    buydyConnected: Boolean(String(env.STOCKS_AGENT_ACCESS_TOKEN || "").trim()),
+    // A client connects with its agent token; the owner's trader uses the service token.
+    buydyConnected: Boolean(
+      String(env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || "").trim()
+    ),
     brokerLoggedIn: snapshot.ibkrLoggedIn === true,
   }).map((item) => (hrefs[item.id] ? { ...item, href: hrefs[item.id] } : item));
   return { items, control, health: snapshot, update };
@@ -94,8 +97,9 @@ function sendFile(res, filePath, type) {
 /**
  * The one loopback server of the agent UI. It always serves the trace page (`/`, `/trace`) and its
  * live status. With `controls` (a client install) it also serves the controls strip and the
- * agent menu, pause and resume, settings, and Buydy connect endpoints the page and the tray call.
- * The owner's trace server is the same server without controls.
+ * pause and resume, settings, and Buydy connect endpoints the page calls. The agent menu
+ * (`/api/menu`) is served in both modes, since the menu-bar icon reads it. The owner's trace server
+ * is the same server without controls.
  */
 export function createAgentServer(options = {}) {
   const controls = options.controls !== false;
@@ -125,14 +129,15 @@ export function createAgentServer(options = {}) {
         sendFile(res, file, "application/json");
         return;
       }
-      if (!controls) {
-        res.writeHead(404);
-        res.end();
-        return;
-      }
+      // The menu-bar icon reads the menu in every mode: the owner's trader shows it too.
       if (url.pathname === "/api/menu" && req.method === "GET") {
         const state = await menuState({ env, port: req.socket.localPort, read, health });
         json(res, 200, { items: state.items });
+        return;
+      }
+      if (!controls) {
+        res.writeHead(404);
+        res.end();
         return;
       }
       if (url.pathname === "/controls" && req.method === "GET") {

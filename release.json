@@ -1,6 +1,6 @@
 {
-  "sha": "9c2fdb292ce04a34dc73b93ed5f480100c3ec68e",
-  "publishedAt": "2026-12-29T23:52:29.157Z",
+  "sha": "1da65b5472e2c54bcd3033b9ef686212394f00d4",
+  "publishedAt": "2026-12-30T01:17:59.914Z",
   "minNode": "24.0.0",
   "minLauncherVersion": "1.0.0",
   "notes": "Updated scheduler and trace UI"

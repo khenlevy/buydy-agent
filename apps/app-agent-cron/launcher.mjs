@@ -3,62 +3,28 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AGENT_MENU_ITEM, agentMenuItems, drainTrader, readControl } from "@buydy/se-agent";
+import { drainTrader } from "@buydy/se-agent";
 import {
   agentTracePort,
   customerCurrentPath,
   customerDataHome,
   customerReleaseDir,
   loadCustomerEnv,
-  resolveAgentProfile,
 } from "@buydy/se-agent-profile";
 import {
   checkForUpdate,
   pruneReleases,
   readCurrentSha,
-  readUpdateStatus,
   rollbackCurrent,
   stageRelease,
   swapCurrent,
   writeUpdateStatus,
 } from "@buydy/se-agent-update";
 import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
-import { openCustomerUrl, startTray } from "./src/trayAdapter.mjs";
+import { keepTray, openCustomerUrl, readTrayMenu } from "./src/trayAdapter.mjs";
 
 const LAUNCHER_VERSION = "1.0.0";
 const POLL_MS = 60_000;
-
-/**
- * The agent menu from the worker's `/api/menu`. While the worker is down (an update restart, or
- * a failed start) the tray keeps the Buydy item, its dot orange or red, and the actions that
- * need no worker.
- */
-const WORKERLESS_ITEMS = new Set([
-  AGENT_MENU_ITEM.buydyLogin,
-  AGENT_MENU_ITEM.startPause,
-  AGENT_MENU_ITEM.quit,
-]);
-
-async function readAgentMenu(port) {
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/menu`);
-    if (res.ok) return (await res.json()).items;
-  } catch {
-    // The worker is restarting. The local menu below stands in until it answers.
-  }
-  return agentMenuItems({
-    control: readControl(),
-    profileName: resolveAgentProfile(process.env).name,
-    updateState: readUpdateStatus().state,
-    running: false,
-    buydyConnected: true,
-    brokerLoggedIn: false,
-  })
-    .filter((item) => WORKERLESS_ITEMS.has(item.id))
-    .map((item) =>
-      item.id === AGENT_MENU_ITEM.buydyLogin ? { ...item, label: "Buydy Agent" } : item
-    );
-}
 
 function waitForExit(child, ms) {
   if (!child || child.exitCode != null) return Promise.resolve();
@@ -129,15 +95,22 @@ export async function runLauncher(options = {}) {
         },
       ));
 
+  let stopping = false;
+  let pollTimer = null;
+  // The icon comes up first and stays while the launcher runs: a worker that fails to start
+  // shows as a red Buydy item instead of no icon at all.
+  const tray = (options.keepTray || keepTray)({
+    readMenu: () => readTrayMenu(port),
+    onQuit: () => shutdown("tray").finally(() => process.exit(0)),
+    ...(options.startTray ? { startTrayFn: options.startTray } : {}),
+  });
+
   let worker = spawnWorker(codeRoot);
   if (!(await (options.waitForHealth || waitForHealth)(port))) {
-    throw new Error(
-      `The local UI did not answer http://127.0.0.1:${port}/api/health.`,
+    process.stderr.write(
+      `The local UI did not answer http://127.0.0.1:${port}/api/health. The menu bar shows the agent as not running; Quit stops it.\n`,
     );
   }
-
-  let stopping = false;
-  let tray = { started: false, stop() {}, update() {} };
   async function stopWorker() {
     await waitForExit(worker, 8_000);
   }
@@ -226,11 +199,6 @@ export async function runLauncher(options = {}) {
     }
   }
 
-  tray = await (options.startTray || startTray)({
-    readMenu: () => readAgentMenu(port),
-    onQuit: () => shutdown("tray"),
-  });
-
   async function shutdown(reason) {
     if (stopping) return;
     stopping = true;
@@ -240,7 +208,7 @@ export async function runLauncher(options = {}) {
     tray.stop();
   }
 
-  const pollTimer = setInterval(() => {
+  pollTimer = setInterval(() => {
     pollUpdates().catch((err) => {
       writeUpdateStatus({
         state: "idle",
