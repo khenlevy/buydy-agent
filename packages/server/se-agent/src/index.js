@@ -187,6 +187,8 @@ export { attachPostSnapshotDisclosures } from "./disclosures/disclosureAccess.js
 export { readCustomerHealth } from "./customerHealth.js";
 export { drainTrader } from "./drainTrader.js";
 export {
+  SETUP_NEEDED_STATUS,
+  markSetupNeeded,
   markTraderStatus,
   pauseAgent,
   readControl,

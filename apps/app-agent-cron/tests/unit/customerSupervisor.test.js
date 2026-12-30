@@ -101,9 +101,7 @@ test("supervisor starts the web child before the trader and a tray failure leave
   process.env.AGENT_ALLOW_ORDER_PLACEMENT = "true";
   process.env.STOCKS_API_URL = "https://api.example.com";
   process.env.STOCKS_AGENT_SERVICE_TOKEN = "token";
-  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(
-    path.join(os.tmpdir(), "buydy-supervisor-"),
-  );
+  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-supervisor-"));
   process.env.HEADLESS = "true";
   const result = await runSupervisor({
     preflight: async () => {},
@@ -132,14 +130,24 @@ test("supervisor starts the web child before the trader and a tray failure leave
   await result.shutdown("test");
   assert.equal(
     children.every((child) => child.killed),
-    true,
+    true
   );
 });
 
 test("a refused live gate prints one actionable sentence", async () => {
   const { liveGateSentence } = await import("../../start.mjs");
   assert.match(liveGateSentence(["ibkr_account_is_paper"]), /live account \(it starts with U\)/);
-  assert.match(liveGateSentence(["ibkr_account_missing"]), /Set IBKR_ACCOUNT_ID/);
+  assert.match(liveGateSentence(["ibkr_account_missing"]), /on the agent page/);
   assert.match(liveGateSentence(["something_new"]), /something_new/);
   assert.match(liveGateSentence([], false), /set up for paper trading/);
+});
+
+test("readiness names the first missing step and clears once preflight passes", async () => {
+  const { readinessProblem } = await import("../../start.mjs");
+  const env = { AGENT_PROFILE: "paper", BUYDY_AGENT_INSTALL: "/nonexistent-buydy-home" };
+  const failing = async () => {
+    throw new Error("Start MongoDB.");
+  };
+  assert.equal(await readinessProblem(env, failing), "Start MongoDB.");
+  assert.equal(await readinessProblem(env, async () => {}), null);
 });

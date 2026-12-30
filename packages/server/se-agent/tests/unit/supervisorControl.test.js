@@ -25,3 +25,18 @@ test("control commands change pause, and status writes only when it changes", ()
   assert.equal(second.status, "paused");
   assert.equal(readControl(dir).paused, false);
 });
+
+test("setup needed shows its step in the menu with an orange dot", async () => {
+  const { agentStatusDot, agentStatusLabel } = await import("../../src/agentMenu.js");
+  const { SETUP_NEEDED_STATUS, markSetupNeeded, readControl, markTraderStatus } = await import(
+    "../../src/supervisorControl.js"
+  );
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-setup-"));
+  markSetupNeeded("Start MongoDB.", dir);
+  const control = readControl(dir);
+  assert.equal(control.status, SETUP_NEEDED_STATUS);
+  assert.equal(agentStatusLabel({ control, profileName: "live" }), "Setup needed: Start MongoDB.");
+  assert.equal(agentStatusDot({ control }), "orange");
+  markTraderStatus("running", dir);
+  assert.equal(readControl(dir).detail, "");
+});

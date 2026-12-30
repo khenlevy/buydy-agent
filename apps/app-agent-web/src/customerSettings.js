@@ -13,10 +13,26 @@ function hasUserinfo(value) {
 }
 
 const ACCESS_TOKEN_KEY = "STOCKS_AGENT_ACCESS_TOKEN";
+const IBKR_ACCOUNT_KEY = "IBKR_ACCOUNT_ID";
+
+/**
+ * Set one key in the customer `.env` (owner-only file mode) and in the running process. The value
+ * is never logged.
+ */
+function saveCustomerEnvValue(key, value, env) {
+  const file = agentEnvFilePath(".env", env);
+  const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  const line = `${key}=${value}`;
+  const pattern = new RegExp(`^${key}=.*$`, "m");
+  const next = pattern.test(current)
+    ? current.replace(pattern, line)
+    : `${current.replace(/\s*$/, "")}\n${line}\n`;
+  fs.writeFileSync(file, next.startsWith("\n") ? next.slice(1) : next, { mode: 0o600 });
+  env[key] = value;
+}
 
 /**
  * Save the Buydy agent token into the customer `.env` and the running process.
- * The raw token is not logged.
  *
  * @param {string} token
  * @param {NodeJS.ProcessEnv} [env]
@@ -26,14 +42,26 @@ export function saveCustomerAgentToken(token, env = process.env) {
   if (!value.startsWith("bdy_agt_") || value.length < 20) {
     throw new Error("Paste the agent token from Buydy. It starts with bdy_agt_.");
   }
-  const file = agentEnvFilePath(".env", env);
-  const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
-  const line = `${ACCESS_TOKEN_KEY}=${value}`;
-  const next = current.match(new RegExp(`^${ACCESS_TOKEN_KEY}=.*$`, "m"))
-    ? current.replace(new RegExp(`^${ACCESS_TOKEN_KEY}=.*$`, "m"), line)
-    : `${current.replace(/\s*$/, "")}\n${line}\n`;
-  fs.writeFileSync(file, next.startsWith("\n") ? next.slice(1) : next, { mode: 0o600 });
-  env[ACCESS_TOKEN_KEY] = value;
+  saveCustomerEnvValue(ACCESS_TOKEN_KEY, value, env);
+}
+
+/**
+ * Save the IBKR live account. A paper account (DU, DF) is refused here, as the live gate would.
+ *
+ * @param {string} account
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+export function saveCustomerIbkrAccount(account, env = process.env) {
+  const value = String(account || "")
+    .trim()
+    .toUpperCase();
+  if (/^D[UF]/.test(value)) {
+    throw new Error("That is a paper account. Enter your IBKR live account; it starts with U.");
+  }
+  if (!/^U\d{5,10}$/.test(value)) {
+    throw new Error("Enter your IBKR live account: U followed by its digits, as IBKR shows it.");
+  }
+  saveCustomerEnvValue(IBKR_ACCOUNT_KEY, value, env);
 }
 
 /** Active customer env with secrets and URL passwords replaced by `[set]`. */

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   evaluateLiveTradingGate,
+  markSetupNeeded,
   markTraderStatus,
   startControl,
 } from "@buydy/se-agent";
@@ -14,7 +15,7 @@ import {
   resolveAgentProfile,
 } from "@buydy/se-agent-profile";
 import { assertCustomerPreflight } from "./src/customerPreflight.js";
-import { bootCustomerProcess } from "./src/customerEnv.js";
+import { bootCustomerProcess, hydrateCustomerEnv } from "./src/customerEnv.js";
 
 function checkoutPath(...parts) {
   return path.join(customerCodeRoot() || agentHome(), ...parts);
@@ -46,40 +47,71 @@ async function waitForHealth(port) {
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
-  throw new Error(
-    `The local UI did not answer http://127.0.0.1:${port}/api/health.`,
-  );
+  throw new Error(`The local UI did not answer http://127.0.0.1:${port}/api/health.`);
 }
 
 /** One actionable sentence for the first reason the live gate refused. */
 const LIVE_GATE_STEPS = Object.freeze({
   ibkr_account_missing:
-    "Set IBKR_ACCOUNT_ID in .env to your IBKR live account (it starts with U), then yarn start again.",
+    "Enter your IBKR live account (it starts with U) on the agent page. The trader starts by itself.",
   ibkr_account_is_paper:
-    "IBKR_ACCOUNT_ID is a paper account (DU or DF). Set it to your IBKR live account (it starts with U), then yarn start again.",
-  order_placement_off: "Set AGENT_ALLOW_ORDER_PLACEMENT=true in .env, then yarn start again.",
-  ibkr_trading_mode_not_live: "Set IBKR_TRADING_MODE=live in .env, then yarn start again.",
+    "That IBKR account is a paper account (DU or DF). Enter your IBKR live account (it starts with U) on the agent page.",
+  order_placement_off: "Set AGENT_ALLOW_ORDER_PLACEMENT=true in .env. The trader starts by itself.",
+  ibkr_trading_mode_not_live: "Set IBKR_TRADING_MODE=live in .env. The trader starts by itself.",
 });
 
 export function liveGateSentence(reasons = [], realMoney = true) {
   if (!realMoney) {
-    return "This .env is set up for paper trading. Copy the trading lines from .env.example (AGENT_BROKER_MODE=ibkr-live, IBKR_TRADING_MODE=live, AGENT_ALLOW_ORDER_PLACEMENT=true) and set your IBKR live account, then yarn start again.";
+    return "This .env is set up for paper trading. Copy the trading lines from .env.example (AGENT_BROKER_MODE=ibkr-live, IBKR_TRADING_MODE=live, AGENT_ALLOW_ORDER_PLACEMENT=true). The trader starts by itself.";
   }
   const first = reasons.find((reason) => LIVE_GATE_STEPS[reason]);
   if (first) return LIVE_GATE_STEPS[first];
-  return `Live trading is not armed (${reasons.join(", ") || "live_gate_refused"}). Check .env against .env.example, then yarn start again.`;
+  return `Live trading is not armed (${reasons.join(", ") || "live_gate_refused"}). Check .env against .env.example. The trader starts by itself.`;
+}
+
+const READY_POLL_MS = 5_000;
+
+/**
+ * The one sentence that keeps the trader from starting, or null when it can start. `.env` is read
+ * again each time, so an account saved on the agent page counts at once.
+ */
+export async function readinessProblem(env, preflight) {
+  hydrateCustomerEnv(env);
+  if (resolveAgentProfile(env).name === "live") {
+    const gate = evaluateLiveTradingGate(env);
+    if (!gate.armed) return liveGateSentence(gate.reasons, gate.realMoney);
+  }
+  try {
+    await preflight(env);
+  } catch (err) {
+    return err?.message || String(err);
+  }
+  return null;
+}
+
+/**
+ * Wait, with the agent page up, until the trader can start. Each new problem is shown as the
+ * agent's status (orange "Setup needed" in the menu) and logged once.
+ */
+async function waitUntilReady(env, options) {
+  const preflight = options.preflight || assertCustomerPreflight;
+  const sleep = options.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  let shown = null;
+  for (;;) {
+    const problem = await readinessProblem(env, preflight);
+    if (!problem) return;
+    if (problem !== shown) {
+      shown = problem;
+      markSetupNeeded(problem);
+      process.stderr.write(`${problem}\n`);
+    }
+    await sleep(options.readyPollMs ?? READY_POLL_MS);
+  }
 }
 
 export async function runSupervisor(options = {}) {
   bootCustomerProcess(process.env);
   const profile = resolveAgentProfile(process.env).name;
-  if (profile === "live") {
-    const gate = evaluateLiveTradingGate(process.env);
-    if (!gate.armed) {
-      throw new Error(liveGateSentence(gate.reasons, gate.realMoney));
-    }
-  }
-  await (options.preflight || assertCustomerPreflight)(process.env);
 
   const port = agentTracePort(process.env);
   const spawnChild =
@@ -90,14 +122,12 @@ export async function runSupervisor(options = {}) {
         stdio: "inherit",
       }));
 
-  const web = spawnChild(
-    checkoutPath("apps", "app-agent-web", "src", "agentServer.js"),
-  );
+  const web = spawnChild(checkoutPath("apps", "app-agent-web", "src", "agentServer.js"));
   await (options.waitForHealth || waitForHealth)(port);
+  // The page is up first: setup (the IBKR account, Buydy sign-in) happens there.
+  await waitUntilReady(process.env, options);
 
-  const trader = spawnChild(
-    checkoutPath("apps", "app-agent-cron", "src", "customerTrader.js"),
-  );
+  const trader = spawnChild(checkoutPath("apps", "app-agent-cron", "src", "customerTrader.js"));
   startControl(profile);
 
   let stopping = false;
@@ -124,9 +154,7 @@ export async function runSupervisor(options = {}) {
   return { port, web, trader, shutdown };
 }
 
-const invoked =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   runSupervisor().catch((err) => {
     process.stderr.write(`${err?.message || err}\n`);

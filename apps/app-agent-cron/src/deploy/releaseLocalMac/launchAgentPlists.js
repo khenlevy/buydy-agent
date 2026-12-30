@@ -7,7 +7,7 @@ import { agentHomeDir, packageRoot } from "./localMacPaths.js";
 import { normalizeLaunchNodeEnv } from "./localMacEnv.js";
 
 const LOOPBACK_ORIGINS = "http://127.0.0.1,http://localhost";
-const LAUNCHD_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+export const LAUNCHD_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
 
 function xmlEscape(str) {
   return String(str)
@@ -28,11 +28,17 @@ function envDictLines(entries) {
 }
 
 /**
- * One KeepAlive + RunAtLoad LaunchAgent document.
+ * One RunAtLoad LaunchAgent document. `keepAlive` "always" (default) restarts on every exit;
+ * "crash" restarts only after a failure, so a Quit (exit 0) stays quit until the next login.
  * @param {{ label: string, workingDirectory?: string, programArguments: string[],
- *   env: Array<[string, string]>, stdoutPath: string, stderrPath: string }} spec
+ *   env: Array<[string, string]>, stdoutPath: string, stderrPath: string,
+ *   keepAlive?: "always"|"crash" }} spec
  */
-function launchAgentPlist(spec) {
+export function buildLaunchAgentPlist(spec) {
+  const keepAlive =
+    spec.keepAlive === "crash"
+      ? "<dict>\n    <key>SuccessfulExit</key>\n    <false/>\n  </dict>"
+      : "<true/>";
   const workDir =
     spec.workingDirectory === undefined
       ? ""
@@ -55,7 +61,7 @@ ${envDictLines(spec.env)}
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>
-  <true/>
+  ${keepAlive}
   <key>StandardOutPath</key>
   <string>${xmlEscape(spec.stdoutPath)}</string>
   <key>StandardErrorPath</key>
@@ -72,7 +78,7 @@ ${envDictLines(spec.env)}
  * @param {{ ollamaBinPath: string, logDir: string, label?: string }} opts
  */
 export function buildOllamaLaunchAgentPlist(opts) {
-  return launchAgentPlist({
+  return buildLaunchAgentPlist({
     label: opts.label || localMacDeployConfig.ollamaServiceLabel,
     programArguments: [opts.ollamaBinPath, "serve"],
     env: [
@@ -134,7 +140,7 @@ export function buildTraderLaunchAgentPlist(opts) {
     .filter((key) => !baseKeys.has(key) && forwarded[key])
     .map((key) => [key, forwarded[key]]);
 
-  return launchAgentPlist({
+  return buildLaunchAgentPlist({
     label: opts.label || AGENT_PROFILES.live.launchdLabel,
     workingDirectory: opts.workingDirectory || agentHomeDir,
     programArguments: [

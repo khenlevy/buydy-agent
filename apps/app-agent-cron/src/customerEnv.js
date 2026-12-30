@@ -64,3 +64,16 @@ export function hydrateCustomerEnv(env = process.env) {
   applyProfileOwnerScope(launch);
   return env;
 }
+
+/**
+ * What a client still has to give before the trader can run: its IBKR live account and its
+ * Buydy connection. Both are entered on the local agent page. Empty when setup is done.
+ *
+ * @returns {Array<"ibkr_account"|"buydy_token">}
+ */
+export function customerSetupMissing(env = process.env) {
+  const missing = [];
+  if (!String(env.IBKR_ACCOUNT_ID || "").trim()) missing.push("ibkr_account");
+  if (!String(env.STOCKS_AGENT_ACCESS_TOKEN || "").trim()) missing.push("buydy_token");
+  return missing;
+}

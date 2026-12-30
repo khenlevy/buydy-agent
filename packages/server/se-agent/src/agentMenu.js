@@ -1,3 +1,5 @@
+import { SETUP_NEEDED_STATUS } from "./supervisorControl.js";
+
 /**
  * The agent's one menu. The tray and the agent page both draw it from here, so the items,
  * their labels, and their order never drift apart. The local agent server computes it
@@ -21,6 +23,8 @@ export const AGENT_MENU_DOT = Object.freeze({ green: "green", orange: "orange", 
 export function agentStatusLabel({ control, profileName, updateState, running = true }) {
   if (updateState === "updating") return "Updating";
   if (!running) return "Agent not running";
+  if (control?.status === SETUP_NEEDED_STATUS)
+    return `Setup needed: ${control.detail || ""}`.trim();
   if (control?.status === "error") return "Error";
   if (control?.paused) return "Paused";
   return `Running (${profileName === "live" ? "Live" : "Paper"})`;
@@ -30,7 +34,7 @@ export function agentStatusLabel({ control, profileName, updateState, running = 
 export function agentStatusDot({ control, updateState, running = true }) {
   if (updateState === "updating") return AGENT_MENU_DOT.orange;
   if (!running || control?.status === "error") return AGENT_MENU_DOT.red;
-  if (control?.paused) return AGENT_MENU_DOT.orange;
+  if (control?.paused || control?.status === SETUP_NEEDED_STATUS) return AGENT_MENU_DOT.orange;
   return AGENT_MENU_DOT.green;
 }
 

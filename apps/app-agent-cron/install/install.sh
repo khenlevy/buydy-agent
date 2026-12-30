@@ -1,0 +1,51 @@
+#!/bin/bash
+# Buydy agent one-line installer for macOS on Apple silicon:
+#   curl -fsSL https://raw.githubusercontent.com/khenlevy/buydy-agent/main/install.sh | bash
+# Single job: put the system tools in place (Homebrew, Node 24, MongoDB, Ollama), download the
+# release file for this Mac, check its checksum, and hand over to installAgent.js. Run it again
+# at any time; every step skips what is already there.
+set -euo pipefail
+
+REPO_RAW="https://raw.githubusercontent.com/khenlevy/buydy-agent/main"
+PLATFORM="darwin-arm64"
+
+say() { printf '\n==> %s\n' "$1"; }
+fail() { printf '\nBuydy agent install stopped: %s\n' "$1" >&2; exit 1; }
+
+[ "$(uname -s)" = "Darwin" ] || fail "this installer is for macOS. On Windows, use install.ps1."
+[ "$(uname -m)" = "arm64" ] || fail "this Mac has an Intel chip; the agent needs Apple silicon."
+
+if ! command -v brew >/dev/null 2>&1; then
+  say "Installing Homebrew (it asks for your Mac password)"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+say "Installing Node.js 24, MongoDB and Ollama"
+brew tap mongodb/brew >/dev/null
+for formula in node@24 mongodb/brew/mongodb-community ollama; do
+  brew list --formula "${formula##*/}" >/dev/null 2>&1 || brew install "$formula"
+done
+NODE="$(brew --prefix node@24)/bin/node"
+brew services start mongodb/brew/mongodb-community >/dev/null
+brew services start ollama >/dev/null
+
+say "Downloading the Buydy agent"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+curl -fsSL "$REPO_RAW/release.json" -o "$WORK/release.json"
+read -r URL SHA256 < <("$NODE" -e '
+  const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const a = (m.assets || {})[process.argv[2]];
+  if (!a) { console.error("This release has no build for " + process.argv[2] + "."); process.exit(1); }
+  console.log(a.url + " " + a.sha256);
+' "$WORK/release.json" "$PLATFORM")
+curl -fSL --progress-bar "$URL" -o "$WORK/release.tar.gz"
+echo "$SHA256  $WORK/release.tar.gz" | shasum -a 256 -c - >/dev/null \
+  || fail "the download does not match its checksum. Nothing was installed."
+mkdir "$WORK/release"
+tar -xzf "$WORK/release.tar.gz" -C "$WORK/release"
+
+say "Installing the agent and the local model (the model is a few GB the first time)"
+"$NODE" "$WORK/release/packages/server/se-agent-update/bin/linkWorkspaces.js" "$WORK/release"
+"$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js"

@@ -8,6 +8,7 @@ import {
   agentTracePort,
   customerCurrentPath,
   customerDataHome,
+  customerLauncherDir,
   customerReleaseDir,
   loadCustomerEnv,
 } from "@buydy/se-agent-profile";
@@ -21,6 +22,7 @@ import {
   writeUpdateStatus,
 } from "@buydy/se-agent-update";
 import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
+import { customerSetupMissing } from "./src/customerEnv.js";
 import { keepTray, openCustomerUrl, readTrayMenu } from "./src/trayAdapter.mjs";
 
 const LAUNCHER_VERSION = "1.0.0";
@@ -67,33 +69,29 @@ function workerEnv(dataHome, codeRoot) {
 
 export async function runLauncher(options = {}) {
   const cloneRoot =
-    options.cloneRoot ||
-    path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    options.cloneRoot || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const publicClone = fs.existsSync(path.join(cloneRoot, ".buydy-source-sha"));
+  // The installed launcher (`install.sh` / `install.ps1`) is already in place; a public tree run
+  // from elsewhere installs itself into the stable home first.
+  const installed = path.resolve(cloneRoot) === path.resolve(customerLauncherDir());
   const boot =
-    options.bootstrap === false || !publicClone
+    options.bootstrap === false || !publicClone || installed
       ? null
       : bootstrapCustomerInstall(cloneRoot, process.env);
   const dataHome = customerDataHome();
   process.env.BUYDY_AGENT_HOME = dataHome;
   loadCustomerEnv(process.env);
 
-  let codeRoot = publicClone
-    ? fs.realpathSync(customerCurrentPath())
-    : cloneRoot;
+  let codeRoot = publicClone ? fs.realpathSync(customerCurrentPath()) : cloneRoot;
   process.env.BUYDY_AGENT_CODE = codeRoot;
   const port = agentTracePort(process.env);
   const spawnWorker =
     options.spawnWorker ||
     ((root) =>
-      spawn(
-        process.execPath,
-        [path.join(root, "apps", "app-agent-cron", "start.mjs")],
-        {
-          env: workerEnv(dataHome, root),
-          stdio: "inherit",
-        },
-      ));
+      spawn(process.execPath, [path.join(root, "apps", "app-agent-cron", "start.mjs")], {
+        env: workerEnv(dataHome, root),
+        stdio: "inherit",
+      }));
 
   let stopping = false;
   let pollTimer = null;
@@ -108,7 +106,7 @@ export async function runLauncher(options = {}) {
   let worker = spawnWorker(codeRoot);
   if (!(await (options.waitForHealth || waitForHealth)(port))) {
     process.stderr.write(
-      `The local UI did not answer http://127.0.0.1:${port}/api/health. The menu bar shows the agent as not running; Quit stops it.\n`,
+      `The local UI did not answer http://127.0.0.1:${port}/api/health. The menu bar shows the agent as not running; Quit stops it.\n`
     );
   }
   async function stopWorker() {
@@ -188,7 +186,7 @@ export async function runLauncher(options = {}) {
         sha: result.manifest.sha,
       });
       await (options.stageRelease || stageRelease)({
-        sha: result.manifest.sha,
+        manifest: result.manifest,
       });
       await applyRelease(result.manifest.sha);
     } catch (err) {
@@ -218,7 +216,8 @@ export async function runLauncher(options = {}) {
   }, options.pollMs || POLL_MS);
   pollTimer.unref?.();
 
-  if (String(process.env.HEADLESS || "").toLowerCase() !== "true") {
+  // The page opens only while setup is unfinished, so a start at login stays quiet.
+  if (customerSetupMissing(process.env).length) {
     openCustomerUrl(`http://127.0.0.1:${port}`);
   }
   pollUpdates().catch((err) => {
@@ -237,9 +236,7 @@ export async function runLauncher(options = {}) {
   return { port, tray, boot, shutdown, pollUpdates, applyRelease };
 }
 
-const invoked =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   runLauncher().catch((err) => {
     process.stderr.write(`${err?.message || err}\n`);

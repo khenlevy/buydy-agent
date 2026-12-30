@@ -1,7 +1,17 @@
 {
-  "sha": "1da65b5472e2c54bcd3033b9ef686212394f00d4",
-  "publishedAt": "2026-12-30T01:17:59.914Z",
+  "sha": "5173011f98e6509993d51fcd9fedb57c146af8e1",
+  "publishedAt": "2026-12-30T01:35:01.629Z",
   "minNode": "24.0.0",
   "minLauncherVersion": "1.0.0",
-  "notes": "Updated scheduler and trace UI"
+  "model": "qwen3.5:9b",
+  "assets": {
+    "darwin-arm64": {
+      "url": "https://github.com/khenlevy/buydy-agent/releases/download/agent-5173011f98e6/buydy-agent-darwin-arm64.tar.gz",
+      "sha256": "f8e5fc9f3afa3c487e0c491d10061fec0c8b00b0319ed1d89f35f9569f72c54c"
+    },
+    "win32-x64": {
+      "url": "https://github.com/khenlevy/buydy-agent/releases/download/agent-5173011f98e6/buydy-agent-win32-x64.tar.gz",
+      "sha256": "f241d0c138d69df4a8038db5d9a602e4c364ef1ef34bb47314cdeaa9ed96291a"
+    }
+  }
 }

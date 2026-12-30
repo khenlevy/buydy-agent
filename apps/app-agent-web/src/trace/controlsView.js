@@ -92,6 +92,35 @@ function pill(ok, label, wait = false) {
 }
 
 /**
+ * First-run steps, shown above everything until done: the IBKR live account, then Buydy sign-in.
+ * Empty once both are set.
+ */
+export function renderSetup({ menu, settings }) {
+  const account = String(settings?.IBKR_ACCOUNT_ID || "").trim();
+  const buydy = menu.find((item) => item.id === AGENT_MENU_ITEM.buydyLogin);
+  const steps = [];
+  if (!account) {
+    steps.push(`<form data-account-form class="st-row">
+        <label for="ibkr-account">1. Your IBKR live account</label>
+        <input id="ibkr-account" name="account" autocomplete="off" placeholder="U1234567" style="width:160px">
+        <button type="submit" class="ctl-btn">Save</button>
+      </form>`);
+  }
+  if (buydy?.enabled && buydy.href) {
+    steps.push(
+      `<div class="st-row">${account ? "1" : "2"}. <a class="ctl-btn" href="${esc(buydy.href)}" target="_blank" rel="noreferrer">Sign in to Buydy</a></div>`
+    );
+  }
+  if (!steps.length) return "";
+  return `<div class="st-card">
+    <h2>Set up</h2>
+    ${steps.join("\n    ")}
+    <p style="color:#8b98aa;font-size:13px;margin:8px 0 0">The trader starts by itself when both are done. Then sign in to IBKR with Broker Login.</p>
+  </div>
+  `;
+}
+
+/**
  * The Status view a client install shows: the agent's state and actions (the tray's menu), its
  * connections, what it costs this machine (RAM, CPU, the loaded model), and its settings.
  */
@@ -108,7 +137,7 @@ export function renderControls({ menu, health, paused, updateStatus, settings, m
   const model = (machine?.models || [])[0];
   const loadPct = sys.cpus ? ((sys.load1 || 0) / sys.cpus) * 100 : 0;
   const rows = Object.entries(settings || {}).map(([key, value]) => ({ key, value }));
-  return `<div class="st-card">
+  return `${renderSetup({ menu, settings })}<div class="st-card">
     <h2>Agent</h2>
     <div class="st-row">
       ${renderStatusPill({ tone: DOT_TONE[buydy?.dot] || "wait", label: buydy?.status || "" })}
@@ -183,6 +212,20 @@ export const CONTROLS_CLIENT_SCRIPT = `async function refreshControls() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: btn.dataset.action }),
       });
+      refreshControls();
+    });
+    document.body.addEventListener('submit', async (event) => {
+      const account = event.target.closest && event.target.closest('[data-account-form]');
+      if (!account) return;
+      event.preventDefault();
+      const res = await fetch('/api/settings/ibkr-account', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ account: account.account.value }),
+      });
+      const body = await res.json();
+      if (!res.ok) alert(body.error || 'Account refused');
+      account.account.blur();
       refreshControls();
     });
     document.body.addEventListener('submit', async (event) => {

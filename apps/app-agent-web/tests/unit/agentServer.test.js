@@ -104,8 +104,7 @@ test("health answers 200 on loopback and a public bind is refused", async () => 
       ollamaModel: false,
       ibkrGateway: true,
       ibkrLoggedIn: true,
-      ibkrLoginUrl:
-        "https://localhost:5055/sso/Login?forwardTo=22&RL=1&ip2loc=on",
+      ibkrLoginUrl: "https://localhost:5055/sso/Login?forwardTo=22&RL=1&ip2loc=on",
     }),
     logDir: fs.mkdtempSync(path.join(os.tmpdir(), "buydy-customer-ui-")),
   });
@@ -115,10 +114,7 @@ test("health answers 200 on loopback and a public bind is refused", async () => 
     assert.equal(health.status, 200);
     const settings = await fetch(`http://127.0.0.1:${port}/api/settings`);
     const body = await settings.json();
-    assert.equal(
-      JSON.stringify(body).includes("STOCKS_AGENT_SERVICE_TOKEN"),
-      false,
-    );
+    assert.equal(JSON.stringify(body).includes("STOCKS_AGENT_SERVICE_TOKEN"), false);
     const page = await fetch(`http://127.0.0.1:${port}/`);
     assert.equal(page.status, 200);
     const pageHtml = await page.text();
@@ -143,10 +139,7 @@ test("health answers 200 on loopback and a public bind is refused", async () => 
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
-  await assert.rejects(
-    async () => listenAgentServer({ port: 0, host: "0.0.0.0" }),
-    /127\.0\.0\.1/,
-  );
+  await assert.rejects(async () => listenAgentServer({ port: 0, host: "0.0.0.0" }), /127\.0\.0\.1/);
 });
 
 test("the owner trace server serves the same page without client controls", async () => {
@@ -188,4 +181,20 @@ test("the controls strip marks a finished Buydy login and offers Start when paus
   assert.match(strip, /Broker Login/);
   assert.match(strip, /\[set\]/);
   assert.doesNotMatch(strip, /Buydy Agent UI|>Quit</);
+});
+
+test("the IBKR account is saved only when it is a live account", async () => {
+  const { saveCustomerIbkrAccount } = await import("../../src/customerSettings.js");
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-acct-"));
+  const env = { BUYDY_AGENT_INSTALL: home, AGENT_PROFILE: "live" };
+  assert.throws(() => saveCustomerIbkrAccount("DU1234567", env), /paper account/);
+  assert.throws(() => saveCustomerIbkrAccount("hello", env), /U followed by its digits/);
+  saveCustomerIbkrAccount(" u1234567 ", env);
+  assert.equal(env.IBKR_ACCOUNT_ID, "U1234567");
+});
+
+test("the setup card asks for the account until it is set", async () => {
+  const { renderSetup } = await import("../../src/trace/controlsView.js");
+  assert.match(renderSetup({ menu: [], settings: {} }), /data-account-form/);
+  assert.equal(renderSetup({ menu: [], settings: { IBKR_ACCOUNT_ID: "U1234567" } }), "");
 });

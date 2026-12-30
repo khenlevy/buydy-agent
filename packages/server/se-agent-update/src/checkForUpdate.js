@@ -30,6 +30,8 @@ export async function readReleaseManifest(options = {}) {
     minNode: body.minNode || "24.0.0",
     minLauncherVersion: body.minLauncherVersion || "1.0.0",
     notes: body.notes || "",
+    model: body.model || null,
+    assets: body.assets && typeof body.assets === "object" ? body.assets : {},
   };
 }
 

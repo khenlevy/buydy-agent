@@ -15,10 +15,11 @@ export function readControl(dir) {
       paused: parsed.paused === true,
       status: typeof parsed.status === "string" ? parsed.status : "running",
       profile: typeof parsed.profile === "string" ? parsed.profile : "paper",
+      detail: typeof parsed.detail === "string" ? parsed.detail : "",
     };
   } catch {
     // A missing or unreadable control file means the supervisor has not paused the trader.
-    return { paused: false, status: "running", profile: "paper" };
+    return { paused: false, status: "running", profile: "paper", detail: "" };
   }
 }
 
@@ -42,9 +43,16 @@ export function resumeAgent(dir) {
 export function markTraderStatus(status, dir) {
   const current = readControl(dir);
   if (current.status === status) return current;
-  return writeControl({ status }, dir);
+  return writeControl({ status, detail: "" }, dir);
+}
+
+/** Status before the trader can start; `detail` is the one sentence that says what to do. */
+export const SETUP_NEEDED_STATUS = "setup";
+
+export function markSetupNeeded(detail, dir) {
+  return writeControl({ status: SETUP_NEEDED_STATUS, detail: String(detail || "") }, dir);
 }
 
 export function startControl(profile, dir) {
-  return writeControl({ paused: false, status: "running", profile }, dir);
+  return writeControl({ paused: false, status: "running", profile, detail: "" }, dir);
 }

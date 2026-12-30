@@ -20,7 +20,11 @@ import { readMachineStatus } from "./machineStatus.js";
 import { renderAgentTrace } from "./renderAgentTrace.js";
 import { renderControls } from "./trace/controlsView.js";
 import { startTraceRenderer } from "./traceRenderer.js";
-import { maskedSettings, saveCustomerAgentToken } from "./customerSettings.js";
+import {
+  maskedSettings,
+  saveCustomerAgentToken,
+  saveCustomerIbkrAccount,
+} from "./customerSettings.js";
 import {
   agentConnectCallback,
   agentConnectCors,
@@ -36,6 +40,20 @@ function json(res, status, body) {
 function html(res, body) {
   res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
   res.end(body);
+}
+
+const MAX_BODY_BYTES = 16 * 1024;
+
+/** A small JSON request body. A larger one is refused, so a local page cannot flood the server. */
+async function readJsonBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) throw new Error("request_too_large");
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
 /** The agent menu with the address each link item opens. The tray and the page share it. */
@@ -199,9 +217,7 @@ export function createAgentServer(options = {}) {
           json(res, 403, { error: "origin_refused" });
           return;
         }
-        const chunks = [];
-        for await (const chunk of req) chunks.push(chunk);
-        const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+        const body = await readJsonBody(req);
         if (body.state !== connectState) {
           res.writeHead(403, { "content-type": "application/json", ...cors });
           res.end(JSON.stringify({ error: "state_refused" }));
@@ -237,9 +253,7 @@ export function createAgentServer(options = {}) {
         return;
       }
       if (url.pathname === "/api/control" && req.method === "POST") {
-        const chunks = [];
-        for await (const chunk of req) chunks.push(chunk);
-        const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+        const body = await readJsonBody(req);
         if (body.action === "pause") pause();
         else if (body.action === "resume") resume();
         else {
@@ -253,10 +267,18 @@ export function createAgentServer(options = {}) {
         json(res, 200, await health(env));
         return;
       }
+      if (url.pathname === "/api/settings/ibkr-account" && req.method === "POST") {
+        const body = await readJsonBody(req);
+        try {
+          saveCustomerIbkrAccount(body.account, env);
+          json(res, 200, { saved: true });
+        } catch (err) {
+          json(res, 400, { error: err?.message || "account_refused" });
+        }
+        return;
+      }
       if (url.pathname === "/api/settings/token" && req.method === "POST") {
-        const chunks = [];
-        for await (const chunk of req) chunks.push(chunk);
-        const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+        const body = await readJsonBody(req);
         try {
           saveCustomerAgentToken(body.token, env);
           json(res, 200, { saved: true });
