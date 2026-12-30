@@ -1,6 +1,6 @@
 # Buydy agent
 
-Trades your own IBKR live account, with real money, from your Mac or Windows PC.
+Trades your own IBKR live account, with real money, from your own computer.
 
 It is not trying to beat the market. The goal is to outperform the major indexes overall, through opportunities backed by Buydy platform data. That is a goal, not a guarantee, and you can lose money.
 
