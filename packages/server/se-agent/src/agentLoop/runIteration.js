@@ -13,6 +13,7 @@ import {
   TURN,
 } from "./modelTurn.js";
 import { fingerprint, hasOpenStockExchange } from "../research/researchCase.js";
+import { onFullExchange } from "../research/controller/screenCursor.js";
 import { isClosedForResearch, optionalCall } from "../research/controller/storeOps.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
 import { passSlotExclusions, researchTarget } from "../agent/gateway/gatewayRules.js";
@@ -147,6 +148,7 @@ async function nextFreshWalkFallback(run, visitedSet, now) {
   for (const raw of candidates) {
     const sym = String(raw || "").toUpperCase();
     if (!sym || visitedSet.has(sym) || slotSet.has(sym)) continue;
+    if (onFullExchange(sym, run.pass?.fullExchanges, now)) continue;
     if (
       run.pass?.delivered?.has(fingerprint("get_company_deep_dive", { symbols: [raw] })) ||
       run.pass?.delivered?.has(fingerprint("get_company_deep_dive", { symbols: [sym] }))

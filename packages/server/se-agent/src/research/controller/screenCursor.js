@@ -1,5 +1,6 @@
 import { screenWalkSymbols } from "../case/walk/screenWalk.js";
 import { symbolIsOpen } from "../case/symbols.js";
+import { symbolExchangeSession } from "../../sessions/exchangeSessions.js";
 import { isClosedForResearch, isCoolingDown, optionalCall, upperList } from "./storeOps.js";
 
 /** Walk options the pass forwards to the screen walk. */
@@ -56,12 +57,22 @@ export async function firstOpenUnfinished(store, symbols, { skip = [], now = new
   return null;
 }
 
+/** True when the symbol trades on an exchange that has used all of today's buys. */
+export function onFullExchange(symbol, fullExchanges, now = new Date()) {
+  if (!fullExchanges?.length) return false;
+  const exchange = String(symbolExchangeSession(symbol, now).exchange || "").toUpperCase();
+  return Boolean(exchange) && fullExchanges.includes(exchange);
+}
+
 /** The next name to research: an unfinished seat whose market is open, else the screen walk. */
 export async function nextFreshSymbol(
   store,
-  { skip = [], slotExclude = null, provisional = [], now = new Date() } = {}
+  { skip = [], slotExclude = null, provisional = [], fullExchanges = [], now = new Date() } = {}
 ) {
-  const unfinished = await firstOpenUnfinished(store, provisional, {
+  // A name found after its exchange used today's buys only takes a seat from a market still open to buys.
+  const buyable = (symbols) =>
+    (symbols || []).filter((symbol) => !onFullExchange(symbol, fullExchanges, now));
+  const unfinished = await firstOpenUnfinished(store, buyable(provisional), {
     skip: [...(skip || []), ...(slotExclude || [])],
     now,
   });
@@ -70,9 +81,7 @@ export async function nextFreshSymbol(
   const skipSet = new Set(upperList(skip));
   const slotSet = Array.isArray(slotExclude) ? new Set(upperList(slotExclude)) : null;
   const blocked = await optionalCall(store, "cooldownMap", now);
-  for (const symbol of screenWalkSymbols(screen, now, null, {
-    exclude: slotSet,
-  })) {
+  for (const symbol of buyable(screenWalkSymbols(screen, now, null, { exclude: slotSet }))) {
     if (!symbol || skipSet.has(symbol)) continue;
     if (await isClosedForResearch(store, blocked, symbol, now)) continue;
     return symbol;

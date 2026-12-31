@@ -106,6 +106,19 @@ function refreshSeatedBoard(run) {
   }
 }
 
+/** Tell research which exchanges have used all of today's buys. */
+export function publishFullExchanges(run) {
+  const max = positiveInt(
+    run.opts?.exchangeBuyLimits?.maxBuysPerExchange,
+    DEFAULT_MAX_BUYS_PER_EXCHANGE
+  );
+  const full = [...fillsByExchange(run.market.dayState)]
+    .filter(([, fills]) => fills >= max)
+    .map(([exchange]) => String(exchange).toUpperCase());
+  run.pass.fullExchanges = full;
+  run.researchSession.fullExchanges = full;
+}
+
 /** Book one placed buy: the exchange's daily slot, the durable day state, and the seat. */
 function recordPlacedBuy(run, { item, result, exchangeKey, book, filledExchanges, now }) {
   const { market, opts } = run;
@@ -113,6 +126,7 @@ function recordPlacedBuy(run, { item, result, exchangeKey, book, filledExchanges
     item.exchange || result?.session?.exchange || symbolExchangeSession(item.symbol, now).exchange;
   filledExchanges.add(String(exchange || exchangeKey).toUpperCase());
   market.dayState = recordOpenMarketBuyDay(market.dayState, { symbol: item.symbol, exchange }, now);
+  publishFullExchanges(run);
   if (typeof opts.writeOpenMarketBuyDayState === "function") {
     try {
       opts.writeOpenMarketBuyDayState(market.dayState);

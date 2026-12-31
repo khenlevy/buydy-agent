@@ -7,7 +7,12 @@ import {
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
 import { brokerHaltActive } from "./brokerHalt.js";
 import { readWorkingBuySymbols, refreshHoldingsAndSell } from "./openMarketSells.js";
-import { collectOpenMarketBuyRows, placeDueBuys, publishSeats } from "./openMarketBuys.js";
+import {
+  collectOpenMarketBuyRows,
+  placeDueBuys,
+  publishFullExchanges,
+  publishSeats,
+} from "./openMarketBuys.js";
 
 /** A readiness symbol that is now held or working needs no readiness pass. */
 function clearSeatedReadiness(pass, { heldSymbols, workingSymbols }) {
@@ -118,6 +123,7 @@ export async function settleOpenMarketBuys(run) {
 
   if (typeof opts.placeOpenMarketBuy !== "function") return;
   market.dayState = normalizeOpenMarketBuyDayState(market.dayState, now);
+  publishFullExchanges(run);
   if (await dailyCapReached(run)) return;
   await buyDueNames(run, book, now);
 }
