@@ -26,20 +26,13 @@ async function probe(url, timeoutMs) {
 }
 
 function gatewayUrl(env) {
-  return String(env.IBKR_GATEWAY_URL || IBKR_DEFAULT_GATEWAY_URL).replace(
-    /\/+$/,
-    "",
-  );
+  return String(env.IBKR_GATEWAY_URL || IBKR_DEFAULT_GATEWAY_URL).replace(/\/+$/, "");
 }
 
 function gatewayTarget(env) {
   try {
     const url = new URL(gatewayUrl(env));
-    return {
-      host: url.hostname,
-      port: Number(url.port) || 5055,
-      url: gatewayUrl(env),
-    };
+    return { host: url.hostname, port: Number(url.port) || 5055, url: gatewayUrl(env) };
   } catch {
     // A malformed IBKR_GATEWAY_URL falls back to the loopback gateway the customer install uses.
     return { host: "127.0.0.1", port: 5055, url: IBKR_DEFAULT_GATEWAY_URL };
@@ -89,41 +82,55 @@ function ollamaTarget(env) {
   }
 }
 
-/**
- * Shared customer health. Preflight and the local UI read this one result. Every field is asked of
- * the service itself, now: a saved setting or an open port is never reported as working.
- */
-export async function readCustomerHealth(env = process.env, timeoutMs = 5000) {
-  const api = String(env.STOCKS_API_URL || "").trim();
-  const gateway = gatewayTarget(env);
-  const ollama = ollamaTarget(env);
-  const [apiProbe, ollamaProbe, ibkr, buydyToken] = await Promise.all([
-    api ? probe(joinUrl(api, "/api/v1/health"), timeoutMs) : { ok: false },
-    probe(`${ollama.baseUrl}/api/tags`, timeoutMs),
-    readIbkrGateway(gateway.url, timeoutMs),
-    checkBuydyToken(env, timeoutMs),
-  ]);
+async function readOllama(target, timeoutMs) {
+  const reply = await probe(`${target.baseUrl}/api/tags`, timeoutMs);
   let ollamaModel = false;
-  if (ollamaProbe.ok && ollamaProbe.body) {
+  if (reply.ok && reply.body) {
     try {
-      const payload = await ollamaProbe.body.json();
+      const payload = await reply.body.json();
       const models = Array.isArray(payload?.models) ? payload.models : [];
       ollamaModel = models.some((row) =>
-        String(row?.name || row?.model || "").startsWith(ollama.model),
+        String(row?.name || row?.model || "").startsWith(target.model)
       );
     } catch {
       // Tags that are not JSON mean the model list is unknown, so the model stays absent.
       ollamaModel = false;
     }
   }
+  return { ollama: reply.ok === true, ollamaModel, model: target.model };
+}
+
+/**
+ * One check per service, each returning its own health fields. Every field is asked of the service
+ * itself, now: a saved setting or an open port is never reported as working.
+ *
+ * @returns {Record<"api"|"buydyToken"|"ollama"|"broker", () => Promise<object>>}
+ */
+export function customerHealthChecks(env = process.env, timeoutMs = 5000) {
   return {
-    hostedApi: apiProbe.ok === true,
-    buydyToken,
-    ollama: ollamaProbe.ok === true,
-    ollamaModel,
-    ibkrGateway: ibkr.answers,
-    ibkrLoggedIn: ibkr.loggedIn,
-    ibkrLoginUrl: buildIbkrGatewayLoginUrl(gateway.url),
-    model: ollama.model,
+    async api() {
+      const api = String(env.STOCKS_API_URL || "").trim();
+      const reply = api ? await probe(joinUrl(api, "/api/v1/health"), timeoutMs) : null;
+      return { hostedApi: reply?.ok === true };
+    },
+    async buydyToken() {
+      return { buydyToken: await checkBuydyToken(env, timeoutMs) };
+    },
+    ollama: () => readOllama(ollamaTarget(env), timeoutMs),
+    async broker() {
+      const { url } = gatewayTarget(env);
+      const ibkr = await readIbkrGateway(url, timeoutMs);
+      return {
+        ibkrGateway: ibkr.answers,
+        ibkrLoggedIn: ibkr.loggedIn,
+        ibkrLoginUrl: buildIbkrGatewayLoginUrl(url),
+      };
+    },
   };
+}
+
+/** Shared customer health: every check, waited for. Preflight and `/api/health` read this. */
+export async function readCustomerHealth(env = process.env, timeoutMs = 5000) {
+  const checks = Object.values(customerHealthChecks(env, timeoutMs));
+  return Object.assign({}, ...(await Promise.all(checks.map((check) => check()))));
 }

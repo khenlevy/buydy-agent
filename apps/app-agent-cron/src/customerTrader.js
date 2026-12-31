@@ -33,9 +33,7 @@ const gate = createTraderPauseGate({
     reloadCustomerAgentToken(process.env);
     // Every market read needs a Buydy agent token that Buydy accepts. Without one a cycle would
     // only fail, so the trader waits until Buydy Login saves a new one.
-    return buydyLoginNeeded(await checkBuydyToken(process.env))
-      ? WAITING_FOR_BUYDY_STATUS
-      : null;
+    return buydyLoginNeeded(await checkBuydyToken(process.env)) ? WAITING_FOR_BUYDY_STATUS : null;
   },
 });
 const scheduler = startAgentTraderScheduler({

@@ -51,15 +51,11 @@ const PAGE_HIDDEN = new Set([
   AGENT_MENU_ITEM.uninstall,
 ]);
 
-const DOT_TONE = Object.freeze({ green: "good", orange: "wait", red: "bad" });
+const DOT_TONE = Object.freeze({ green: "good", blue: "loading", orange: "wait", red: "bad" });
 
 function menuButton(item, startable) {
   if (item.dot && !item.enabled) {
-    return renderStatusPill({
-      tone: DOT_TONE[item.dot],
-      label: item.label,
-      detail: item.tooltip,
-    });
+    return renderStatusPill({ tone: DOT_TONE[item.dot], label: item.label, detail: item.tooltip });
   }
   if (item.id === AGENT_MENU_ITEM.startPause) {
     return `<button type="button" class="ctl-btn" data-action="${startable ? "resume" : "pause"}" title="${esc(item.tooltip)}">${esc(item.label)}</button>`;
@@ -95,7 +91,8 @@ function metric(label, value, note, pct) {
   return `<div class="st-metric"><span>${esc(label)}</span><b>${esc(value)}</b>${pct == null ? "" : bar(pct)}<span>${esc(note)}</span></div>`;
 }
 
-function pill(ok, label, wait = false) {
+function pill(ok, label, { wait = false, checking = false } = {}) {
+  if (checking) return renderStatusPill({ tone: "loading", label, detail: "Checking now." });
   return renderStatusPill({ tone: ok ? "good" : wait ? "wait" : "bad", label });
 }
 
@@ -139,7 +136,7 @@ export function renderSetup({ menu, settings }) {
   }
   if (buydy?.enabled && buydy.href) {
     steps.push(
-      `<div class="st-row">${account ? "1" : "2"}. <a class="ctl-btn" href="${esc(buydy.href)}" target="_blank" rel="noreferrer">Sign in to Buydy</a></div>`,
+      `<div class="st-row">${account ? "1" : "2"}. <a class="ctl-btn" href="${esc(buydy.href)}" target="_blank" rel="noreferrer">Sign in to Buydy</a></div>`
     );
   }
   if (!steps.length) return "";
@@ -166,6 +163,7 @@ export function renderControls({
   machine,
   release,
 }) {
+  const checking = health.checking || {};
   const buydy = menu.find((item) => item.id === AGENT_MENU_ITEM.buydyLogin);
   const buttons = menu
     .filter((item) => !PAGE_HIDDEN.has(item.id))
@@ -177,10 +175,7 @@ export function renderControls({
   const cpuOf = (pct) => (Number(pct) || 0) / (sys.cpus || 1);
   const model = (machine?.models || [])[0];
   const loadPct = sys.cpus ? ((sys.load1 || 0) / sys.cpus) * 100 : 0;
-  const rows = Object.entries(settings || {}).map(([key, value]) => ({
-    key,
-    value,
-  }));
+  const rows = Object.entries(settings || {}).map(([key, value]) => ({ key, value }));
   return `${renderSetup({ menu, settings })}<div class="st-card">
     <h2>Agent</h2>
     <div class="st-row">
@@ -196,12 +191,12 @@ export function renderControls({
   <div class="st-card">
     <h2>Connections</h2>
     <div class="st-row">
-      ${pill(health.hostedApi, "Buydy API")}
-      ${renderStatusPill({ label: "Buydy token", ...(TOKEN_PILL[health.buydyToken] || TOKEN_PILL.unknown) })}
-      ${pill(health.ollama, "Ollama")}
-      ${pill(health.ollama && health.ollamaModel, `Model ${health.model || ""}`.trim())}
-      ${pill(health.ibkrGateway, "Broker gateway")}
-      ${pill(health.ibkrLoggedIn, "Broker session", health.ibkrGateway)}
+      ${pill(health.hostedApi, "Buydy API", { checking: checking.api })}
+      ${checking.buydyToken ? pill(false, "Buydy token", { checking: true }) : renderStatusPill({ label: "Buydy token", ...(TOKEN_PILL[health.buydyToken] || TOKEN_PILL.unknown) })}
+      ${pill(health.ollama, "Ollama", { checking: checking.ollama })}
+      ${pill(health.ollama && health.ollamaModel, `Model ${health.model || ""}`.trim(), { checking: checking.ollama })}
+      ${pill(health.ibkrGateway, "Broker gateway", { checking: checking.broker })}
+      ${pill(health.ibkrLoggedIn, "Broker session", { wait: health.ibkrGateway, checking: checking.broker })}
     </div>
   </div>
   <div class="st-card">
@@ -285,5 +280,10 @@ export const CONTROLS_CLIENT_SCRIPT = `async function refreshControls() {
       form.closest('details').open = false;
       refreshControls();
     });
-    refreshControls();
-    setInterval(refreshControls, 5000);`;
+    // While something is still loading, look again each second.
+    async function controlsLoop() {
+      await refreshControls();
+      const loading = document.querySelector('[data-controls] .agent-state.loading');
+      setTimeout(controlsLoop, loading ? 1000 : 5000);
+    }
+    controlsLoop();`;

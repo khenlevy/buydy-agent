@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  isAgentProcess,
-  macUsedMemBytes,
-  readMachineStatus,
-} from "../../src/machineStatus.js";
+import { isAgentProcess, macUsedMemBytes, readMachineStatus } from "../../src/machineStatus.js";
 
 test("machine status reports system memory, the agent's processes and Ollama without throwing", async () => {
   const status = await readMachineStatus({
@@ -32,30 +28,11 @@ Pages occupied by compressor:                 459700.`;
 
 test("only the agent's own programs count as the agent", () => {
   const code = "/Users/me/.buydy-agent/releases/abc";
-  assert.ok(
-    isAgentProcess(
-      "/opt/bin/node /Users/me/.buydy-agent/current/launcher.mjs",
-      code,
-    ),
-  );
-  assert.ok(
-    isAgentProcess(
-      `${code}/apps/app-agent-cron/assets/tray_darwin_release`,
-      code,
-    ),
-  );
+  assert.ok(isAgentProcess("/opt/bin/node /Users/me/.buydy-agent/current/launcher.mjs", code));
+  assert.ok(isAgentProcess(`${code}/apps/app-agent-cron/assets/tray_darwin_release`, code));
   assert.equal(
-    isAgentProcess(
-      "/bin/zsh -c node x; tail /Users/me/.buydy-agent/a.log",
-      code,
-    ),
-    false,
+    isAgentProcess("/bin/zsh -c node x; tail /Users/me/.buydy-agent/a.log", code),
+    false
   );
-  assert.equal(
-    isAgentProcess(
-      "/opt/bin/node /Users/me/repo/apps/app-agent-web/x.js",
-      code,
-    ),
-    false,
-  );
+  assert.equal(isAgentProcess("/opt/bin/node /Users/me/repo/apps/app-agent-web/x.js", code), false);
 });

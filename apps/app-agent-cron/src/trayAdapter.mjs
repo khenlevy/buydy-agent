@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  AGENT_MENU_DOT,
   AGENT_MENU_ITEM,
   BUYDY_TOKEN,
   agentMenuItems,
@@ -16,16 +17,12 @@ import { resolveAgentProfile } from "@buydy/se-agent-profile";
 import { readUpdateStatus } from "@buydy/se-agent-update";
 import logger from "@buydy/se-logger";
 
-const ASSETS = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "assets",
-);
+const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
 
 async function loadSysTray() {
   const mod = await import("systray2");
   const SysTray = [mod?.default?.default, mod?.default, mod].find(
-    (value) => typeof value === "function",
+    (value) => typeof value === "function"
   );
   if (!SysTray) throw new Error("systray2 did not export a constructor");
   return SysTray;
@@ -43,10 +40,7 @@ function trayCopyDir() {
   }
   const require = createRequire(import.meta.url);
   const pkgDir = path.dirname(require.resolve("systray2/package.json"));
-  const name =
-    process.platform === "win32"
-      ? "tray_windows_release.exe"
-      : "tray_darwin_release";
+  const name = process.platform === "win32" ? "tray_windows_release.exe" : "tray_darwin_release";
   const bundled = path.join(pkgDir, "traybin", name);
   if (fs.existsSync(bundled)) fs.chmodSync(bundled, 0o755);
   return true;
@@ -87,7 +81,7 @@ function dotBase64(color) {
   return dotIcons.get(color);
 }
 
-const DOT_TEXT = Object.freeze({ green: "🟢", orange: "🟠", red: "🔴" });
+const DOT_TEXT = Object.freeze({ green: "🟢", blue: "🔵", orange: "🟠", red: "🔴" });
 
 /** macOS draws the dot as text: the helper's item images do not show in its menus. */
 function trayTitle(item, platform = process.platform) {
@@ -110,8 +104,7 @@ const TRAY_ROWS = Object.freeze([
 ]);
 
 function trayRow(id, item, platform) {
-  if (!item)
-    return { id, title: id, tooltip: "", enabled: false, hidden: true };
+  if (!item) return { id, title: id, tooltip: "", enabled: false, hidden: true };
   return {
     id,
     title: trayTitle(item, platform),
@@ -140,13 +133,14 @@ export function buildTrayMenu(items, platform = process.platform) {
       trayRow(
         id,
         items.find((item) => item.id === id),
-        platform,
-      ),
+        platform
+      )
     ),
   };
 }
 
 const MENU_REFRESH_MS = 10_000;
+const LOADING_REFRESH_MS = 1_000;
 
 /**
  * Items the tray keeps while the agent page is down (a restart, an update, a failed start): the
@@ -165,11 +159,7 @@ const WORKERLESS_ITEMS = new Set([
  *
  * @param {number} port the agent page's loopback port
  */
-export async function readTrayMenu(
-  port,
-  fetchFn = fetch,
-  { uninstallable = false } = {},
-) {
+export async function readTrayMenu(port, fetchFn = fetch, { uninstallable = false } = {}) {
   try {
     const res = await fetchFn(`http://127.0.0.1:${port}/api/menu`);
     if (res.ok) return (await res.json()).items;
@@ -193,9 +183,7 @@ export async function readTrayMenu(
   })
     .filter((item) => WORKERLESS_ITEMS.has(item.id))
     .map((item) =>
-      item.id === AGENT_MENU_ITEM.buydyLogin
-        ? { ...item, label: "Buydy Agent" }
-        : item,
+      item.id === AGENT_MENU_ITEM.buydyLogin ? { ...item, label: "Buydy Agent" } : item
     );
 }
 
@@ -210,8 +198,8 @@ function clickedItem(action, items) {
 
 /**
  * Thin tray remote control over the agent menu. `readMenu` returns the menu items, each link
- * with its `href`. The tray refreshes every 10 seconds and after each click. A failure returns
- * started:false and does not throw.
+ * with its `href`. The tray refreshes every 10 seconds, every second while an item is loading, and
+ * after each click. A failure returns started:false and does not throw.
  *
  * @param {{ readMenu: () => Promise<object[]>, onQuit: () => void, loadTray?: Function, copyDir?: string }} options
  */
@@ -220,12 +208,7 @@ export async function startTray(options) {
     return { started: false, reason: "headless", stop() {}, update() {} };
   }
   if (process.platform !== "darwin" && process.platform !== "win32") {
-    return {
-      started: false,
-      reason: "no_tray_platform",
-      stop() {},
-      update() {},
-    };
+    return { started: false, reason: "no_tray_platform", stop() {}, update() {} };
   }
   try {
     const load = options.loadTray || loadSysTray;
@@ -247,11 +230,7 @@ export async function startTray(options) {
         // `update-menu` redraws only the icon and its tooltip. A row changes with `update-item`.
         buildTrayMenu(items).items.forEach((row, index) => {
           const { __id } = shown.items[index];
-          tray.sendAction({
-            type: "update-item",
-            item: { ...row, __id },
-            seq_id: -1,
-          });
+          tray.sendAction({ type: "update-item", item: { ...row, __id }, seq_id: -1 });
         });
       } catch {
         // The worker is restarting for an update. The next refresh redraws the menu.
@@ -273,23 +252,34 @@ export async function startTray(options) {
       }
       await refresh();
     });
-    const timer = setInterval(refresh, MENU_REFRESH_MS);
-    timer.unref?.();
     let stopped = false;
+    let timer = null;
+    const schedule = () => {
+      if (stopped) return;
+      const loading = items.some((item) => item.dot === AGENT_MENU_DOT.blue);
+      timer = setTimeout(
+        () => refresh().finally(schedule),
+        loading ? LOADING_REFRESH_MS : MENU_REFRESH_MS
+      );
+      timer.unref?.();
+    };
+    schedule();
     const handle = {
       started: true,
       pid: tray.process?.pid || null,
       update: refresh,
       stop() {
         stopped = true;
-        clearInterval(timer);
+        clearTimeout(timer);
         tray.kill(false);
       },
     };
     // The menu-bar helper is its own process. When it dies, say so, so the owner can bring it back.
     tray.process?.once?.("exit", (code) => {
-      clearInterval(timer);
-      if (!stopped) options.onHelperExit?.(code);
+      const died = !stopped;
+      stopped = true;
+      clearTimeout(timer);
+      if (died) options.onHelperExit?.(code);
     });
     return handle;
   } catch (err) {
@@ -340,12 +330,11 @@ export function keepTray(options) {
       onHelperExit: (code) => later(`tray_helper_exited_${code ?? "signal"}`),
     });
     if (tray.started) return;
-    if (tray.reason === "headless" || tray.reason === "no_tray_platform")
-      return;
+    if (tray.reason === "headless" || tray.reason === "no_tray_platform") return;
     later(
       String(tray.reason || "tray_init_failed").startsWith("tray_")
         ? tray.reason
-        : "tray_init_failed",
+        : "tray_init_failed"
     );
   }
 

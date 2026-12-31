@@ -21,11 +21,7 @@ test("tray menu is the agent menu, in order", () => {
       .map((item) => item.title);
   const rest = ["Buydy Agent UI", "Buydy UI", "Pause", "Quit"];
   assert.deepEqual(titles("win32"), ["Buydy Login", "Broker Login", ...rest]);
-  assert.deepEqual(titles("darwin"), [
-    "🔴 Buydy Login",
-    "🔴 Broker Login",
-    ...rest,
-  ]);
+  assert.deepEqual(titles("darwin"), ["🔴 Buydy Login", "🔴 Broker Login", ...rest]);
 });
 
 test("the Buydy item carries the agent status color; a signed-in broker is green; paused shows Start", () => {
@@ -36,7 +32,7 @@ test("the Buydy item carries the agent status color; a signed-in broker is green
       buydyToken: "valid",
       brokerLoggedIn: true,
     }),
-    "win32",
+    "win32"
   ).items;
   const byId = Object.fromEntries(items.map((item) => [item.id, item]));
   assert.equal(byId["buydy-login"].title, "Buydy Logged In");
@@ -48,11 +44,11 @@ test("the Buydy item carries the agent status color; a signed-in broker is green
   assert.equal(byId["buydy-login"].tooltip, "Paused");
   const dot = (state) =>
     agentMenuItems({ ...MENU_STATE, buydyToken: "valid", ...state }).find(
-      (item) => item.id === "buydy-login",
+      (item) => item.id === "buydy-login"
     ).dot;
   assert.equal(dot({}), "green");
   assert.equal(dot({ control: { paused: true } }), "orange");
-  assert.equal(dot({ updateState: "updating", running: false }), "orange");
+  assert.equal(dot({ updateState: "updating", running: false }), "blue");
   assert.equal(dot({ running: false }), "red");
   assert.equal(dot({ control: { status: "error" } }), "red");
 });
@@ -104,9 +100,7 @@ test("supervisor starts the web child before the trader and a tray failure leave
   process.env.AGENT_ALLOW_ORDER_PLACEMENT = "true";
   process.env.STOCKS_API_URL = "https://api.example.com";
   process.env.STOCKS_AGENT_SERVICE_TOKEN = "token";
-  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(
-    path.join(os.tmpdir(), "buydy-supervisor-"),
-  );
+  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-supervisor-"));
   process.env.HEADLESS = "true";
   const result = await runSupervisor({
     preflight: async () => {},
@@ -136,16 +130,13 @@ test("supervisor starts the web child before the trader and a tray failure leave
   await result.shutdown("test");
   assert.equal(
     children.every((child) => child.killed),
-    true,
+    true
   );
 });
 
 test("a refused live gate prints one actionable sentence", async () => {
   const { liveGateSentence } = await import("../../start.mjs");
-  assert.match(
-    liveGateSentence(["ibkr_account_is_paper"]),
-    /live account \(it starts with U\)/,
-  );
+  assert.match(liveGateSentence(["ibkr_account_is_paper"]), /live account \(it starts with U\)/);
   assert.match(liveGateSentence(["ibkr_account_missing"]), /on the agent page/);
   assert.match(liveGateSentence(["something_new"]), /something_new/);
   assert.match(liveGateSentence([], false), /set up for paper trading/);
@@ -153,10 +144,7 @@ test("a refused live gate prints one actionable sentence", async () => {
 
 test("readiness names the first missing step and clears once preflight passes", async () => {
   const { readinessProblem } = await import("../../start.mjs");
-  const env = {
-    AGENT_PROFILE: "paper",
-    BUYDY_AGENT_INSTALL: "/nonexistent-buydy-home",
-  };
+  const env = { AGENT_PROFILE: "paper", BUYDY_AGENT_INSTALL: "/nonexistent-buydy-home" };
   const failing = async () => {
     throw new Error("Start MongoDB.");
   };
@@ -165,12 +153,8 @@ test("readiness names the first missing step and clears once preflight passes", 
 });
 
 test("a trader that failed starts again only on Start, and only once", async () => {
-  const { pauseAgent, readControl, resumeAgent } = await import(
-    "@buydy/se-agent"
-  );
-  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(
-    path.join(os.tmpdir(), "buydy-restart-"),
-  );
+  const { pauseAgent, readControl, resumeAgent } = await import("@buydy/se-agent");
+  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-restart-"));
   const traders = [];
   const spawnChild = (script) => {
     const child = {
@@ -195,11 +179,7 @@ test("a trader that failed starts again only on Start, and only once", async () 
   });
   resumeAgent();
   await wait();
-  assert.equal(
-    traders.length,
-    1,
-    "Start on a running trader starts no second one",
-  );
+  assert.equal(traders.length, 1, "Start on a running trader starts no second one");
   traders[0].exit(1);
   await wait();
   assert.equal(readControl().status, "error");
@@ -218,14 +198,8 @@ test("a trader that failed starts again only on Start, and only once", async () 
 test("the menu offers Start after an error and never says Running without Buydy", () => {
   const item = (state, id) =>
     agentMenuItems({ ...MENU_STATE, ...state }).find((row) => row.id === id);
-  assert.equal(
-    item({ control: { status: "error" } }, "start-pause").label,
-    "Start",
-  );
-  const waiting = item(
-    { control: { status: "waiting for Buydy connection" } },
-    "buydy-login",
-  );
+  assert.equal(item({ control: { status: "error" } }, "start-pause").label, "Start");
+  const waiting = item({ control: { status: "waiting for Buydy connection" } }, "buydy-login");
   assert.equal(waiting.dot, "red");
   assert.match(waiting.tooltip, /^Not trading: Buydy is not connected/);
 });

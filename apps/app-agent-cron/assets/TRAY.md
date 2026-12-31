@@ -12,3 +12,8 @@ The tray icon is the B of Buydy. `tray-b.svg` is the source. macOS uses `trayTem
 marked 144 dpi, so it draws at 18 pt and stays sharp on Retina. `trayTemplate.png` (16 px) and
 `tray.ico` (one 32 px PNG, Windows) are rendered from the same SVG with `@resvg/resvg-js` and
 system fonts. macOS shows the PNG as a template icon, so it follows the menu bar's color.
+
+## Item dots
+
+`tray-dot-*.svg` are the sources of `trayDot-*@2x.png` (32 px, Windows; macOS draws them as text).
+Green: working. Blue: loading. Orange: paused, or needs attention. Red: signed out or not trading.

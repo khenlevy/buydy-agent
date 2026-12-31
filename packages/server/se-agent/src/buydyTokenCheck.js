@@ -16,9 +16,7 @@ const REUSE_MS = 15_000;
 /** The trader cannot work with the token, and a new sign-in is what replaces it. */
 export function buydyLoginNeeded(state) {
   return (
-    state === BUYDY_TOKEN.missing ||
-    state === BUYDY_TOKEN.refused ||
-    state === BUYDY_TOKEN.expired
+    state === BUYDY_TOKEN.missing || state === BUYDY_TOKEN.refused || state === BUYDY_TOKEN.expired
   );
 }
 
@@ -31,9 +29,7 @@ async function askBuydy(baseUrl, token, timeoutMs, fetchFn) {
     const text = await res.text();
     if (res.ok) return BUYDY_TOKEN.valid;
     if (res.status !== 401) return BUYDY_TOKEN.unknown;
-    return text.includes("agent_token_expired")
-      ? BUYDY_TOKEN.expired
-      : BUYDY_TOKEN.refused;
+    return text.includes("agent_token_expired") ? BUYDY_TOKEN.expired : BUYDY_TOKEN.refused;
   } catch {
     // No answer says nothing about the token.
     return BUYDY_TOKEN.unknown;
@@ -48,14 +44,11 @@ async function askBuydy(baseUrl, token, timeoutMs, fetchFn) {
  * @param {{ fetchFn?: typeof fetch, now?: () => number }} [deps]
  * @returns {(env?: NodeJS.ProcessEnv, timeoutMs?: number) => Promise<string>} a BUYDY_TOKEN value
  */
-export function createBuydyTokenCheck({
-  fetchFn = fetch,
-  now = Date.now,
-} = {}) {
+export function createBuydyTokenCheck({ fetchFn = fetch, now = Date.now } = {}) {
   let last = null;
   return (env = process.env, timeoutMs = 5000) => {
     const token = String(
-      env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || "",
+      env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || ""
     ).trim();
     if (!token) return Promise.resolve(BUYDY_TOKEN.missing);
     const baseUrl = String(env.STOCKS_API_URL || "").trim();

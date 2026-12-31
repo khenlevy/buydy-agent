@@ -19,15 +19,12 @@ export function readTraderHeartbeat(dir = agentTraderLogDir()) {
   }
 }
 
-/** The trader process writes this while it lives. `lastCycle` is kept until the next result. */
-export function writeTraderHeartbeat(
-  { lastCycle } = {},
-  dir = agentTraderLogDir(),
-) {
+/** The trader process writes this while it lives. Without `lastCycle` the saved one stays; null clears it. */
+export function writeTraderHeartbeat({ lastCycle } = {}, dir = agentTraderLogDir()) {
   const file = path.join(dir, FILE);
   const next = {
     at: Date.now(),
-    lastCycle: lastCycle || readTraderHeartbeat(dir)?.lastCycle || null,
+    lastCycle: lastCycle === undefined ? readTraderHeartbeat(dir)?.lastCycle || null : lastCycle,
   };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   // Renamed into place, so a reader never sees half a file.

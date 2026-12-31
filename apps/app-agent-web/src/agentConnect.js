@@ -36,11 +36,19 @@ fetch("/api/agent-connect", {
   body: JSON.stringify({ state: params.get("state"), token: params.get("token") }),
 }).then((res) => {
   if (!res.ok) throw new Error("refused");
-  show("Connected to Buydy", "This window closes in ${CONNECTED_CLOSE_SECONDS} seconds.");
-  setTimeout(() => {
+  let left = ${CONNECTED_CLOSE_SECONDS};
+  const tick = () => {
+    if (left > 0) {
+      show("Connected to Buydy", "This window closes in " + left + (left === 1 ? " second." : " seconds."));
+      left -= 1;
+      setTimeout(tick, 1000);
+      return;
+    }
+    show("Connected to Buydy", "You can close this window.");
     window.close();
     setTimeout(() => location.replace("/"), 500);
-  }, ${CONNECTED_CLOSE_SECONDS * 1000});
+  };
+  tick();
 }).catch(() => show("Not connected", "Choose Buydy Login in the Buydy menu to try again."));
 </script></body></html>`;
 }

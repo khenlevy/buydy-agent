@@ -13,6 +13,7 @@ import {
   BUYDY_TOKEN,
   buydyLoginNeeded,
   checkBuydyToken,
+  createHealthMonitor,
   readCustomerHealth,
   readTraderHeartbeat,
   resumeAgent,
@@ -43,18 +44,12 @@ import {
 } from "./agentConnect.js";
 
 function json(res, status, body) {
-  res.writeHead(status, {
-    "content-type": "application/json",
-    "cache-control": "no-store",
-  });
+  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify(body));
 }
 
 function html(res, body) {
-  res.writeHead(200, {
-    "content-type": "text/html; charset=utf-8",
-    "cache-control": "no-store",
-  });
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
   res.end(body);
 }
 
@@ -73,15 +68,13 @@ async function readJsonBody(req) {
 }
 
 /** The agent menu with the address each link item opens. The tray and the page share it. */
-async function menuState({ env, port, read, health, buydyConnected, logDir }) {
+function menuState({ env, port, read, health, buydyConnected, logDir }) {
   const control = read();
-  const snapshot = await health(env);
+  const snapshot = health();
   const update = readUpdateStatus(env);
   const hrefs = {
     [AGENT_MENU_ITEM.agentUi]: `http://127.0.0.1:${port}/`,
-    [AGENT_MENU_ITEM.buydyUi]: String(
-      env.STOCKS_WEB_URL || "https://app.buydy.co",
-    ),
+    [AGENT_MENU_ITEM.buydyUi]: String(env.STOCKS_WEB_URL || "https://app.buydy.co"),
     [AGENT_MENU_ITEM.buydyLogin]: `http://127.0.0.1:${port}/connect`,
     [AGENT_MENU_ITEM.brokerLogin]:
       snapshot.ibkrLoginUrl || buildIbkrGatewayLoginUrl(env.IBKR_GATEWAY_URL),
@@ -97,6 +90,7 @@ async function menuState({ env, port, read, health, buydyConnected, logDir }) {
         : BUYDY_TOKEN.missing
       : snapshot.buydyToken,
     heartbeat: readTraderHeartbeat(logDir),
+    checking: buydyConnected ? { ...snapshot.checking, buydyToken: false } : snapshot.checking,
     brokerLoggedIn: snapshot.ibkrLoggedIn === true,
     // The launcher marks its worker; only an installed client offers Uninstall.
     uninstallable: env.BUYDY_AGENT_WORKER === "1",
@@ -108,10 +102,7 @@ async function menuState({ env, port, read, health, buydyConnected, logDir }) {
 function runningReleaseSha(env) {
   try {
     return fs
-      .readFileSync(
-        path.join(String(env.BUYDY_AGENT_CODE || ""), ".buydy-source-sha"),
-        "utf8",
-      )
+      .readFileSync(path.join(String(env.BUYDY_AGENT_CODE || ""), ".buydy-source-sha"), "utf8")
       .trim();
   } catch {
     // A checkout of the monorepo has no published sha.
@@ -152,6 +143,8 @@ export function createAgentServer(options = {}) {
   const pause = options.pauseAgent || pauseAgent;
   const resume = options.resumeAgent || resumeAgent;
   const health = options.readHealth || readCustomerHealth;
+  // The menu and the Status view answer at once from the monitor; `/api/health` waits for all checks.
+  const monitor = options.healthMonitor || createHealthMonitor({ env });
   const readMachine = options.readMachineStatus || readMachineStatus;
   const logDir = options.logDir || agentTraderLogDir();
   const connectState = options.agentConnectState || newAgentConnectState();
@@ -173,10 +166,7 @@ export function createAgentServer(options = {}) {
           json(res, 404, { error: "trace_not_ready" });
           return;
         }
-        res.setHeader(
-          "Access-Control-Allow-Origin",
-          !origin || origin === "null" ? "*" : origin,
-        );
+        res.setHeader("Access-Control-Allow-Origin", !origin || origin === "null" ? "*" : origin);
         sendFile(res, file, "application/json");
         return;
       }
@@ -186,7 +176,7 @@ export function createAgentServer(options = {}) {
           env,
           port: req.socket.localPort,
           read,
-          health,
+          health: monitor.read,
           buydyConnected,
           logDir,
         });
@@ -195,9 +185,7 @@ export function createAgentServer(options = {}) {
       }
       if (!controls && url.pathname === "/connect" && req.method === "GET") {
         // The owner's trader has its service token in the env file, so there is nothing to connect.
-        res.writeHead(302, {
-          location: String(env.STOCKS_WEB_URL || "https://app.buydy.co"),
-        });
+        res.writeHead(302, { location: String(env.STOCKS_WEB_URL || "https://app.buydy.co") });
         res.end();
         return;
       }
@@ -212,7 +200,7 @@ export function createAgentServer(options = {}) {
             env,
             port: req.socket.localPort,
             read,
-            health,
+            health: monitor.read,
             buydyConnected,
             logDir,
           }),
@@ -229,7 +217,7 @@ export function createAgentServer(options = {}) {
             settings: maskedSettings(env),
             machine,
             release: runningReleaseSha(env),
-          }),
+          })
         );
         return;
       }
@@ -285,6 +273,7 @@ export function createAgentServer(options = {}) {
         }
         try {
           saveCustomerAgentToken(body.token, env);
+          monitor.recheck("buydyToken");
           res.writeHead(200, { "content-type": "application/json", ...cors });
           res.end(JSON.stringify({ saved: true }));
         } catch (err) {
@@ -327,10 +316,7 @@ export function createAgentServer(options = {}) {
         json(res, 200, await health(env));
         return;
       }
-      if (
-        url.pathname === "/api/settings/ibkr-account" &&
-        req.method === "POST"
-      ) {
+      if (url.pathname === "/api/settings/ibkr-account" && req.method === "POST") {
         const body = await readJsonBody(req);
         try {
           saveCustomerIbkrAccount(body.account, env);
@@ -344,6 +330,7 @@ export function createAgentServer(options = {}) {
         const body = await readJsonBody(req);
         try {
           saveCustomerAgentToken(body.token, env);
+          monitor.recheck("buydyToken");
           json(res, 200, { saved: true });
         } catch (err) {
           json(res, 400, { error: err?.message || "token_refused" });

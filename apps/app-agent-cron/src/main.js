@@ -40,13 +40,10 @@ try {
 const gate = createTraderPauseGate();
 if (readControl().paused) {
   // A pause outlives a restart on purpose. Say so, so a quiet trader is never a mystery.
-  logger.business(
-    "[app-agent-cron] started paused from the menu bar; Start resumes it",
-    {
-      action: "traderStartedPaused",
-      reason: "menu_paused",
-    },
-  );
+  logger.business("[app-agent-cron] started paused from the menu bar; Start resumes it", {
+    action: "traderStartedPaused",
+    reason: "menu_paused",
+  });
 }
 const scheduler = startAgentTraderScheduler({
   beforeTick: gate.beforeTick,

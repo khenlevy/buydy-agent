@@ -26,6 +26,7 @@ export function createTraderPauseGate(options = {}) {
   // The model stays resident between cycles. When the trader goes idle we unload it once so RAM
   // and CPU drop; running again reloads it on the next cycle.
   let modelResident = true;
+  let wasBlocked = false;
 
   async function releaseModelWhileIdle() {
     if (!modelResident) return;
@@ -33,15 +34,14 @@ export function createTraderPauseGate(options = {}) {
     const result = await unloadModel({ env });
     logger.business("[agent-trader] idle, released the local model", {
       action: "traderModelUnloaded",
-      reason: result?.unloaded
-        ? "idle_unload"
-        : result?.reason || "ollama_unreachable",
+      reason: result?.unloaded ? "idle_unload" : result?.reason || "ollama_unreachable",
     });
   }
 
   async function beforeTick() {
     const blocked = await blockedStatus();
     if (blocked) {
+      wasBlocked = true;
       markTraderStatus(blocked, dir);
       await releaseModelWhileIdle();
       return false;
@@ -53,6 +53,11 @@ export function createTraderPauseGate(options = {}) {
       return false;
     }
     modelResident = true;
+    if (wasBlocked) {
+      // What failed before the user fixed it (a new sign-in) says nothing about this trader now.
+      wasBlocked = false;
+      beat(null);
+    }
     markTraderStatus("running", dir);
     return true;
   }
@@ -95,7 +100,8 @@ export function createTraderPauseGate(options = {}) {
       }
     }, PAUSE_WATCH_MS);
     timer.unref?.();
-    beat();
+    // The last trader's result is not this one's.
+    beat(null);
     const heartbeat = setInterval(beat, HEARTBEAT_MS, undefined);
     heartbeat.unref?.();
     return () => {
