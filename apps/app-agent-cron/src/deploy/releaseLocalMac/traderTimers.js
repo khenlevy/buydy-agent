@@ -1,14 +1,18 @@
 // Starts and stops the trader launchd timers (start also loads Ollama; stop also frees it from RAM).
 
-import fs from "node:fs";
 import {
   ALL_TRADER_LAUNCHD_LABELS,
   conflictingTraderLabels,
   resolveLaunchProfile,
   traderLaunchdLabel,
 } from "../../security/agentLaunchProfile.js";
-import { isLaunchAgentLoaded, loadLaunchAgent, unloadLaunchAgent } from "./launchctl.js";
-import { agentHomeDir } from "./localMacPaths.js";
+import {
+  isLaunchAgentLoaded,
+  loadLaunchAgent,
+  removeLaunchAgent,
+  unloadLaunchAgent,
+} from "./launchctl.js";
+import { agentHomeDir, launchAgentPlistPath } from "./localMacPaths.js";
 import { ensureOllamaLaunchAgent, stopOllamaDaemon } from "./ollamaDaemon.js";
 import { traderLaunchAgentPlistPath, writeTraderLaunchAgentPlist } from "./traderLaunchAgent.js";
 
@@ -33,6 +37,9 @@ export function startTraderSchedulerTimers(env = process.env) {
       timersRunning: false,
     };
   }
+  // A conflicting profile that is stopped but still has its plist would start beside this one at login.
+  for (const other of conflictingTraderLabels(label))
+    removeLaunchAgent(launchAgentPlistPath(other));
   const ollama = ensureOllamaLaunchAgent();
   const plistPath = writeTraderLaunchAgentPlist(env);
   unloadLaunchAgent(plistPath);
@@ -52,16 +59,14 @@ export function startTraderSchedulerTimers(env = process.env) {
 }
 
 /**
- * Stop this env's profile's trader timers. Ollama is shared by every profile, so it stops (and
+ * Stop this env's profile's trader timers and drop its login item (start writes it again). Ollama is shared by every profile, so it stops (and
  * the model leaves RAM) only when no other trader is still loaded.
  * Research cases, the screen, and the seated board stay stored.
  */
 export function stopTraderSchedulerTimers(env = process.env) {
   const label = labelOf(env);
   const plistPath = traderLaunchAgentPlistPath(env);
-  if (fs.existsSync(plistPath)) {
-    unloadLaunchAgent(plistPath);
-  }
+  removeLaunchAgent(plistPath);
   const othersRunning = ALL_TRADER_LAUNCHD_LABELS.filter(
     (other) => other !== label && isLaunchAgentLoaded(other)
   );

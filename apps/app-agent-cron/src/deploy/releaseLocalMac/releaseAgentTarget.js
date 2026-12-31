@@ -9,7 +9,7 @@ import {
   ALL_TRADER_LAUNCHD_LABELS,
   traderLaunchdLabel,
 } from "../../security/agentLaunchProfile.js";
-import { isLaunchAgentLoaded, unloadLaunchAgent } from "./launchctl.js";
+import { isLaunchAgentLoaded, removeLaunchAgent, unloadLaunchAgent } from "./launchctl.js";
 import { requestedOllamaModel } from "./localMacEnv.js";
 import {
   agentLogDir,
@@ -140,9 +140,6 @@ export async function releaseAgentTarget(options = {}) {
  */
 export function stopLocalMacAgentRelease() {
   const labels = [...ALL_TRADER_LAUNCHD_LABELS, localMacDeployConfig.ollamaServiceLabel];
-  for (const label of labels) {
-    const plistPath = launchAgentPlistPath(label);
-    if (fs.existsSync(plistPath)) unloadLaunchAgent(plistPath);
-  }
+  for (const label of labels) removeLaunchAgent(launchAgentPlistPath(label));
   return { stopped: labels };
 }

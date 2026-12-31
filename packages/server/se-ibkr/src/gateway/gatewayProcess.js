@@ -20,12 +20,9 @@ import { checkJavaRuntime } from "./javaRuntime.js";
 import { patchVertxLoopbackBindClasses } from "./vertxLoopbackPatch.js";
 import { extractZip } from "./zipArchive.js";
 
-/** The first start on a slow PC takes longer than on a Mac. */
-const START_WAIT_MS = 30_000;
+/** The first start on a slow PC takes longer than on a Mac. One that is not up by then is stopped. */
+const START_WAIT_MS = 120_000;
 const START_POLL_MS = 600;
-
-/** The last gateway this process launched, until it is replaced or exits. */
-let launchedChild = null;
 
 function downloadAndUnzipGateway(installDir, zipPath) {
   logger.business("[ibkr:setup] downloading official IBKR Client Portal Gateway", {
@@ -145,16 +142,16 @@ export function stopLaunchedGateway(child) {
       process.kill(-child.pid, "SIGTERM");
     }
   } catch (error) {
-    logger.warn("[ibkr:gateway] could not stop the earlier gateway start", {
-      action: "gatewayRetryCleanupFailed",
+    logger.warn("[ibkr:gateway] could not stop the failed gateway start", {
+      action: "gatewayStartCleanupFailed",
       reason: "process_stop_failed",
       pid: child.pid,
       error: error?.message || String(error),
     });
     return false;
   }
-  logger.warn("[ibkr:gateway] stopped an earlier gateway start that never took the port", {
-    action: "gatewayRetryCleanup",
+  logger.warn("[ibkr:gateway] stopped a gateway start that never took the port", {
+    action: "gatewayStartCleanup",
     reason: "gateway_never_listened",
     pid: child.pid,
   });
@@ -162,13 +159,48 @@ export function stopLaunchedGateway(child) {
 }
 
 /**
- * Starts the local IBKR Client Portal Gateway in the background. Call it only when nothing listens
- * on the port: an earlier start by this process that is still not listening is stopped first.
+ * Waits until the launched gateway listens. One that exits or misses the deadline is stopped, so a
+ * failed start never leaves a process behind.
  *
- * @param {{ installDir: string, logDir: string }} options
+ * @param {object} child
+ * @param {{ check: () => Promise<{ running: boolean }>, waitMs?: number, pollMs?: number }} options
+ */
+export async function waitForGateway(child, options) {
+  const { check, waitMs = START_WAIT_MS, pollMs = START_POLL_MS } = options;
+  let ready = false;
+  try {
+    const deadline = Date.now() + waitMs;
+    while (Date.now() < deadline) {
+      const status = await check();
+      if (status.running) {
+        ready = true;
+        return status;
+      }
+      if (child.exitCode !== null || child.signalCode !== null) break;
+      await sleepMs(pollMs);
+    }
+    return await check();
+  } finally {
+    if (!ready) stopLaunchedGateway(child);
+  }
+}
+
+/**
+ * Starts the local IBKR Client Portal Gateway in the background. It always listens on
+ * `IBKR_DEFAULT_GATEWAY_PORT`, so nothing is launched when that port is taken or cannot be read.
+ *
+ * @param {{ installDir: string, logDir: string, checkStatus?: Function }} options
  */
 export async function startIbkrGatewayProcess(options) {
-  const { installDir, logDir } = options;
+  const { installDir, logDir, checkStatus = checkIbkrGatewayStatus } = options;
+  const before = await checkStatus({ installDir });
+  if (before.running || before.portCheckFailed) {
+    return {
+      ...before,
+      started: false,
+      reason: before.running ? "gateway_already_running" : "socket_check_unavailable",
+    };
+  }
   const setup = setupIbkrGatewayFiles({ installDir });
   const javaCheck = checkJavaRuntime({ installDir });
   if (!javaCheck.ok) {
@@ -180,7 +212,6 @@ export async function startIbkrGatewayProcess(options) {
   const outFd = fs.openSync(path.join(logDir, "ibkr-gateway.stdout.log"), "a");
   const errFd = fs.openSync(path.join(logDir, "ibkr-gateway.stderr.log"), "a");
 
-  stopLaunchedGateway(launchedChild);
   const { cmd, args } = gatewayCommand();
   const child = spawn(cmd, args, {
     cwd: installDir,
@@ -190,23 +221,18 @@ export async function startIbkrGatewayProcess(options) {
     windowsHide: true,
   });
   child.unref();
-  launchedChild = child;
+  fs.closeSync(outFd);
+  fs.closeSync(errFd);
 
-  const started = Date.now();
-  while (Date.now() - started < START_WAIT_MS) {
-    const status = await checkIbkrGatewayStatus({ installDir });
-    if (status.running) {
-      assertGatewayOnLoopback();
-      return { ...status, setup };
-    }
-    await sleepMs(START_POLL_MS);
-  }
-
-  return { ...(await checkIbkrGatewayStatus({ installDir })), setup };
+  const status = await waitForGateway(child, { check: () => checkStatus({ installDir }) });
+  if (status.running) assertGatewayOnLoopback();
+  return { ...status, started: status.running, setup };
 }
 
 /**
- * Ensures the Client Portal Gateway JVM is listening on loopback; starts it when absent.
+ * Ensures the Client Portal Gateway JVM is listening on loopback; starts it when absent. A gateway
+ * URL on another port is never started here: ours listens on `IBKR_DEFAULT_GATEWAY_PORT` only. On
+ * 2026-12-20 a test install watching 5056 launched 94 gateways on 5055, one per retry.
  *
  * @param {{ gatewayUrl?: string, installDir?: string, logDir?: string }} [options]
  */
@@ -219,6 +245,15 @@ export async function ensureIbkrGatewayProcessRunning(options = {}) {
     // The port may be taken by a healthy gateway. The next tick checks again.
     return { ...status, started: false, reason: "socket_check_unavailable" };
   }
+  if (Number(new URL(status.gatewayUrl).port) !== IBKR_DEFAULT_GATEWAY_PORT) {
+    logger.warn("[ibkr:gateway] not started: the gateway address uses another port", {
+      action: "gatewayStartSkipped",
+      reason: "gateway_port_not_managed",
+      gatewayUrl: status.gatewayUrl,
+      managedPort: IBKR_DEFAULT_GATEWAY_PORT,
+    });
+    return { ...status, started: false, reason: "gateway_port_not_managed" };
+  }
   const installDir = options.installDir;
   const logDir = options.logDir;
   if (!installDir || !logDir) {
@@ -229,8 +264,7 @@ export async function ensureIbkrGatewayProcessRunning(options = {}) {
       hint: "Set installDir and logDir or run yarn ibkr:start",
     };
   }
-  const started = await startIbkrGatewayProcess({ installDir, logDir });
-  return { ...started, started: true };
+  return startIbkrGatewayProcess({ installDir, logDir });
 }
 
 /**

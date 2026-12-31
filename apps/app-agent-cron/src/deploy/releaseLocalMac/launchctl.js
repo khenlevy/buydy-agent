@@ -33,6 +33,17 @@ export function unloadLaunchAgent(plistPath) {
   return true;
 }
 
+/**
+ * Unload and delete the plist. macOS loads every plist in LaunchAgents at login, so a job that is
+ * only unloaded comes back after a restart.
+ */
+export function removeLaunchAgent(plistPath, unload = unloadLaunchAgent) {
+  if (!fs.existsSync(plistPath)) return false;
+  unload(plistPath);
+  fs.rmSync(plistPath, { force: true });
+  return true;
+}
+
 /** `bootstrap` into the GUI domain, else legacy `load -w`. Throws when the plist is missing. */
 export function loadLaunchAgent(plistPath) {
   if (!fs.existsSync(plistPath)) {

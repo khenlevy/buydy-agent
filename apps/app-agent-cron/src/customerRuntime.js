@@ -86,7 +86,9 @@ export async function ensureCustomerRuntime(env = process.env, options = {}) {
   });
   if (gateway?.running === false) {
     throw new Error(
-      "The IBKR gateway did not start on https://127.0.0.1:5055. Run yarn start again."
+      gateway.reason === "gateway_port_not_managed"
+        ? `Nothing listens on IBKR_GATEWAY_URL (${gateway.gatewayUrl}). Start that gateway, or remove the setting to use the built-in one on port 5055.`
+        : "The IBKR gateway did not start on https://127.0.0.1:5055. Run yarn start again."
     );
   }
   return { ollama: true, gateway: true };
