@@ -1,4 +1,9 @@
-import { assembleTraderUserMessage, buildLiveSessionHeader } from "@buydy/se-agent";
+import {
+  assembleTraderUserMessage,
+  buildLiveSessionHeader,
+  hasOpenStockExchange,
+  symbolExchangeSession,
+} from "@buydy/se-agent";
 import { mapBrokerBook } from "./traderBook.js";
 
 /**
@@ -82,6 +87,7 @@ const PREPARED_AFTER_OPEN_MS = 60 * 60 * 1000;
  * The prepared batch a cycle may start on: markets about to open or opened in the last hour,
  * without names already held, ordered or seated. The saved batch keeps a market for six hours
  * after its open, so cycles started on PROX.BR (held, Brussels already closed) on 2026-12-31.
+ * While any stock market is open, only names trading now stay: the gate refuses the others.
  *
  * @param {Array<{ symbols?: string[], opensAt?: Date|string }>} entries
  * @param {Iterable<string>} taken
@@ -90,11 +96,16 @@ const PREPARED_AFTER_OPEN_MS = 60 * 60 * 1000;
 export function openPreparedEntries(entries = [], taken = [], now = new Date()) {
   const skip = new Set([...taken].map((symbol) => String(symbol).toUpperCase()));
   const oldest = now.getTime() - PREPARED_AFTER_OPEN_MS;
+  const anyOpen = hasOpenStockExchange(now);
+  const allowed = (symbol) =>
+    symbol &&
+    !skip.has(String(symbol).toUpperCase()) &&
+    (!anyOpen || symbolExchangeSession(symbol, now).isOpen === true);
   return (Array.isArray(entries) ? entries : [])
     .filter((entry) => new Date(entry?.opensAt ?? NaN).getTime() >= oldest)
     .map((entry) => ({
       ...entry,
-      symbols: (entry?.symbols || []).filter((s) => s && !skip.has(String(s).toUpperCase())),
+      symbols: (entry?.symbols || []).filter(allowed),
     }))
     .filter((entry) => entry.symbols.length > 0);
 }

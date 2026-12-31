@@ -105,15 +105,20 @@ describe("cycle context", () => {
   });
 });
 
-it("a prepared batch starts on a market about to open and a name not already taken", async () => {
+it("a prepared batch starts only on a name the agent may research now", async () => {
   const { openPreparedEntries, firstPreparedSymbol } = await import("../../src/cycleContext.js");
-  const now = new Date("2026-12-31T13:31:49Z");
   const entries = [
     { exchange: "BR", opensAt: "2026-12-31T08:00:00.000Z", symbols: ["PROX.BR", "SOLB.BR"] },
     { exchange: "US", opensAt: "2026-12-31T14:30:00.000Z", symbols: ["CVS.US", "CI.US"] },
   ];
-  const open = openPreparedEntries(entries, ["prox.br", "cvs.us"], now);
-  assert.equal(firstPreparedSymbol(open), "CI.US");
-  assert.equal(open.length, 1);
+  const first = (iso) =>
+    firstPreparedSymbol(openPreparedEntries(entries, ["prox.br", "cvs.us"], new Date(iso)));
+  // Tel Aviv is trading and New York is not: the gate would refuse a US name.
+  assert.equal(first("2026-12-31T13:31:49Z"), null);
+  assert.equal(first("2026-12-31T14:35:00Z"), "CI.US");
   assert.deepEqual(entries[1].symbols, ["CVS.US", "CI.US"]);
+  // No stock market open on a Saturday: the coming open is prepared.
+  const monday = [{ exchange: "US", opensAt: "2027-01-04T14:30:00.000Z", symbols: ["CI.US"] }];
+  const saturday = new Date("2027-01-02T12:00:00Z");
+  assert.equal(firstPreparedSymbol(openPreparedEntries(monday, [], saturday)), "CI.US");
 });
