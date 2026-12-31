@@ -1,6 +1,5 @@
 import {
   executeOpenMarketSell,
-  fetchOpenMarketBuyRows,
   listActiveTheses,
   listJournalEntries,
   LOCAL_OWNER_USER_ID,
@@ -12,6 +11,7 @@ import {
   runAgentLoop,
   upsertTraderThesis,
 } from "@buydy/se-agent";
+import { readMarketWalk } from "./cycle/marketWalkCache.js";
 import { projectSellAudit, projectToolAudit } from "./audit/auditEvent.js";
 import { placePreparedOpenMarketBuy, recordOpenMarketBuy } from "./openMarketCycle.js";
 import { readOpenMarketBuyDayState, writeOpenMarketBuyDayState } from "./openMarketBuyDayFile.js";
@@ -134,7 +134,7 @@ export async function runTraderPass(deps) {
       const avoid = Array.isArray(deps.traderPolicy?.avoidSymbols)
         ? deps.traderPolicy.avoidSymbols
         : [];
-      return fetchOpenMarketBuyRows(deps.dataProvider, {
+      return readMarketWalk(deps.dataProvider, {
         now: now instanceof Date ? now : new Date(),
         avoidSymbols: avoid,
       });

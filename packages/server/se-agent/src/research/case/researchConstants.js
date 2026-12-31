@@ -18,6 +18,8 @@ export const RESEARCH_BUDGET = Object.freeze({
   openScanMs: 6 * 60 * 1000,
   cooldownMs: 24 * 60 * 60 * 1000,
   screenFreshMs: 6 * 60 * 60 * 1000,
+  /** A saved deep dive or filing read older than this is read again before it is judged. */
+  readingReuseMs: 6 * 60 * 60 * 1000,
   /** A new pass reuses a screen this young unless a market opened since. */
   screenReuseMs: 30 * 60 * 1000,
 });

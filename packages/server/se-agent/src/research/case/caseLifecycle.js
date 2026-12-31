@@ -26,12 +26,26 @@ export function screenIsFresh(evidence, now = new Date(), validAfter = null) {
   return now.getTime() - fetched < RESEARCH_BUDGET.screenFreshMs;
 }
 
-/** Saved evidence is served again unless it is an old screen, a stale deep dive, or a first transient failure. */
+const AGED_READS = new Set(["deep_dive", "filing_review"]);
+
+/**
+ * A deep dive or filing read saved more than six hours ago. These had no age limit, so a stock
+ * seen again after its cooldown was judged on its old readings and a new filing was never seen:
+ * 10 of 11 stocks served from a saved dive were deferred on 2026-12-31, 0 of 59 read fresh.
+ */
+function isAgedRead(existing, now) {
+  if (!AGED_READS.has(existing.operation)) return false;
+  const fetched = Date.parse(existing.fetchedAt);
+  return !Number.isFinite(fetched) || now.getTime() - fetched >= RESEARCH_BUDGET.readingReuseMs;
+}
+
+/** Saved evidence is served again unless it is an old screen or read, a stale deep dive, or a first transient failure. */
 export function shouldReuseEvidence(existing, now = new Date(), validAfter = null) {
   if (!existing) return false;
   if (existing.operation === "screen" || isScreenTool(existing.tool)) {
     return screenIsFresh(existing, now, validAfter);
   }
+  if (isAgedRead(existing, now)) return false;
   if (
     existing.operation === "deep_dive" &&
     caseHasStalePriceLinked({ findings: existing.findings }, now)

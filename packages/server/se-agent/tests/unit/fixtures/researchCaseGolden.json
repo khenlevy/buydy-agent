@@ -149,6 +149,7 @@
         "maxAgeMs": 900000,
         "openScanMs": 360000,
         "cooldownMs": 86400000,
+        "readingReuseMs": 21600000,
         "screenFreshMs": 21600000,
         "screenReuseMs": 1800000
       },

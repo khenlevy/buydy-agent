@@ -435,3 +435,4 @@ export {
   withShadowComposite,
 } from "./shadow/compositeShadow.js";
 export { ORDER_INTENT_TTL_MS } from "./decisions/orderIntent.js";
+export { screenReuseFloor } from "./research/controller/screenCursor.js";
