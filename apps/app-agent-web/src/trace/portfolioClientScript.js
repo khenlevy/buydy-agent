@@ -4,7 +4,7 @@
  * what the reader had open.
  */
 export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
-    const portfolioState = { perf: 'performance', span: 'all', orders: 'placed', page: 0, folds: {} };
+    const portfolioState = { perf: 'gain', span: 'all', orders: 'placed', page: 0, folds: {} };
     const portfolioPanel = document.querySelector('[data-panel="portfolio"]');
     let portfolioSource = '';
     try {
@@ -48,9 +48,24 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
     }
     function perfRows() {
       const data = JSON.parse(portfolioPanel.querySelector('[data-perf-data]').textContent);
-      const value = portfolioState.perf === 'value';
-      const rows = data.points.slice(data.starts[portfolioState.span]).filter((row) => (value ? row.nav : row.growth) != null);
-      return rows.map((row) => ({ at: row.at, y: value ? row.nav : row.growth / rows[0].growth - 1 }));
+      const mode = portfolioState.perf;
+      const field = mode === 'value' ? 'nav' : mode === 'gain' ? 'invested' : 'growth';
+      const rows = data.points.slice(data.starts[portfolioState.span]).filter((row) => row[field] != null && row.nav != null);
+      if (mode === 'value') return rows.map((row) => ({ at: row.at, y: row.nav }));
+      if (mode === 'gain') {
+        // Gain within the period: value change less the money moved in or out over it.
+        const first = rows[0];
+        return rows.map((row) => ({
+          at: row.at,
+          y: first ? (row.nav - row.invested) - (first.nav - first.invested) : 0,
+          capital: first ? first.nav + (row.invested - first.invested) : 0,
+        }));
+      }
+      return rows.map((row) => ({ at: row.at, y: row.growth / rows[0].growth - 1 }));
+    }
+    function gainText(row) {
+      const pct = row.capital > 0 ? ' (' + signedPct(row.y / row.capital) + ')' : '';
+      return (row.y > 0 ? '+' : row.y < 0 ? '-' : '') + dollars(Math.abs(row.y)) + pct;
     }
     function svgNode(name, attrs, text) {
       const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -63,23 +78,26 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
       const now = portfolioPanel.querySelector('[data-perf-now]');
       const since = portfolioPanel.querySelector('[data-perf-since]');
       const value = portfolioState.perf === 'value';
-      const words = value ? dollars : signedPct;
+      const gain = portfolioState.perf === 'gain';
+      const words = value ? dollars : gain ? (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + dollars(Math.abs(v)) : signedPct;
       const rows = perfRows();
       chart.replaceChildren();
       now.className = 'perf-now';
       if (rows.length < 2) {
         now.textContent = rows.length && value ? words(rows[0].y) : '—';
-        since.textContent = value
+        since.textContent = value || gain
           ? 'Not enough account history for this period yet.'
           : 'No daily return from Interactive Brokers for this period yet.';
         return;
       }
       const last = rows[rows.length - 1];
-      now.textContent = words(last.y);
+      now.textContent = gain ? gainText(last) : words(last.y);
       if (!value && last.y) now.classList.add(last.y > 0 ? 'up' : 'down');
-      since.textContent = value
-        ? 'Since ' + dayText(rows[0].at) + '. Deposits and withdrawals move this line.'
-        : 'Since ' + dayText(rows[0].at) + '. Time-weighted return from Interactive Brokers: deposits and withdrawals are not counted as gains or losses.';
+      since.textContent = gain
+        ? 'Since ' + dayText(rows[0].at) + '. Account value, cash included, against ' + dollars(last.capital) + ' put in less money taken out. Money moved in or out is worked out from the daily values and returns Interactive Brokers reports.'
+        : value
+          ? 'Since ' + dayText(rows[0].at) + '. Deposits and withdrawals move this line.'
+          : 'Since ' + dayText(rows[0].at) + '. Time-weighted return from Interactive Brokers: deposits and withdrawals are not counted as gains or losses.';
       const width = chart.clientWidth;
       if (!width) return;
       const height = 260;
@@ -120,7 +138,7 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
         dot.setAttribute('cx', x(at));
         dot.setAttribute('cy', y(rows[at].y));
         const strong = document.createElement('b');
-        strong.textContent = words(rows[at].y);
+        strong.textContent = gain ? gainText(rows[at]) : words(rows[at].y);
         tip.replaceChildren(strong, dayText(rows[at].at));
         tip.hidden = false;
         const left = x(at) + 12;

@@ -66,3 +66,30 @@ test("the tab ignores another account's figures and folds every section", () => 
   assert.ok(html.includes('<span class="down">-1.00</span>'));
   assert.equal(html.match(/data-fold=/g).length, 3);
 });
+
+test("money put in is the value change the day's return does not explain", async () => {
+  const { moneyPutIn } = await import("../../src/trace/performanceView.js");
+  // Khen's IBKR series, 2026-12-08 to 12-17 and 12-31 (account value, time-weighted growth).
+  const daily = [
+    { nav: 13, growth: 1 },
+    { nav: 3037, growth: 1 },
+    { nav: 2966.7, growth: 0.976851 },
+    { nav: 2915.22, growth: 0.9599 },
+    { nav: 7985.58, growth: 0.952193 },
+    { nav: 8024.73, growth: 0.956861 },
+  ];
+  const invested = moneyPutIn(daily);
+  assert.equal(invested[0], 13);
+  assert.equal(invested[1], 3037);
+  assert.ok(Math.abs(invested[2] - 3037) < 0.01);
+  assert.ok(Math.abs(invested[4] - invested[3] - (7985.58 - 2915.22 * (0.952193 / 0.9599))) < 1e-6);
+  assert.ok(Math.abs(invested[5] - invested[4]) < 0.01);
+  assert.deepEqual(
+    moneyPutIn([
+      { nav: 1, growth: 1 },
+      { nav: null, growth: 1 },
+      { nav: 2, growth: 1 },
+    ]),
+    [1, null, null]
+  );
+});
