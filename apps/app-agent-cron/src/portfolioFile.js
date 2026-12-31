@@ -151,6 +151,10 @@ export async function refreshPortfolio({ broker, dataProvider, dir, now = new Da
       return points ? { points: joinPerformance(block.points, points) } : null;
     });
   }
+  if (typeof broker?.getAccountTotals === "function") {
+    // The account's own totals (value, day P&L, unrealized, realized, cash), as IBKR shows them.
+    await part("account", HOLDINGS_EVERY_MS, () => broker.getAccountTotals());
+  }
   if (typeof broker?.getHoldingReadings !== "function") return next;
   let positions = [];
   await part("holdings", HOLDINGS_EVERY_MS, async () => {

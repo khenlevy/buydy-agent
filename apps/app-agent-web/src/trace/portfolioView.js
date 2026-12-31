@@ -1,7 +1,7 @@
 import { readPortfolio, readTransactions } from "../traderFiles.js";
 import { holdingRows, renderHoldings } from "./holdingsView.js";
 import { orderRows, renderOrders } from "./ordersView.js";
-import { performancePoints, renderPerformance, todayChange } from "./performanceView.js";
+import { performancePoints, renderPerformance } from "./performanceView.js";
 import { esc, fullSum, money, pct, signed } from "./portfolioFormat.js";
 
 export function portfolioStyles() {
@@ -59,20 +59,33 @@ function moneyAndPct(usd, ratio) {
   return signed(`${money(usd)}${pctPart}`, usd);
 }
 
-function tiles(book, rows, points) {
-  const value = book?.account?.netLiquidationUsd;
-  const cash = book?.account?.cash;
-  const positionsToday = fullSum(rows, "dailyPnl");
-  const open = fullSum(rows, "unrealizedPnl");
+function finiteOr(...values) {
+  for (const value of values) {
+    if (value != null && Number.isFinite(Number(value))) return Number(value);
+  }
+  return null;
+}
+
+/**
+ * Totals as IBKR's dashboard shows them: the refresh loop's account read (every 5 minutes) wins
+ * over the trading cycle's book. Today is IBKR's own day P&L for the whole account.
+ */
+function tiles(book, rows, points, account) {
+  const value = finiteOr(account?.netLiquidationUsd, book?.account?.netLiquidationUsd);
+  const cash = finiteOr(account?.cash, book?.account?.cash);
+  const open = finiteOr(account?.unrealizedPnl, fullSum(rows, "unrealizedPnl"));
   const cost = fullSum(rows, "costBasis");
+  const realized = finiteOr(account?.realizedPnl);
+  const today = finiteOr(account?.dailyPnl, fullSum(rows, "dailyPnl"));
   const last = points.at(-1);
   const gain = last ? last.nav - last.invested : null;
-  const today = todayChange(points);
-  const cashShare = Number(value) > 0 && cash != null ? Number(cash) / Number(value) : null;
+  const cashShare = value > 0 && cash != null ? cash / value : null;
+  const todayBase = value != null && today != null ? value - today : null;
   return `<div class="tiles">
       ${tile("Account value", esc(money(value)), last ? `${moneyAndPct(gain, gain / last.invested)} on ${esc(money(last.invested))} put in` : "USD")}
-      ${tile("Today", today ? moneyAndPct(today.usd, today.pct) : moneyAndPct(positionsToday, null), today ? `Whole account. Open positions ${moneyAndPct(positionsToday, null)}` : "Open positions")}
+      ${tile("Today", moneyAndPct(today, todayBase > 0 ? today / todayBase : null), account?.dailyPnl != null ? "Whole account, from IBKR" : "Open positions")}
       ${tile("Unrealized P&L", moneyAndPct(open, open != null && cost ? open / cost : null), "Open positions, on cost")}
+      ${tile("Realized P&L", moneyAndPct(realized, null), "Closed today, from IBKR")}
       ${tile("Cash", esc(money(cash)), cashShare == null ? "USD" : `${esc(pct(cashShare))} of the account`)}
     </div>`;
 }
@@ -97,8 +110,12 @@ export function renderPortfolio(logDir, book) {
   const transactions = readTransactions(logDir);
   const holdings = holdingRows(book, transactions, portfolio);
   const orders = orderRows(transactions, book);
-  const points = performancePoints(portfolio, book?.account?.netLiquidationUsd);
-  return `${tiles(book, holdings, points)}
+  const totals = portfolio.account || null;
+  const points = performancePoints(
+    portfolio,
+    finiteOr(totals?.netLiquidationUsd, book?.account?.netLiquidationUsd)
+  );
+  return `${tiles(book, holdings, points, totals)}
     ${fold("performance", "Performance", "", renderPerformance(points))}
     ${fold("holdings", "Your holdings", `${holdings.length} positions, in USD`, renderHoldings(holdings))}
     ${fold("orders", "Orders", "In USD, newest first", renderOrders(orders))}`;

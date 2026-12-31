@@ -86,7 +86,7 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
       const last = rows[rows.length - 1];
       now.textContent = gainText(last);
       if (last.gain) now.classList.add(last.gain > 0 ? 'up' : 'down');
-      since.textContent = 'Account value, cash included, against ' + dollars(last.invested) + ' put in less money taken out. The dollar figure on each day is the gain to that day. Money moved in or out is worked out from the daily values and returns Interactive Brokers reports.';
+      since.textContent = 'Account value, cash included, against ' + dollars(last.invested) + ' put in less money taken out. The dollar figure on each day is the gain to that day. Interactive Brokers\\u2019 Performance tab shows a time-weighted return instead, which weighs each day the same whatever the balance. Money moved in or out is worked out from the daily values and returns Interactive Brokers reports.';
       const width = chart.clientWidth;
       if (!width) return;
       const height = 260;

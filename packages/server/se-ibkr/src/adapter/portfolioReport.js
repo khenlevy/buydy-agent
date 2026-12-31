@@ -62,6 +62,39 @@ export function mapIbkrPerformance(body, accountId) {
 }
 
 /**
+ * The account's own totals as IBKR's dashboard shows them, in the base currency:
+ * - from `/iserver/account/pnl/partitioned` (the account's `.Core` row): `dailyPnl` (dpl),
+ *   `netLiquidationUsd` (nl), `unrealizedPnl` (upl);
+ * - from the ledger's BASE entry: `cash`, `realizedPnl`, and value or unrealized where the first
+ *   answer lacked them.
+ * A figure neither answer sent stays null. Null when neither answer had any.
+ *
+ * @param {object|null} pnlBody
+ * @param {object|null} ledgerBody
+ * @param {string} accountId
+ */
+export function mapAccountTotals(pnlBody, ledgerBody, accountId) {
+  const rows = pnlBody?.upnl && typeof pnlBody.upnl === "object" ? pnlBody.upnl : {};
+  const core = rows[`${accountId}.Core`] || null;
+  const base = ledgerBody?.BASE || null;
+  const pick = (...values) => {
+    for (const value of values) {
+      const n = plainNumber(value);
+      if (n != null) return n;
+    }
+    return null;
+  };
+  const totals = {
+    netLiquidationUsd: pick(core?.nl, base?.netliquidationvalue),
+    dailyPnl: pick(core?.dpl),
+    unrealizedPnl: pick(core?.upl, base?.unrealizedpnl),
+    realizedPnl: pick(base?.realizedpnl),
+    cash: pick(base?.cashbalance),
+  };
+  return Object.values(totals).some((value) => value != null) ? totals : null;
+}
+
+/**
  * One holding's day figures in USD. A field IBKR did not send stays null.
  *
  * @param {object} row snapshot row
@@ -132,5 +165,14 @@ export function createPortfolioReport(ctx) {
     return out;
   }
 
-  return { getPerformanceHistory, getHoldingReadings };
+  /** The account's value, day P&L, unrealized and realized P&L, and cash, as IBKR shows them. */
+  async function getAccountTotals() {
+    await primer.ensurePortfolioAccountsPrimed(false);
+    const read = (path) => requestIbkr(path, { method: "GET" }, REPORT_READ).catch(() => null);
+    const pnl = await read("/iserver/account/pnl/partitioned");
+    const ledger = await read(`/portfolio/${encodeURIComponent(accountId)}/ledger`);
+    return mapAccountTotals(pnl, ledger, accountId);
+  }
+
+  return { getPerformanceHistory, getHoldingReadings, getAccountTotals };
 }

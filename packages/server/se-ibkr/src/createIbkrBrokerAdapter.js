@@ -152,6 +152,7 @@ export function createIbkrBrokerAdapter(options = {}) {
     listFills: portfolioReads.listFills,
     getPerformanceHistory: portfolioReport.getPerformanceHistory,
     getHoldingReadings: portfolioReport.getHoldingReadings,
+    getAccountTotals: portfolioReport.getAccountTotals,
 
     rememberInstrument(conid, symbol) {
       ctx.rememberConidSymbol(conid, symbol);

@@ -109,3 +109,20 @@ test("a refused report never latches the session as lost; a normal read still do
   await assert.rejects(http.requestIbkr("/portfolio/accounts"));
   assert.deepEqual(seen, ["/portfolio/accounts", "reset", "notify"]);
 });
+
+test("account totals read IBKR's day P&L, value, unrealized, realized and cash", async () => {
+  const { mapAccountTotals } = await import("../../src/adapter/portfolioReport.js");
+  const totals = mapAccountTotals(
+    { upnl: { "U1.Core": { dpl: 8.04, nl: 8135.62, upl: 55.48 } } },
+    { BASE: { realizedpnl: -5.75, cashbalance: 4202.11, netliquidationvalue: 1 }, USD: {} },
+    "U1"
+  );
+  assert.deepEqual(totals, {
+    netLiquidationUsd: 8135.62,
+    dailyPnl: 8.04,
+    unrealizedPnl: 55.48,
+    realizedPnl: -5.75,
+    cash: 4202.11,
+  });
+  assert.equal(mapAccountTotals(null, null, "U1"), null);
+});
