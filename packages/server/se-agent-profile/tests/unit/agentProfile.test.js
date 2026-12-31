@@ -198,4 +198,7 @@ test("trading settings keep today's values for every profile", async () => {
     assert.equal(AGENT_TRADING_SETTINGS[name].AGENT_STRATEGY_EARNINGS_BLOCK_DAYS, "5");
   }
   assert.equal(agentTradingSettings(null), AGENT_TRADING_SETTINGS.live);
+  assert.equal(AGENT_TRADING_SETTINGS.live.AGENT_RISK_RESERVED_CASH_PCT, "1");
+  assert.equal(AGENT_TRADING_SETTINGS.live.AGENT_RISK_MAX_DEPLOYED_PCT, "99");
+  assert.equal(AGENT_TRADING_SETTINGS.paper.AGENT_RISK_RESERVED_CASH_PCT, "13.75");
 });

@@ -1,17 +1,17 @@
 {
-  "sha": "1cfe7d6ad7f876df4cc9d61afdcdb67434b8a9f5",
-  "publishedAt": "2026-12-31T04:58:48.459Z",
+  "sha": "f630c96cda80c2b61a99203a7e5a5761645f155e",
+  "publishedAt": "2026-12-31T05:12:14.863Z",
   "minNode": "24.0.0",
   "minLauncherVersion": "1.0.0",
   "model": "qwen3.5:9b",
   "assets": {
     "darwin-arm64": {
-      "url": "https://github.com/khenlevy/buydy-agent/releases/download/agent-1cfe7d6ad7f8/buydy-agent-darwin-arm64.tar.gz",
-      "sha256": "7cd5eee3a0dd1e1cdc9482e3dcc449cc5f3576d1d2e9a93a0d28230a5820f0bd"
+      "url": "https://github.com/khenlevy/buydy-agent/releases/download/agent-f630c96cda80/buydy-agent-darwin-arm64.tar.gz",
+      "sha256": "3b37d8b97ac33fd065633e77efc62ccf2d533f57b91b19c649e126c1a26e7eab"
     },
     "win32-x64": {
-      "url": "https://github.com/khenlevy/buydy-agent/releases/download/agent-1cfe7d6ad7f8/buydy-agent-win32-x64.tar.gz",
-      "sha256": "0276b56a062946ee555cc8bb2dd22f685384bf3db938fd33439f1ed99bdf9ada"
+      "url": "https://github.com/khenlevy/buydy-agent/releases/download/agent-f630c96cda80/buydy-agent-win32-x64.tar.gz",
+      "sha256": "51037ce546414b24aa8a199c0b6cb8ab8fbd206dbe9b8ce4341609237b1a94d9"
     }
   }
 }

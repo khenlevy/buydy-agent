@@ -90,7 +90,7 @@ function withForeignSymbolsRemoved(reason, error, caseSymbol) {
   if (!symbolsInText(reason).includes(String(caseSymbol).toUpperCase())) return null;
   let text = String(reason || "");
   for (const symbol of foreign) {
-    text = text.replace(new RegExp(`\\b${escapeRegExp(symbol)}\\b`, "gi"), "another name");
+    text = text.replace(new RegExp(`(?<![A-Z0-9-])${escapeRegExp(symbol)}\\b`, "gi"), "another name");
   }
   return text === reason ? null : text;
 }

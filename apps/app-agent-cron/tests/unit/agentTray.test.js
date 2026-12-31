@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { pauseAgent, readControl } from "@buydy/se-agent";
-import { keepTray, readTrayMenu } from "../../src/trayAdapter.mjs";
+import { buildTrayMenu, keepTray, readTrayMenu, startTray } from "../../src/trayAdapter.mjs";
 import { stopOwnerTimers } from "../../src/ownerTray.js";
 import { createTraderPauseGate } from "../../src/traderPauseGate.js";
 
@@ -112,4 +112,60 @@ test("a blocked trader waits with its reason", async () => {
   });
   assert.equal(await gate.beforeTick(), false);
   assert.equal(readControl(dir).status, "waiting for Buydy connection");
+});
+
+test("a status change reaches its row, which update-menu alone never redraws", { skip: process.platform !== "darwin" }, async () => {
+  const sent = [];
+  let click = null;
+  class FakeTray {
+    constructor({ menu }) {
+      menu.items.forEach((row, index) => {
+        row.__id = index + 2;
+      });
+      this.menu = menu;
+    }
+    async ready() {}
+    onClick(fn) {
+      click = fn;
+    }
+    sendAction(action) {
+      sent.push(action);
+    }
+    kill() {}
+  }
+  const row = (id, label, dot, enabled = true) => ({ id, label, dot, enabled, tooltip: "" });
+  let menu = [row("buydy-login", "Buydy Login", "red"), row("broker-login", "Broker Login", "red")];
+  const tray = await startTray({
+    readMenu: async () => menu,
+    onQuit() {},
+    loadTray: async () => FakeTray,
+    copyDir: "",
+  });
+  assert.equal(tray.started, true);
+  menu = [
+    row("buydy-login", "Buydy Logged In", "green", false),
+    row("broker-login", "Broker Logged In", "green", false),
+  ];
+  await tray.update();
+  tray.stop();
+  assert.ok(sent.every((action) => action.type === "update-item" && action.seq_id === -1));
+  assert.deepEqual(
+    sent.slice(0, 2).map((action) => [action.item.__id, action.item.title]),
+    [
+      [2, "🟢 Buydy Logged In"],
+      [3, "🟢 Broker Logged In"],
+    ]
+  );
+  assert.equal(typeof click, "function");
+});
+
+test("rows the menu lacks are there but hidden, so a later menu can show them", () => {
+  const rows = buildTrayMenu([
+    { id: "quit", label: "Quit", enabled: true, dot: null, tooltip: "" },
+  ]).items;
+  assert.equal(rows.length, 7);
+  assert.deepEqual(
+    rows.filter((row) => !row.hidden).map((row) => row.id),
+    ["quit"]
+  );
 });

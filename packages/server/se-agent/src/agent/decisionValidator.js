@@ -1,6 +1,7 @@
 import { caseGapPhrases } from "../research/researchCase.js";
 
-const SYMBOL_PATTERN = /\b[A-Z0-9]{1,8}\.[A-Z]{2,5}\b/g;
+/** A share class or preferred line carries a hyphen: `HUSQ-B.ST`, `BCE-PI.TO`. */
+const SYMBOL_PATTERN = /(?<![A-Z0-9-])[A-Z0-9]{1,8}(?:-[A-Z0-9]{1,4})*\.[A-Z]{2,5}\b/g;
 
 export function symbolsInText(text) {
   const found =

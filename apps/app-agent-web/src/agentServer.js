@@ -58,7 +58,7 @@ async function readJsonBody(req) {
 }
 
 /** The agent menu with the address each link item opens. The tray and the page share it. */
-async function menuState({ env, port, read, health }) {
+async function menuState({ env, port, read, health, buydyConnected }) {
   const control = read();
   const snapshot = await health(env);
   const update = readUpdateStatus(env);
@@ -73,10 +73,7 @@ async function menuState({ env, port, read, health }) {
     control,
     profileName: resolveAgentProfile(env).name,
     updateState: update?.state,
-    // A client connects with its agent token; the owner's trader uses the service token.
-    buydyConnected: Boolean(
-      String(env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || "").trim()
-    ),
+    buydyConnected: buydyConnected(),
     brokerLoggedIn: snapshot.ibkrLoggedIn === true,
     // The launcher marks its worker; only an installed client offers Uninstall.
     uninstallable: env.BUYDY_AGENT_WORKER === "1",
@@ -132,6 +129,13 @@ export function createAgentServer(options = {}) {
   const readMachine = options.readMachineStatus || readMachineStatus;
   const logDir = options.logDir || agentTraderLogDir();
   const connectState = options.agentConnectState || newAgentConnectState();
+  // A client connects with its agent token; the owner's trader uses the service token.
+  const buydyConnected =
+    options.buydyConnected ||
+    (() =>
+      Boolean(
+        String(env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || "").trim()
+      ));
   return http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     const origin = req.headers.origin;
@@ -152,8 +156,14 @@ export function createAgentServer(options = {}) {
       }
       // The menu-bar icon reads the menu in every mode: the owner's trader shows it too.
       if (url.pathname === "/api/menu" && req.method === "GET") {
-        const state = await menuState({ env, port: req.socket.localPort, read, health });
+        const state = await menuState({ env, port: req.socket.localPort, read, health, buydyConnected });
         json(res, 200, { items: state.items });
+        return;
+      }
+      if (!controls && url.pathname === "/connect" && req.method === "GET") {
+        // The owner's trader has its service token in the env file, so there is nothing to connect.
+        res.writeHead(302, { location: String(env.STOCKS_WEB_URL || "https://app.buydy.co") });
+        res.end();
         return;
       }
       if (!controls) {
@@ -163,7 +173,7 @@ export function createAgentServer(options = {}) {
       }
       if (url.pathname === "/controls" && req.method === "GET") {
         const [state, machine] = await Promise.all([
-          menuState({ env, port: req.socket.localPort, read, health }),
+          menuState({ env, port: req.socket.localPort, read, health, buydyConnected }),
           readMachine({ env }),
         ]);
         html(

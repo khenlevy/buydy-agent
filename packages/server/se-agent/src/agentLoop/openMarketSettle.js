@@ -47,6 +47,7 @@ async function reportOpenMarketCheck(run, { plan, due, screenRows, counts }) {
     reason: due.length ? "open_market_check" : "no_open_market",
     waiting: plan.waiting.map((item) => item.symbol),
     belowZone: (plan.belowZone || []).map((item) => item.symbol),
+    unconfirmed: (plan.unconfirmed || []).map((item) => item.symbol),
     due: due.map((item) => item.symbol),
     buysToday: market.dayState.buys.length,
     screenCount: screenRows.length,

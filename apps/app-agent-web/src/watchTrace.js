@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { agentTraderLogDir } from "@buydy/se-agent";
+import { ownerBuydyConnected } from "./ownerBuydyConnected.js";
 import { listenAgentServer } from "./agentServer.js";
 import { startTraceRenderer } from "./traceRenderer.js";
 
@@ -45,7 +46,7 @@ process.on("SIGTERM", () => process.exit(0));
 process.on("SIGINT", () => process.exit(0));
 
 startTraceRenderer(logDir);
-listenAgentServer({ controls: false, logDir }).catch((err) => {
+listenAgentServer({ controls: false, logDir, buydyConnected: ownerBuydyConnected }).catch((err) => {
   // Another trace process holds the port. The page still renders to disk.
   process.stderr.write(`trace server not started: ${err?.code || err?.message || err}\n`);
 });

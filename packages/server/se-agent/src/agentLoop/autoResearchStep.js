@@ -2,7 +2,7 @@
 // the stored buy bar already decided. Only the close judgment goes to the model.
 import { buyCaseGate } from "../decisions/buyCaseGate.js";
 import { inspectBuyQualityBar } from "../decisions/buyQualityBar.js";
-import { fingerprint } from "../research/researchCase.js";
+import { caseGapPhrases, fingerprint } from "../research/researchCase.js";
 import { claimGateTool, codeChosenTool, gateToolDue } from "./traderTurn.js";
 
 /**
@@ -46,6 +46,44 @@ export function storedBarReject(run, machine) {
   };
 }
 
+/** The filings were asked for and nothing came back: no numbers, no headline, no flag to judge. */
+function filingsHoldNothing(filing) {
+  if (filing?.status !== "UNREADABLE") return false;
+  return !filing.headlines?.length && !filing.riskFlags?.length && !filing.latestPublishedAt;
+}
+
+/**
+ * QUALIFIED close for a stock whose stored readings all clear the buy bar and whose filings
+ * returned nothing to read. An unreadable filing is not a trap (trader rule 13), but the model
+ * deferred on it anyway: at least 771 closes over 2026-12-18..31, one qualified close since
+ * 2026-12-13, so no seat could be bought. Any filing with a number, a headline, a flag or a date
+ * still goes to the model. A qualified seat is only a candidate: the fresh buy bar, entry checks,
+ * filing window, sizing and risk gate all run again before an order.
+ *
+ * @returns {{ tool: string, input: object, reason: string }|null}
+ */
+export function storedBarQualify(run, machine) {
+  if (!machine?.symbol || machine.step !== "close" || run.pass?.readinessSymbol) return null;
+  const findings = machine.findings || {};
+  if (findings.etf || !filingsHoldNothing(findings.filingNumbers)) return null;
+  const gate = buyCaseGate(machine.symbol, findings);
+  if (gate.refuse) return null;
+  const gaps = caseGapPhrases(findings);
+  const upside = Math.round(gate.row.upsidePct * 100);
+  return {
+    tool: "close_research_case",
+    input: {
+      outcome: "QUALIFIED",
+      reason:
+        `${machine.symbol} clears the buy bar on stored readings: DCF HIGH with ${upside}% upside, cash quality HIGH. ` +
+        `Its filings returned nothing to read, which sizes the buy smaller.` +
+        (gaps.length ? ` Gaps: ${gaps.join("; ")}.` : ""),
+      symbol: machine.symbol,
+    },
+    reason: "stored_bar_clear",
+  };
+}
+
 /** Same auto call twice in a row: hand the step back to the model instead of looping. */
 function repeatsLastAutoStep(run, step) {
   const fp = fingerprint(step.tool, step.input || {});
@@ -56,7 +94,7 @@ function repeatsLastAutoStep(run, step) {
 
 /**
  * The step code runs itself this iteration, or null when the model must answer.
- * A close step always goes to the model, except a stored buy-bar reject.
+ * A close step goes to the model, except a stored buy-bar reject and a stored clear with no filing to read.
  *
  * @returns {{ tool: string, input: object, reason: string }|null}
  */
@@ -66,7 +104,10 @@ export function planAutoStep(run, machine) {
   if (run.autoPaused) return null;
   const reject = storedBarReject(run, machine);
   if (reject) return repeatsLastAutoStep(run, reject) ? null : reject;
-  if (machine.step === "close") return null;
+  if (machine.step === "close") {
+    const qualify = storedBarQualify(run, machine);
+    return qualify && !repeatsLastAutoStep(run, qualify) ? qualify : null;
+  }
   let step = null;
   if (gateToolDue(run, machine)) {
     step = { ...claimGateTool(run), reason: "gate_tool" };

@@ -78,8 +78,40 @@ function dotBase64(color) {
   return dotIcons.get(color);
 }
 
-function trayTitle(item) {
-  return item.label;
+const DOT_TEXT = Object.freeze({ green: "🟢", orange: "🟠", red: "🔴" });
+
+/** macOS draws the dot as text: the helper's item images do not show in its menus. */
+function trayTitle(item, platform = process.platform) {
+  const dot = platform === "darwin" ? DOT_TEXT[item.dot] : null;
+  return dot ? `${dot} ${item.label}` : item.label;
+}
+
+/**
+ * One fixed row per menu item. The helper can change or hide a row but never add one, so a row
+ * the menu does not have now is there from the start, hidden.
+ */
+const TRAY_ROWS = Object.freeze([
+  AGENT_MENU_ITEM.buydyLogin,
+  AGENT_MENU_ITEM.brokerLogin,
+  AGENT_MENU_ITEM.agentUi,
+  AGENT_MENU_ITEM.buydyUi,
+  AGENT_MENU_ITEM.startPause,
+  AGENT_MENU_ITEM.quit,
+  AGENT_MENU_ITEM.uninstall,
+]);
+
+function trayRow(id, item, platform) {
+  if (!item) return { id, title: id, tooltip: "", enabled: false, hidden: true };
+  return {
+    id,
+    title: trayTitle(item, platform),
+    tooltip: item.tooltip,
+    enabled: item.enabled,
+    hidden: false,
+    ...(item.dot && platform !== "darwin"
+      ? { icon: dotBase64(item.dot), isTemplateIcon: false }
+      : {}),
+  };
 }
 
 /**
@@ -88,19 +120,19 @@ function trayTitle(item) {
  *
  * @param {Array<{ id: string, label: string, enabled: boolean, done: boolean, tooltip: string }>} items
  */
-export function buildTrayMenu(items) {
+export function buildTrayMenu(items, platform = process.platform) {
   return {
     icon: iconBase64(),
     isTemplateIcon: process.platform === "darwin",
     title: "",
     tooltip: "Buydy agent",
-    items: items.map((item) => ({
-      id: item.id,
-      title: trayTitle(item),
-      tooltip: item.tooltip,
-      enabled: item.enabled,
-      ...(item.dot ? { icon: dotBase64(item.dot), isTemplateIcon: false } : {}),
-    })),
+    items: TRAY_ROWS.map((id) =>
+      trayRow(
+        id,
+        items.find((item) => item.id === id),
+        platform
+      )
+    ),
   };
 }
 
@@ -178,8 +210,10 @@ export async function startTray(options) {
     const load = options.loadTray || loadSysTray;
     const SysTray = await load();
     let items = await options.readMenu();
+    // systray2 numbers these rows in place (`__id`); an update names its row by that number.
+    const shown = buildTrayMenu(items);
     const tray = new SysTray({
-      menu: buildTrayMenu(items),
+      menu: shown,
       debug: false,
       copyDir: options.copyDir ?? trayCopyDir(),
     });
@@ -189,7 +223,11 @@ export async function startTray(options) {
         const next = await options.readMenu();
         if (JSON.stringify(next) === JSON.stringify(items)) return;
         items = next;
-        tray.sendAction({ type: "update-menu", menu: buildTrayMenu(items) });
+        // `update-menu` redraws only the icon and its tooltip. A row changes with `update-item`.
+        buildTrayMenu(items).items.forEach((row, index) => {
+          const { __id } = shown.items[index];
+          tray.sendAction({ type: "update-item", item: { ...row, __id }, seq_id: -1 });
+        });
       } catch {
         // The worker is restarting for an update. The next refresh redraws the menu.
       }

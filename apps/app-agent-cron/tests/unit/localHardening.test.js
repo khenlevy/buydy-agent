@@ -51,14 +51,17 @@ test("log rotation keeps one previous day and empties the live file", () => {
   assert.equal(fs.readFileSync(file, "utf8"), "");
 });
 
-test("trading settings are the same for dev and prod and ignore the shell", () => {
-  for (const profile of ["dev", "production"]) {
+test("trading settings come from the profile and ignore the shell", () => {
+  for (const [profile, name] of [
+    ["dev", "paper"],
+    ["production", "live"],
+  ]) {
     const env = {
       AGENT_ENV_PROFILE: profile,
       AGENT_RISK_MAX_OPEN_POSITIONS: "5",
     };
     hydrateAgentConfigEnv(env);
-    for (const [key, value] of Object.entries(agentTradingSettings(null))) {
+    for (const [key, value] of Object.entries(agentTradingSettings({ name }))) {
       assert.equal(env[key], value, `${profile} ${key}`);
     }
   }

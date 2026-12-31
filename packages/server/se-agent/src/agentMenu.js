@@ -42,7 +42,8 @@ export function agentStatusDot({ control, updateState, running = true }) {
 /**
  * The menu in order. The Buydy item carries the agent's state: its dot is the status color and
  * its tooltip the status line, so there is no separate status row. Signed out, it is the login
- * action; signed in, it is disabled. A broker that is signed in shows a green dot, disabled.
+ * action; signed in, it is disabled. The broker item is green and disabled when signed in, red
+ * when signed out.
  *
  * @param {{
  *   control: { paused?: boolean, status?: string },
@@ -83,7 +84,13 @@ export function agentMenuItems(input) {
           false,
           AGENT_MENU_DOT.green
         )
-      : item(AGENT_MENU_ITEM.brokerLogin, "Broker Login", "Sign in to the IBKR gateway"),
+      : item(
+          AGENT_MENU_ITEM.brokerLogin,
+          "Broker Login",
+          "Sign in to the IBKR gateway",
+          true,
+          AGENT_MENU_DOT.red
+        ),
     item(AGENT_MENU_ITEM.agentUi, "Buydy Agent UI", "Open the agent page"),
     item(AGENT_MENU_ITEM.buydyUi, "Buydy UI", "Open Buydy"),
     item(

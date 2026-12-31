@@ -2,7 +2,7 @@
  * Trading settings and risk brakes, per profile. Applied over whatever the env files or the
  * shell say (hydrateAgentConfigEnv), so an env edit can never loosen a brake.
  *
- * Today every profile carries the same values (moved unchanged from deployConfig
+ * Every profile carries the same values except the live cash floor (moved unchanged from deployConfig
  * localMacTraderSettings on 2026-12-10). The caps are absolute USD; NAV-relative caps are a
  * separate decision for the owner (see local-agent-trader-control §2a), not made here.
  */
@@ -53,7 +53,13 @@ const SHARED = Object.freeze({
 export const AGENT_TRADING_SETTINGS = Object.freeze({
   sim: SHARED,
   paper: SHARED,
-  live: SHARED,
+  // The owner asked on 2026-12-31 for the live account to invest all its cash. The last 1% covers
+  // fees and currency conversion, as on a public install.
+  live: Object.freeze({
+    ...SHARED,
+    AGENT_RISK_RESERVED_CASH_PCT: "1",
+    AGENT_RISK_MAX_DEPLOYED_PCT: "99",
+  }),
 });
 
 /**

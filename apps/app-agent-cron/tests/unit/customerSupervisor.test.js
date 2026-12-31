@@ -15,15 +15,13 @@ const MENU_STATE = {
 };
 
 test("tray menu is the agent menu, in order", () => {
-  const titles = buildTrayMenu(agentMenuItems(MENU_STATE)).items.map((item) => item.title);
-  assert.deepEqual(titles, [
-    "Buydy Login",
-    "Broker Login",
-    "Buydy Agent UI",
-    "Buydy UI",
-    "Pause",
-    "Quit",
-  ]);
+  const titles = (platform) =>
+    buildTrayMenu(agentMenuItems(MENU_STATE), platform)
+      .items.filter((item) => !item.hidden)
+      .map((item) => item.title);
+  const rest = ["Buydy Agent UI", "Buydy UI", "Pause", "Quit"];
+  assert.deepEqual(titles("win32"), ["Buydy Login", "Broker Login", ...rest]);
+  assert.deepEqual(titles("darwin"), ["🔴 Buydy Login", "🔴 Broker Login", ...rest]);
 });
 
 test("the Buydy item carries the agent status color; a signed-in broker is green; paused shows Start", () => {
@@ -33,7 +31,8 @@ test("the Buydy item carries the agent status color; a signed-in broker is green
       control: { paused: true },
       buydyConnected: true,
       brokerLoggedIn: true,
-    })
+    }),
+    "win32"
   ).items;
   const byId = Object.fromEntries(items.map((item) => [item.id, item]));
   assert.equal(byId["buydy-login"].title, "Buydy Logged In");

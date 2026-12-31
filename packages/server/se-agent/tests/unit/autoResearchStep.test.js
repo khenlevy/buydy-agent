@@ -5,6 +5,7 @@ import {
   leanLoopEnabled,
   planAutoStep,
   resetCaseTranscript,
+  storedBarQualify,
   storedBarReject,
 } from "../../src/agentLoop/autoResearchStep.js";
 
@@ -97,6 +98,59 @@ describe("storedBarReject", () => {
         step: "close",
         findings: {},
       }),
+      null
+    );
+  });
+});
+
+describe("storedBarQualify", () => {
+  const at = new Date().toISOString();
+  const reading = (value) => ({ value, observedAt: at });
+  const clears = {
+    dcf: { value: 2.06, quality: "HIGH", observedAt: at },
+    CashROECurrent: reading(0.14),
+    CfoToNetIncomeCurrent: reading(1.9),
+    FreeCashFlowConversionCurrent: reading(1.2),
+    CFO_to_Net_Income_Current: reading(1.9),
+    cashQuality: { quality: "HIGH", cashRoe: 0.14, cfoToNetIncome: 1.9, fcfConversion: 1.2 },
+    filingNumbers: { status: "UNREADABLE", headlines: [], riskFlags: [] },
+  };
+  const machine = (findings, extra = {}) => ({
+    symbol: "600309.SHG",
+    step: "close",
+    findings,
+    ...extra,
+  });
+
+  it("qualifies a name that clears every stored check when no filing came back", () => {
+    const step = planAutoStep(run(), machine(clears));
+    assert.equal(step?.reason, "stored_bar_clear");
+    assert.equal(step.input.outcome, "QUALIFIED");
+    assert.match(step.input.reason, /^600309\.SHG clears the buy bar/);
+  });
+
+  it("leaves any filing with something to judge to the model", () => {
+    for (const filingNumbers of [
+      undefined,
+      { status: "OBSERVED" },
+      { status: "UNREADABLE", headlines: ["Notice of default"] },
+      { status: "UNREADABLE", riskFlags: ["parse_failed"] },
+      { status: "UNREADABLE", latestPublishedAt: at },
+    ]) {
+      assert.equal(storedBarQualify(run(), machine({ ...clears, filingNumbers })), null);
+    }
+  });
+
+  it("never qualifies a failed bar, an unread news shock, an early step, or a readiness pass", () => {
+    const lowUpside = { ...clears, dcf: { ...clears.dcf, value: 0.1 } };
+    assert.equal(storedBarQualify(run(), machine(lowUpside)), null);
+    const lowCash = { ...clears, cashQuality: { ...clears.cashQuality, quality: "LOW" } };
+    assert.equal(storedBarQualify(run(), machine(lowCash)), null);
+    const shock = { ...clears, postSnapshotDisclosures: { count: 1 } };
+    assert.equal(storedBarQualify(run(), machine(shock)), null);
+    assert.equal(storedBarQualify(run(), machine(clears, { step: "peer" })), null);
+    assert.equal(
+      storedBarQualify(run({ pass: { readinessSymbol: "600309.SHG" } }), machine(clears)),
       null
     );
   });
