@@ -203,3 +203,17 @@ test("the menu offers Start after an error and never says Running without Buydy"
   assert.equal(waiting.dot, "red");
   assert.match(waiting.tooltip, /^Not trading: Buydy is not connected/);
 });
+
+test("a worker started after a new sign-in gets the saved token, not the launcher's old one", async () => {
+  const { workerEnv } = await import("../../launcher.mjs");
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "worker-env-"));
+  fs.writeFileSync(path.join(home, ".env"), "STOCKS_AGENT_ACCESS_TOKEN=new-sign-in\n");
+  const before = process.env.STOCKS_AGENT_ACCESS_TOKEN;
+  process.env.STOCKS_AGENT_ACCESS_TOKEN = "old-sign-in";
+  try {
+    assert.equal(workerEnv(home, "/code").STOCKS_AGENT_ACCESS_TOKEN, "new-sign-in");
+  } finally {
+    if (before === undefined) delete process.env.STOCKS_AGENT_ACCESS_TOKEN;
+    else process.env.STOCKS_AGENT_ACCESS_TOKEN = before;
+  }
+});

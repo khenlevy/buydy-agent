@@ -23,7 +23,7 @@ import {
   writeUpdateStatus,
 } from "@buydy/se-agent-update";
 import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
-import { customerSetupMissing } from "./src/customerEnv.js";
+import { customerSetupMissing, reloadCustomerAgentToken } from "./src/customerEnv.js";
 import { ensureCustomerNode, ensureCustomerRuntime } from "./src/customerRuntime.js";
 import { confirmUninstall } from "./src/install/confirmUninstall.js";
 import { acquireLauncherLock } from "./src/install/launcherLock.js";
@@ -93,14 +93,15 @@ export async function waitForTrader({
   return false;
 }
 
-function workerEnv(dataHome, codeRoot) {
-  return {
+/** The worker's environment. The saved Buydy token wins: the user may have signed in since we started. */
+export function workerEnv(dataHome, codeRoot) {
+  return reloadCustomerAgentToken({
     ...process.env,
     BUYDY_AGENT_HOME: dataHome,
     BUYDY_AGENT_CODE: codeRoot,
     BUYDY_AGENT_INSTALL: process.env.BUYDY_AGENT_INSTALL,
     BUYDY_AGENT_WORKER: "1",
-  };
+  });
 }
 
 /**
