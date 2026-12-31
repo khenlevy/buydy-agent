@@ -1,3 +1,4 @@
+import logger from "@buydy/se-logger";
 import {
   computeVerifiedClosePnl,
   DEFAULT_VIEW_ID,
@@ -58,12 +59,52 @@ export function isUnverifiedBookWipe(prevPositions, pricedCloses) {
   return !(pricedCloses || []).some((row) => isFiniteNumber(row.realizedPnlUsd));
 }
 
+function quantity(row) {
+  const n = Number(row?.qty ?? row?.quantity);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * The same holding under a new name: the IBKR contract id matches, or (a saved row from before
+ * the id was stored) exactly one newly named holding has the same quantity. A name change is
+ * not a sale; treating it as one closed the agent's notes on holdings it still owned.
+ *
+ * @param {object} prev stored position
+ * @param {object[]} nextPositions
+ * @param {Set<string>} prevKeys symbols in the stored book
+ */
+export function renamedHolding(prev, nextPositions, prevKeys) {
+  const conid = Number(prev?.conid);
+  if (Number.isFinite(conid) && conid > 0) {
+    const sameContract = nextPositions.find((row) => Number(row?.conid) === conid);
+    if (sameContract) return sameContract;
+  }
+  const qty = quantity(prev);
+  if (qty == null) return null;
+  const candidates = nextPositions.filter(
+    (row) => !prevKeys.has(row?.symbol) && quantity(row) === qty
+  );
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
 /** Stored positions missing from the new book, with P&L left null until a fill verifies it. */
 function detectClosedOutcomes(prevPositions, nextPositions) {
   const nextKeys = new Set(nextPositions.map((p) => p.symbol));
+  const prevKeys = new Set(prevPositions.map((p) => p.symbol));
   const outcomes = [];
   for (const prev of prevPositions) {
     if (!prev.symbol || nextKeys.has(prev.symbol)) continue;
+    const renamed = renamedHolding(prev, nextPositions, prevKeys);
+    if (renamed) {
+      logger.info("held position changed name; not a sale", {
+        action: "closeDetectionSkipped",
+        reason: "holding_renamed",
+        symbol: prev.symbol,
+        nextSymbol: renamed.symbol,
+        conid: prev.conid ?? renamed.conid ?? null,
+      });
+      continue;
+    }
     outcomes.push({
       buydySymbol: prev.symbol,
       payload: {

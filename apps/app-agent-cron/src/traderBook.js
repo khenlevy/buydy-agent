@@ -31,8 +31,10 @@ export function mapBrokerPosition(row) {
   const marketValue = finite(row.marketValueUsd ?? row.marketValue);
   const unrealizedPnl = finite(row.unrealizedPnl ?? row.uPnl);
   const realizedPnl = finite(row.realizedPnl);
+  const conid = finite(row.conid);
   return {
     symbol,
+    ...(conid != null ? { conid } : {}),
     qty,
     avg,
     ...(last != null ? { last } : {}),
