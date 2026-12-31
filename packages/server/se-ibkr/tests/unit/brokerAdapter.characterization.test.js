@@ -2,16 +2,10 @@ import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
-import {
-  buildIbkrOrderPayload,
-  createIbkrBrokerAdapter,
-} from "../../src/index.js";
+import { buildIbkrOrderPayload, createIbkrBrokerAdapter } from "../../src/index.js";
 
 before(() => {
-  process.env.IBKR_SELF_HEAL_LOG_DIR = path.join(
-    os.tmpdir(),
-    "ibkr-heal-adapter-char",
-  );
+  process.env.IBKR_SELF_HEAL_LOG_DIR = path.join(os.tmpdir(), "ibkr-heal-adapter-char");
 });
 
 const ACCOUNT = "DU1234567";
@@ -53,10 +47,7 @@ const ends = (p) => (apiPath) => apiPath.endsWith(p);
 function baseRoutes(extra = []) {
   return [
     ...extra,
-    [
-      is("/portfolio/accounts"),
-      () => jsonResponse(200, [{ accountId: ACCOUNT }]),
-    ],
+    [is("/portfolio/accounts"), () => jsonResponse(200, [{ accountId: ACCOUNT }])],
     [is("/iserver/accounts"), () => jsonResponse(200, { accounts: [ACCOUNT] })],
   ];
 }
@@ -163,7 +154,7 @@ describe("buildIbkrOrderPayload characterization", () => {
         err.code === "IBKR_FRACTIONAL_QUANTITY_BLOCKED" &&
         err.statusCode === 400 &&
         err.message ===
-          "IBKR Client Portal Gateway requires whole-share integer quantity >= 1 (received 0).",
+          "IBKR Client Portal Gateway requires whole-share integer quantity >= 1 (received 0)."
     );
   });
 });
@@ -179,7 +170,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
 
   it("sends JSON headers and the loopback user agent", async () => {
     const { adapter, calls } = makeAdapter(
-      baseRoutes([[ends("/summary"), () => jsonResponse(200, {})]]),
+      baseRoutes([[ends("/summary"), () => jsonResponse(200, {})]])
     );
     await adapter.getAccountSummary();
     assert.deepEqual(calls[0].headers, {
@@ -196,7 +187,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       buyingpower: { amount: 2000 },
     };
     const { adapter, calls, advance } = makeAdapter(
-      baseRoutes([[ends("/summary"), () => jsonResponse(200, summary)]]),
+      baseRoutes([[ends("/summary"), () => jsonResponse(200, summary)]])
     );
     const first = await adapter.getAccountSummary();
     assert.deepEqual(first, {
@@ -215,10 +206,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
     await adapter.getAccountSummary();
     assert.equal(calls.filter((c) => c.path.endsWith("/summary")).length, 2);
     // /portfolio/accounts is primed once only.
-    assert.equal(
-      calls.filter((c) => c.path === "/portfolio/accounts").length,
-      1,
-    );
+    assert.equal(calls.filter((c) => c.path === "/portfolio/accounts").length, 1);
   });
 
   it("maps USD and non-USD positions", async () => {
@@ -250,7 +238,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       },
     ];
     const { adapter } = makeAdapter(
-      baseRoutes([[ends("/positions/0"), () => jsonResponse(200, rows)]]),
+      baseRoutes([[ends("/positions/0"), () => jsonResponse(200, rows)]])
     );
     const mapped = await adapter.getPositions();
     assert.deepEqual(mapped[0], {
@@ -286,22 +274,35 @@ describe("createIbkrBrokerAdapter characterization", () => {
       baseRoutes([
         [
           ends("/positions/0"),
-          () =>
-            jsonResponse(200, [
-              { conid: 77, ticker: "ZZZ", currency: "USD", position: 1 },
-            ]),
+          () => jsonResponse(200, [{ conid: 77, ticker: "ZZZ", currency: "USD", position: 1 }]),
         ],
-      ]),
+      ])
     );
     adapter.rememberInstrument(77, "zzz.us");
     const mapped = await adapter.getPositions();
     assert.equal(mapped[0].buydySymbol, "ZZZ.US");
     assert.equal(mapped[0].mappedBy, "conid");
 
-    const empty = makeAdapter(
-      baseRoutes([[ends("/positions/0"), () => jsonResponse(200, {})]]),
-    );
+    const empty = makeAdapter(baseRoutes([[ends("/positions/0"), () => jsonResponse(200, {})]]));
     assert.deepEqual(await empty.adapter.getPositions(), []);
+  });
+
+  it("marks an order that went out and got a 503, so no caller sends it twice", async () => {
+    const orders = `/iserver/account/${ACCOUNT}/orders`;
+    const { adapter, calls } = makeAdapter(
+      baseRoutes([[is(orders), () => jsonResponse(503, { error: "Service Unavailable" })]])
+    );
+    await assert.rejects(
+      adapter.placeOrder({
+        buydySymbol: "CVS.US",
+        conid: 2585769,
+        side: "BUY",
+        quantity: 2,
+        limitPrice: 80,
+      }),
+      (error) => error.orderSent === true && error.statusCode === 503
+    );
+    assert.equal(calls.filter((c) => c.path === orders).length, 1);
   });
 
   it("filters terminal open orders and maps fields; throws on a failed read", async () => {
@@ -321,12 +322,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       { conid: 7, status: " Cancelled " },
     ];
     const { adapter } = makeAdapter(
-      baseRoutes([
-        [
-          is("/iserver/account/orders"),
-          () => jsonResponse(200, { orders: rows }),
-        ],
-      ]),
+      baseRoutes([[is("/iserver/account/orders"), () => jsonResponse(200, { orders: rows })]])
     );
     const mapped = await adapter.listOpenOrders();
     assert.equal(mapped.length, 1);
@@ -351,9 +347,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
 
     // An unknown order book must never read as "no working orders" (an exit could run
     // blind to a broker stop), so a failed read throws.
-    const failing = makeAdapter([
-      [is("/iserver/account/orders"), () => jsonResponse(500, {})],
-    ]);
+    const failing = makeAdapter([[is("/iserver/account/orders"), () => jsonResponse(500, {})]]);
     await assert.rejects(failing.adapter.listOpenOrders(), {
       code: "IBKR_OPEN_ORDERS_UNREADABLE",
     });
@@ -361,20 +355,13 @@ describe("createIbkrBrokerAdapter characterization", () => {
 
   it("does not call the ledger when listing fills (current ensureLedgerFx no-op)", async () => {
     const { adapter, calls } = makeAdapter(
-      baseRoutes([
-        [starts("/iserver/account/trades"), () => jsonResponse(200, [])],
-      ]),
+      baseRoutes([[starts("/iserver/account/trades"), () => jsonResponse(200, [])]])
     );
     assert.deepEqual(await adapter.listFills(), []);
-    assert.ok(
-      calls.some(
-        (c) =>
-          c.path === `/iserver/account/trades?accountId=${ACCOUNT}&days=30`,
-      ),
-    );
+    assert.ok(calls.some((c) => c.path === `/iserver/account/trades?accountId=${ACCOUNT}&days=30`));
     assert.equal(
       calls.some((c) => c.path.endsWith("/ledger")),
-      false,
+      false
     );
   });
 
@@ -454,7 +441,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
     ]);
     await assert.rejects(
       () => adapter.resolveInstrumentConid(""),
-      /buydySymbol is required for resolveInstrumentConid/,
+      /buydySymbol is required for resolveInstrumentConid/
     );
   });
 
@@ -492,9 +479,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
     assert.equal(refused.calls.length, 0);
 
     const unresolved = makeAdapter(
-      baseRoutes([
-        [starts("/iserver/secdef/search"), () => jsonResponse(200, [])],
-      ]),
+      baseRoutes([[starts("/iserver/secdef/search"), () => jsonResponse(200, [])]])
     );
     const res = await unresolved.adapter.previewOrder(order);
     assert.deepEqual(res.risk, {
@@ -503,12 +488,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
     });
 
     const ok = makeAdapter(
-      baseRoutes([
-        [
-          ends("/orders/whatif"),
-          () => jsonResponse(200, { amount: { total: "1" } }),
-        ],
-      ]),
+      baseRoutes([[ends("/orders/whatif"), () => jsonResponse(200, { amount: { total: "1" } })]])
     );
     const preview = await ok.adapter.previewOrder({
       ...order,
@@ -538,22 +518,15 @@ describe("createIbkrBrokerAdapter characterization", () => {
     assert.equal(body.orders.length, 3);
     assert.deepEqual(
       ok.calls.map((c) => c.path),
-      [
-        "/portfolio/accounts",
-        "/iserver/accounts",
-        `/iserver/account/${ACCOUNT}/orders/whatif`,
-      ],
+      ["/portfolio/accounts", "/iserver/accounts", `/iserver/account/${ACCOUNT}/orders/whatif`]
     );
   });
 
   it("previewOrder converts a no-trading-permission 500 into IBKR_WHATIF_REJECTED", async () => {
     const { adapter } = makeAdapter(
       baseRoutes([
-        [
-          ends("/orders/whatif"),
-          () => jsonResponse(500, { error: "No trading permissions" }),
-        ],
-      ]),
+        [ends("/orders/whatif"), () => jsonResponse(500, { error: "No trading permissions" })],
+      ])
     );
     await assert.rejects(
       () =>
@@ -567,9 +540,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       (err) =>
         err.code === "IBKR_WHATIF_REJECTED" &&
         err.statusCode === 500 &&
-        err.message.startsWith(
-          "IBKR order preflight rejected (X.US): IBKR Gateway 500",
-        ),
+        err.message.startsWith("IBKR order preflight rejected (X.US): IBKR Gateway 500")
     );
   });
 
@@ -591,13 +562,11 @@ describe("createIbkrBrokerAdapter characterization", () => {
         err.message === "IBKR order rejected by riskGate: a,b" &&
         err.statusCode === 400 &&
         err.code === undefined &&
-        err.risk.reasons.length === 2,
+        err.risk.reasons.length === 2
     );
 
     const unresolved = makeAdapter(
-      baseRoutes([
-        [starts("/iserver/secdef/search"), () => jsonResponse(200, [])],
-      ]),
+      baseRoutes([[starts("/iserver/secdef/search"), () => jsonResponse(200, [])]])
     );
     await assert.rejects(
       () =>
@@ -610,18 +579,15 @@ describe("createIbkrBrokerAdapter characterization", () => {
       (err) =>
         err.code === "IBKR_CONID_UNRESOLVED" &&
         err.statusCode === 400 &&
-        err.message === "Unable to resolve IBKR conid for NOPE.US",
+        err.message === "Unable to resolve IBKR conid for NOPE.US"
     );
   });
 
   it("placeOrder posts the exact bracket payload and returns the broker receipt", async () => {
     const { adapter, calls } = makeAdapter(
       baseRoutes([
-        [
-          ends("/orders"),
-          () => jsonResponse(200, [{ order_id: "42", order_status: "Filled" }]),
-        ],
-      ]),
+        [ends("/orders"), () => jsonResponse(200, [{ order_id: "42", order_status: "Filled" }])],
+      ])
     );
     const res = await adapter.placeOrder({
       buydySymbol: "aapl.us",
@@ -633,9 +599,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       takeProfitPrice: 150,
       clientOrderId: "cid-1",
     });
-    const orderCall = calls.find(
-      (c) => c.path === `/iserver/account/${ACCOUNT}/orders`,
-    );
+    const orderCall = calls.find((c) => c.path === `/iserver/account/${ACCOUNT}/orders`);
     assert.deepEqual(JSON.parse(orderCall.body), {
       orders: [
         {
@@ -676,11 +640,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
     // Custom fetch skips what-if and snapshot calls.
     assert.deepEqual(
       calls.map((c) => c.path),
-      [
-        "/portfolio/accounts",
-        "/iserver/accounts",
-        `/iserver/account/${ACCOUNT}/orders`,
-      ],
+      ["/portfolio/accounts", "/iserver/accounts", `/iserver/account/${ACCOUNT}/orders`]
     );
     const { createdAt, ...rest } = res;
     assert.ok(createdAt instanceof Date);
@@ -717,7 +677,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
               },
             ]),
         ],
-      ]),
+      ])
     );
     await assert.rejects(
       () =>
@@ -733,11 +693,11 @@ describe("createIbkrBrokerAdapter characterization", () => {
         err.statusCode === 400 &&
         err.warningVerdict.reasonCode === "blocked_message_id:o163" &&
         err.message ===
-          "IBKR order halted by precautionary warning (blocked_message_id:o163): exceeds the price percentage limit",
+          "IBKR order halted by precautionary warning (blocked_message_id:o163): exceeds the price percentage limit"
     );
     assert.equal(
       calls.some((c) => c.path.startsWith("/iserver/reply/")),
-      false,
+      false
     );
   });
 
@@ -748,11 +708,10 @@ describe("createIbkrBrokerAdapter characterization", () => {
           ends("/orders"),
           () =>
             jsonResponse(200, {
-              error:
-                "No trading permissions for this exchange on account U1234567",
+              error: "No trading permissions for this exchange on account U1234567",
             }),
         ],
-      ]),
+      ])
     );
     await assert.rejects(
       () =>
@@ -768,18 +727,15 @@ describe("createIbkrBrokerAdapter characterization", () => {
         err.venueReason === "ibkr_no_trading_permission" &&
         err.ibkrCode === "IBKR_ORDER_REJECTED" &&
         !err.ibkrMessage.includes("U1234567") &&
-        err.ibkrMessage.includes("[account]"),
+        err.ibkrMessage.includes("[account]")
     );
   });
 
   it("placeOrder: an `{ error }` order response is a rejection, never a submitted order", async () => {
     const { adapter } = makeAdapter(
       baseRoutes([
-        [
-          ends("/orders"),
-          () => jsonResponse(200, [{ error: "Order quantity is invalid" }]),
-        ],
-      ]),
+        [ends("/orders"), () => jsonResponse(200, [{ error: "Order quantity is invalid" }])],
+      ])
     );
     await assert.rejects(
       () =>
@@ -790,7 +746,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
           quantity: 1,
           limitPrice: 10,
         }),
-      (err) => err.code === "IBKR_ORDER_REJECTED",
+      (err) => err.code === "IBKR_ORDER_REJECTED"
     );
   });
 
@@ -808,7 +764,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
               },
             ]),
         ],
-      ]),
+      ])
     );
     await assert.rejects(
       () =>
@@ -822,7 +778,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       (err) =>
         err.code === "IBKR_VENUE_REFUSED" &&
         err.venueReason === "ibkr_no_market_data" &&
-        err.ibkrCode === "IBKR_ORDER_WARNING_REFUSED",
+        err.ibkrCode === "IBKR_ORDER_WARNING_REFUSED"
     );
   });
 
@@ -832,10 +788,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       baseRoutes([
         [
           ends("/orders"),
-          () =>
-            jsonResponse(200, [
-              { id: "r0", messageIds: ["o10331"], message: ["stop order"] },
-            ]),
+          () => jsonResponse(200, [{ id: "r0", messageIds: ["o10331"], message: ["stop order"] }]),
         ],
         [
           starts("/iserver/reply/"),
@@ -850,7 +803,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
             ]);
           },
         ],
-      ]),
+      ])
     );
     const res = await adapter.placeOrder({
       buydySymbol: "AAPL.US",
@@ -861,14 +814,12 @@ describe("createIbkrBrokerAdapter characterization", () => {
     });
     assert.equal(replies, 3);
     assert.deepEqual(
-      calls
-        .filter((c) => c.path.startsWith("/iserver/reply/"))
-        .map((c) => [c.path, c.body]),
+      calls.filter((c) => c.path.startsWith("/iserver/reply/")).map((c) => [c.path, c.body]),
       [
         ["/iserver/reply/r0", '{"confirmed":true}'],
         ["/iserver/reply/r1", '{"confirmed":true}'],
         ["/iserver/reply/r2", '{"confirmed":true}'],
-      ],
+      ]
     );
     assert.equal(res.orderId, null);
     assert.equal(res.status, "submitted");
@@ -876,10 +827,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
 
   it("blocks an account missing from /iserver/accounts", async () => {
     const { adapter } = makeAdapter([
-      [
-        is("/portfolio/accounts"),
-        () => jsonResponse(200, [{ accountId: ACCOUNT }]),
-      ],
+      [is("/portfolio/accounts"), () => jsonResponse(200, [{ accountId: ACCOUNT }])],
       [is("/iserver/accounts"), () => jsonResponse(200, { accounts: ["DU9"] })],
     ]);
     await assert.rejects(
@@ -895,26 +843,21 @@ describe("createIbkrBrokerAdapter characterization", () => {
         err.code === "IBKR_ACCOUNT_NOT_TRADEABLE" &&
         err.statusCode === 403 &&
         err.message ===
-          `Configured IBKR_ACCOUNT_ID "${ACCOUNT}" is not in tradeable /iserver/accounts (DU9).`,
+          `Configured IBKR_ACCOUNT_ID "${ACCOUNT}" is not in tradeable /iserver/accounts (DU9).`
     );
-    assert.equal(
-      adapter.getSafetyStatus().accountRestriction.code,
-      "IBKR_ACCOUNT_NOT_TRADEABLE",
-    );
+    assert.equal(adapter.getSafetyStatus().accountRestriction.code, "IBKR_ACCOUNT_NOT_TRADEABLE");
   });
 
   it("blocks a restricted portfolio account with a 403 error and latches it", async () => {
     const { adapter } = makeAdapter([
       [
         is("/portfolio/accounts"),
-        () =>
-          jsonResponse(200, [{ accountId: ACCOUNT, noClientTrading: true }]),
+        () => jsonResponse(200, [{ accountId: ACCOUNT, noClientTrading: true }]),
       ],
     ]);
     await assert.rejects(
       () => adapter.getAccountSummary(),
-      (err) =>
-        err.code === "IBKR_CLIENT_TRADING_RESTRICTED" && err.statusCode === 403,
+      (err) => err.code === "IBKR_CLIENT_TRADING_RESTRICTED" && err.statusCode === 403
     );
   });
 
@@ -937,9 +880,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       competing: false,
       raw: { authenticated: true, connected: true, competing: false },
     });
-    const bad = makeAdapter([
-      [is("/iserver/auth/status"), () => jsonResponse(500, {})],
-    ]);
+    const bad = makeAdapter([[is("/iserver/auth/status"), () => jsonResponse(500, {})]]);
     const res = await bad.adapter.getSessionStatus();
     assert.equal(res.reachable, false);
     assert.equal(res.error, "IBKR Gateway 500 /iserver/auth/status: {}");
@@ -947,25 +888,16 @@ describe("createIbkrBrokerAdapter characterization", () => {
 
   it("ensureBrokerageSession posts ssodh init and records the outcome", async () => {
     const { adapter, calls } = makeAdapter([
-      [
-        is("/iserver/auth/ssodh/init"),
-        () => jsonResponse(200, { authenticated: true }),
-      ],
+      [is("/iserver/auth/ssodh/init"), () => jsonResponse(200, { authenticated: true })],
     ]);
     assert.deepEqual(await adapter.ensureBrokerageSession(), {
       attempted: true,
       authenticated: true,
     });
-    assert.equal(
-      calls[0].body,
-      JSON.stringify({ publish: true, compete: false }),
-    );
+    assert.equal(calls[0].body, JSON.stringify({ publish: true, compete: false }));
 
     const failing = makeAdapter([
-      [
-        is("/iserver/auth/ssodh/init"),
-        () => jsonResponse(200, { authenticated: false }),
-      ],
+      [is("/iserver/auth/ssodh/init"), () => jsonResponse(200, { authenticated: false })],
     ]);
     assert.deepEqual(await failing.adapter.ensureBrokerageSession(), {
       attempted: true,
@@ -983,9 +915,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
         authStatus: { authenticated: true, connected: true, competing: false },
       },
     };
-    const healthy = makeAdapter([
-      [is("/tickle"), () => jsonResponse(200, healthyBody)],
-    ]);
+    const healthy = makeAdapter([[is("/tickle"), () => jsonResponse(200, healthyBody)]]);
     assert.deepEqual(await healthy.adapter.tickleSession(), healthyBody);
 
     const lost = makeAdapter([[is("/tickle"), () => jsonResponse(401, {})]]);
@@ -1038,15 +968,13 @@ describe("createIbkrBrokerAdapter characterization", () => {
         "POST /tickle",
         "POST /iserver/auth/ssodh/init",
         "POST /tickle",
-      ],
+      ]
     );
     assert.equal(rebuild.adapter.getSafetyStatus().ssodhCoolingDown, false);
   });
 
   it("tickleSession and getSessionStatus short-circuit while rate limited", async () => {
-    const { adapter, calls } = makeAdapter([
-      [is("/tickle"), () => jsonResponse(429, {})],
-    ]);
+    const { adapter, calls } = makeAdapter([[is("/tickle"), () => jsonResponse(429, {})]]);
     const first = await adapter.tickleSession();
     assert.equal(first.rateLimited, true);
     const second = await adapter.tickleSession();
@@ -1054,10 +982,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
     assert.equal(typeof second.penaltyUntil, "string");
     const status = await adapter.getSessionStatus();
     assert.equal(status.rateLimited, true);
-    assert.equal(
-      status.error,
-      `Rate-limit cooldown active until ${status.penaltyUntil}`,
-    );
+    assert.equal(status.error, `Rate-limit cooldown active until ${status.penaltyUntil}`);
     assert.equal(calls.length, 1);
     await assert.rejects(adapter.listOpenOrders(), {
       code: "IBKR_OPEN_ORDERS_UNREADABLE",
@@ -1066,16 +991,13 @@ describe("createIbkrBrokerAdapter characterization", () => {
 
   it("calls onUnauthorized once on a 401", async () => {
     let notified = 0;
-    const { adapter } = makeAdapter(
-      [[ends("/summary"), () => jsonResponse(401, {})]],
-      {
-        adapterOptions: {
-          onUnauthorized: () => {
-            notified += 1;
-          },
+    const { adapter } = makeAdapter([[ends("/summary"), () => jsonResponse(401, {})]], {
+      adapterOptions: {
+        onUnauthorized: () => {
+          notified += 1;
         },
       },
-    );
+    });
     await assert.rejects(() => adapter.getAccountSummary(), /IBKR Gateway 401/);
     await new Promise((r) => setImmediate(r));
     assert.equal(notified, 1);

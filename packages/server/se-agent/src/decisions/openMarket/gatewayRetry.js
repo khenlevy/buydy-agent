@@ -15,7 +15,10 @@ function sleep(ms) {
 }
 
 /**
- * Retry a place call when the gateway returns 503. Other errors are not retried.
+ * Retry a place call when the gateway returns 503 before the order was sent. Other errors are not
+ * retried. An order already sent (`error.orderSent`) is not sent again: the repeat was always
+ * blocked by the duplicate-order guard, and that block hid IBKR's own answer (all 13 US and
+ * Toronto orders of 2026-12-14 and 2026-12-16).
  *
  * @param {() => Promise<unknown>} place
  * @param {{ symbol?: string, side?: string }} meta
@@ -27,8 +30,11 @@ export async function placeWithGateway503Retry(place, meta) {
       return await place();
     } catch (error) {
       if (!isGateway503(error)) throw error;
-      const retry = attempt < attempts;
+      const orderSent = error?.orderSent === true;
+      const retry = !orderSent && attempt < attempts;
       logger?.business?.("[agent] order-gateway-503", {
+        action: "orderGateway503",
+        reason: orderSent ? "gateway_503_after_send" : "gateway_503",
         symbol: meta.symbol || null,
         side: meta.side || null,
         attempt,

@@ -847,6 +847,25 @@ describe("gateway 503 retry characterization", () => {
     assert.equal(out, "ok");
     assert.equal(calls, 2);
   });
+
+  it("never sends an order again after a 503 on the send itself", async () => {
+    let calls = 0;
+    const sent = Object.assign(new Error("IBKR Gateway 503 /orders: Service Unavailable"), {
+      statusCode: 503,
+      orderSent: true,
+    });
+    await assert.rejects(
+      placeWithGateway503Retry(
+        async () => {
+          calls += 1;
+          throw sent;
+        },
+        { symbol: "CVS.US", side: "BUY" }
+      ),
+      (error) => error === sent
+    );
+    assert.equal(calls, 1);
+  });
 });
 
 const BUY_ROW = {

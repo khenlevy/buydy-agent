@@ -4,7 +4,11 @@ import { alignOrderToContractRules } from "../safety/alignOrderToContractRules.j
 import { contractQuoteCurrency, contractUnitFactor } from "../safety/currencyUnits.js";
 import { reconcileOrderWithMarketSnapshot } from "../safety/marketSnapshot.js";
 import { asWhatIfPermissionError, assertWhatIfEligibleForOrder } from "../safety/whatIfErrors.js";
-import { asVenueRefusalError, assertOrderResponseAccepted } from "../safety/venueRefusal.js";
+import {
+  asVenueRefusalError,
+  assertOrderResponseAccepted,
+  redactIbkrMessage,
+} from "../safety/venueRefusal.js";
 import { buildIbkrOrderPayload } from "./buildIbkrOrderPayload.js";
 import { confirmOrderRepliesExclusive } from "./orderReplies.js";
 
@@ -289,7 +293,19 @@ export function createOrderOps(ctx) {
       response = await submitOrderExclusive(payload, order);
       assertOrderResponseAccepted(response, symUpper);
     } catch (error) {
-      throw asVenueRefusalError(error, symUpper);
+      const failure = asVenueRefusalError(error, symUpper);
+      // Sent, outcome unknown: callers must report this answer and never send the order again.
+      if (failure && typeof failure === "object") failure.orderSent = true;
+      logger.business("[ibkr] order-send-failed", {
+        action: "orderSendFailed",
+        reason: failure?.code || "ibkr_order_send_failed",
+        buydySymbol: symUpper,
+        conid,
+        side: order.side,
+        statusCode: failure?.statusCode ?? null,
+        error: redactIbkrMessage(failure?.message),
+      });
+      throw failure;
     } finally {
       readCache.invalidateAll();
     }
