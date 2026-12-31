@@ -28,7 +28,7 @@ const decimals = (n) => {
  * @param {string} symbol
  * @param {number} rawShares
  * @param {{ isin?: string, currency?: string }} [extras]
- * @returns {Promise<{ lotSize: number|null, minSize: number|null, quantity: number, reason: string|null, source: string|null, cause?: string }>}
+ * @returns {Promise<{ lotSize: number|null, minSize: number|null, quantity: number, reason: string|null, source: string|null, cause?: string, match?: object }>}
  */
 export async function floorToBrokerLot(broker, symbol, rawShares, extras = {}) {
   const lot =
@@ -44,6 +44,7 @@ export async function floorToBrokerLot(broker, symbol, rawShares, extras = {}) {
       reason: "lot_size_unknown",
       source: null,
       ...(lot?.reason ? { cause: lot.reason } : {}),
+      ...(lot?.match ? { match: lot.match } : {}),
     };
   }
   const minSize = Math.max(lotSize, Number(lot.minSize) || 0);

@@ -16,6 +16,8 @@ const PHRASES = {
   ibkr_contract_no_match: "No IBKR contract",
   ibkr_identity_mismatch: "Company not confirmed",
   ibkr_identity_ambiguous: "Several IBKR matches",
+  ibkr_identity_unverified: "Company check waiting",
+  ibkr_exchange_unmapped: "Exchange not set up at IBKR",
   ibkr_contract_lookup_error: "Contract lookup error",
   ibkr_lot_rules_unavailable: "Lot rules unavailable",
   lot_size_unknown: "Lot size unknown",
@@ -48,6 +50,9 @@ const NOTES = {
   ibkr_conid_unresolved: "The symbol never resolved to an IBKR contract id.",
   ibkr_identity_mismatch:
     "IBKR's contract does not clearly belong to this company, so it was not bought.",
+  ibkr_identity_unverified:
+    "The share ID service did not answer, so the company could not be confirmed yet.",
+  ibkr_exchange_unmapped: "The agent has no IBKR code for this exchange, so it cannot buy there.",
   ibkr_identity_ambiguous: "Two IBKR contracts fit this company equally well, so none was bought.",
   ibkr_contract_no_match:
     "IBKR search returned no stock on the exchange this symbol uses. Other venues for the same company do not count. This is not a permission or regulatory block — those come back as their own reasons.",

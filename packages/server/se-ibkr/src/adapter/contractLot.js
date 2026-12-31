@@ -11,16 +11,12 @@ export async function readContractLot(resolveInstrument, fetchContractInfo) {
   }
   const conid = Number(contract?.conid);
   if (!Number.isFinite(conid) || conid <= 0) {
-    if (contract?.matchReason === "mismatch" || contract?.matchReason === "ambiguous") {
-      // Not "IBKR has no such contract": the name must not be put aside for days over it.
-      return {
-        reason: `ibkr_identity_${contract.matchReason}`,
-        conflicts: contract.conflicts,
-      };
-    }
-    return {
-      reason: contract?.pinnedTo ? "ibkr_contract_pinned_elsewhere" : "ibkr_contract_no_match",
-    };
+    const reason = contract?.pinnedTo
+      ? "ibkr_contract_pinned_elsewhere"
+      : contract?.matchReason || "ibkr_contract_no_match";
+    const { conflicts, candidates } = contract || {};
+    const compared = conflicts?.length || candidates?.length;
+    return { reason, ...(compared ? { match: { conflicts, candidates } } : {}) };
   }
   let rules;
   try {

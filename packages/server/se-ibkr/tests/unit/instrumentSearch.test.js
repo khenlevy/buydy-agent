@@ -1,9 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  createInstrumentResolver,
-  pickSecdefCandidate,
-} from "../../src/adapter/instrumentSearch.js";
+import { createInstrumentResolver } from "../../src/instruments/createInstrumentResolver.js";
+import { pickSecdefCandidate } from "../../src/instruments/searchRows.js";
 import { readContractLot } from "../../src/adapter/contractLot.js";
 
 // Rows read live from the gateway on 2026-12-17.

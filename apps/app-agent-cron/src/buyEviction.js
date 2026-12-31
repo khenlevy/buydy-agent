@@ -13,6 +13,9 @@ const UNPLACEABLE_BUY_REASONS = new Set([
 const UNPLACEABLE_LOT_UNKNOWN_CAUSES = new Set([
   "ibkr_contract_no_match",
   "ibkr_contract_pinned_elsewhere",
+  "ibkr_exchange_unmapped",
+  "ibkr_identity_ambiguous",
+  "ibkr_identity_mismatch",
 ]);
 
 const UNPLACEABLE_RISK_REASONS = new Set([

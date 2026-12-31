@@ -378,6 +378,7 @@ export {
   symbolExchange,
   venueCooldownExchanges,
 } from "./decisions/venueCooldown.js";
+export { closeInstrumentMiss, recordInstrumentMiss } from "./decisions/instrumentMisses.js";
 export {
   CONTRACT_COOLDOWN_MS,
   activeContractCooldown,

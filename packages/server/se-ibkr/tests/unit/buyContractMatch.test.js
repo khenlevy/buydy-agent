@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import {
   bestContract,
   figiAgrees,
-  nameSimilarity,
   scoreContract,
-} from "../../src/adapter/instrumentMatch.js";
-import { createInstrumentResolver } from "../../src/adapter/instrumentSearch.js";
-import { createFigiLookup } from "../../src/adapter/openFigi.js";
+} from "../../src/instruments/contractMatch.js";
+import { nameSimilarity } from "../../src/instruments/companyName.js";
+import { nameTerm, shareClassTerms } from "../../src/instruments/searchTerms.js";
+import { createInstrumentResolver } from "../../src/instruments/createInstrumentResolver.js";
+import { createFigiLookup } from "../../src/instruments/figiLookup.js";
 import { readContractLot } from "../../src/adapter/contractLot.js";
 
 // Rows and contracts read live from the gateway on 2026-12-31.
@@ -59,6 +60,12 @@ test("company names match across legal forms and abbreviations, not across compa
     ["Berkshire Hathaway Inc", "BERKSHIRE HATHAWAY INC-CL B"],
     ["TÉLÉVISION FRANÇAISE 1", "TELEVISION FRANCAISE (T.F.1)"],
     ["CVS Health Corp", "CVS HEALTH CORP"],
+    ["A.P. Møller - Mærsk A/S", "AP MOLLER-MAERSK A/S-B"],
+    ["Fidelity® Limited Term Bond ETF", "FIDELITY LTD TRM BND ETF"],
+    [
+      "Vanguard International High Dividend Yield Index Fund ETF Shares",
+      "VANGUARD INT HIGH DVD YLD IN",
+    ],
     ["Compania de Minas Buenaventura SAA ADR", "CIA DE MINAS BUENAVENTUR-ADR"],
   ];
   const other = [
@@ -66,6 +73,8 @@ test("company names match across legal forms and abbreviations, not across compa
     ["Boyd Group Services", "BODYCOTE PLC"],
     ["Banco Bilbao Vizcaya Argentaria", "BOYD GROUP SERVICES INC"],
     ["American Airlines Group", "AMERICAN EXPRESS CO"],
+    ["Gs Retail", "RTL GROUP"],
+    ["China Molybdenum Co Ltd", "CHINA PETROLEUM & CHEMICAL-A"],
     ["", "ANY COMPANY"],
   ];
   for (const [a, b] of same) assert.ok(nameSimilarity(a, b) >= 0.6, `${a} = ${b}`);
@@ -73,7 +82,7 @@ test("company names match across legal forms and abbreviations, not across compa
 });
 
 test("one conflict refuses a contract, whatever else agrees", () => {
-  const wanted = { ticker: "MTDR", name: mtdr.name, currency: "USD" };
+  const wanted = { ticker: "MTDR", name: mtdr.name, currency: "USD", hasFigi: true };
   const ibkr = { ticker: "MTDR", name: "MATADOR RESOURCES CO", currency: "USD", type: "STK" };
   const reasons = (change, figi = MTDR_FIGI) =>
     scoreContract(wanted, { ...ibkr, ...change }, figi).conflicts;
@@ -86,6 +95,9 @@ test("one conflict refuses a contract, whatever else agrees", () => {
   assert.deepEqual(reasons({ type: "WAR" }), ["type"]);
   assert.deepEqual(reasons({}, { ticker: "MTD", name: "METTLER TOLEDO" }), ["figi"]);
   assert.deepEqual(reasons({}, null), ["figi_unavailable"]);
+  assert.deepEqual(scoreContract({ ...wanted, hasFigi: false }, ibkr).conflicts, [
+    "share_id_missing",
+  ]);
   assert.equal(scoreContract({ ...wanted, hasIsin: true }, ibkr, null).accepted, true);
   assert.equal(figiAgrees({ ticker: "BRK-B", name: "Berkshire Hathaway" }, null), null);
   const brk = { ticker: "BRK/B", name: "BERKSHIRE HATHAWAY INC-CL B" };
@@ -96,9 +108,9 @@ test("the best contract wins, and a tie is refused", () => {
   const at = (conid, score, accepted = true) => ({ conid, score, accepted, conflicts: [] });
   assert.equal(bestContract([at(1, 80), at(2, 100)]).match.conid, 2);
   assert.equal(bestContract([at(1, 100, false), at(2, 80)]).match.conid, 2);
-  assert.equal(bestContract([at(1, 100), at(2, 100)]).reason, "ambiguous");
-  assert.equal(bestContract([at(1, 100, false)]).reason, "mismatch");
-  assert.equal(bestContract([]).reason, "no_match");
+  assert.equal(bestContract([at(1, 100), at(2, 100)]).reason, "ibkr_identity_ambiguous");
+  assert.equal(bestContract([{ ...at(1, 100, false), conflicts: ["name"] }]).reason, "ibkr_identity_mismatch");
+  assert.equal(bestContract([]).reason, "ibkr_contract_no_match");
 });
 
 test("a US stock without an ISIN resolves when name, ticker, currency and FIGI agree", async () => {
@@ -115,7 +127,9 @@ test("a buy is refused, and not put aside as unlisted, when the FIGI cannot be c
     () => resolve("MTDR.US", { currency: "USD", identity: mtdr }),
     async () => null
   );
-  assert.deepEqual(lot, { reason: "ibkr_identity_mismatch", conflicts: ["figi_unavailable"] });
+  assert.equal(lot.reason, "ibkr_identity_unverified");
+  assert.deepEqual(lot.match.conflicts, ["figi_unavailable"]);
+  assert.equal(lot.match.candidates[0].name, "MATADOR RESOURCES CO");
 });
 
 test("a ticker another company took over is refused", async () => {
@@ -174,4 +188,24 @@ test("the FIGI lookup keeps answers for a day and never keeps a failure", async 
   assert.equal(calls, 2);
   assert.equal(await lookup("not a figi"), null);
   assert.equal(calls, 2);
+});
+
+test("a long company name is cut to the 30 characters IBKR accepts", async () => {
+  assert.equal(nameTerm("Brookfield Wealth Solutions Ltd."), "Brookfield Wealth Solutions");
+  assert.equal(nameTerm("Apple Inc."), "Apple Inc.");
+  assert.equal(nameTerm("X".repeat(40)).length, 30);
+  assert.deepEqual(shareClassTerms("MAERSK-B"), ["MAERSK B", "MAERSK.B"]);
+  const { resolve, asked } = resolverFor({ search: {}, info: {} });
+  const identity = { name: "Contemporary Amperex Technology Co., Limited", figi: "BBG000JCPGZ1" };
+  assert.equal((await resolve("CATL.HK", { currency: "HKD", identity })).conid, null);
+  assert.ok(asked.every((term) => term.length <= 30));
+});
+
+test("a buy on an exchange we have no IBKR venue for is refused, even with an ISIN", async () => {
+  const isin = "US5764852050";
+  const { resolve, asked } = resolverFor({ search: { [isin]: mtdrIbkr.search.MTDR }, info: {} });
+  const out = await resolve("MTDR.BA", { isin, currency: "ARS", identity: mtdr });
+  assert.equal(out.conid, null);
+  assert.equal(out.matchReason, "ibkr_exchange_unmapped");
+  assert.deepEqual(asked, []);
 });

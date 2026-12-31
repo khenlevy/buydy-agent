@@ -25,6 +25,7 @@ import { tranchePctForBuy } from "./trancheSize.js";
 import { floorToBrokerLot, minimumOrderExceedsSeat } from "./boardLot.js";
 import { claimBuyIntent } from "./orderIntent.js";
 import { activeContractCooldown, recordContractNoMatch } from "./contractCooldown.js";
+import { closeInstrumentMiss, recordInstrumentMiss } from "./instrumentMisses.js";
 import { activeSaleCooldown, saleCooldownStateUnreadable } from "./postSaleCooldown.js";
 import { activeVenueCooldown, recordVenueRefusal, symbolExchange } from "./venueCooldown.js";
 import logger from "@buydy/se-logger";
@@ -232,6 +233,22 @@ async function readBuyBook(input, { symbol, refuse }) {
   return { portfolio, budget };
 }
 
+/** Keep a missed contract for the walk (cooldown) and for auto heal; close it once one is found. */
+function noteContractLookup({ symbol, lot, decisionInputs, now }) {
+  if (lot.lotSize != null) {
+    closeInstrumentMiss({ symbol, now });
+    return;
+  }
+  recordContractNoMatch({ symbol, cause: lot.cause, now });
+  recordInstrumentMiss({
+    symbol,
+    reason: lot.cause,
+    match: lot.match,
+    inputs: decisionInputs,
+    now,
+  });
+}
+
 /** ATR-clamped bracket, deterministic sizing, and the broker's board-lot floor. */
 async function sizeBuy(input, { symbol, stored, book, refuse, now, decisionInputs }) {
   const { company, row, price } = stored;
@@ -288,7 +305,7 @@ async function sizeBuy(input, { symbol, stored, book, refuse, now, decisionInput
     ...(decisionInputs?.identity ? { identity: decisionInputs.identity } : {}),
   });
   const requestedShares = sized.sizing.recommendedQuantity;
-  recordContractNoMatch({ symbol, cause: lot.cause, now });
+  noteContractLookup({ symbol, lot, decisionInputs, now });
   if (requestedShares > 0 && lot.reason === "lot_size_unknown") {
     return {
       refusal: refuse(

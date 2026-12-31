@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readContractLot } from "../../src/adapter/contractLot.js";
-import { createInstrumentResolver, parseIbkrConid } from "../../src/adapter/instrumentSearch.js";
+import { createInstrumentResolver } from "../../src/instruments/createInstrumentResolver.js";
+import { parseIbkrConid } from "../../src/instruments/searchRows.js";
 import { mapIbkrContractToBuydySymbol } from "../../src/config.js";
 import { resolveContractLotRules } from "../../src/safety/contractLots.js";
 import { isSingleLegVenue } from "../../src/safety/singleLegVenues.js";

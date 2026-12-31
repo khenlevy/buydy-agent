@@ -5,6 +5,7 @@ import {
   groupPreopenShortlist,
   marketsOpeningWithin,
   PREOPEN_SHORTLIST_SIZE,
+  recordInstrumentMiss,
 } from "@buydy/se-agent";
 import { appendBuyRefusal } from "./buyRefusalFile.js";
 import { readPreopenCache, writePreopenCache } from "./preopenBuyCacheFile.js";
@@ -155,6 +156,13 @@ async function logPreopenGaps(rows) {
         reasons,
         inputs: row.decisionInputs,
       });
+      if (reasons.includes("isin_unresolved")) {
+        recordInstrumentMiss({
+          symbol: row.symbol,
+          reason: "isin_unresolved",
+          inputs: row.decisionInputs,
+        });
+      }
     } catch {
       /* refusal log is best-effort */
     }
