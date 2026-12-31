@@ -139,10 +139,14 @@ function bootstrapInjection(run, machine) {
  */
 export function codeChosenTool(run, machine) {
   if (!machine) return null;
-  if (machine.tool) return { tool: machine.tool, input: { ...(machine.input || {}) } };
+  // The buy check goes first: the gate refuses research until it is done, and the model used to
+  // close the refused name for a day (200581.SHE, 600125.SHG and ITH.LSE on 2026-12-31).
   if (run.pass?.readinessSymbol) {
-    return deriveReadinessBrokerTool(run.pass.readinessSymbol, run.researchSeen) || null;
+    const check = deriveReadinessBrokerTool(run.pass.readinessSymbol, run.researchSeen);
+    if (check) return check;
+    if (!machine.tool) return null;
   }
+  if (machine.tool) return { tool: machine.tool, input: { ...(machine.input || {}) } };
   if (!machine.step) return bootstrapInjection(run, machine);
   return null;
 }

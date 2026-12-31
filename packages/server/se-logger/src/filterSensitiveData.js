@@ -23,6 +23,7 @@ export const SAFE_LONG_ALPHANUM_VALUE_KEYS = new Set([
   "optoutenv",
   "reason",
   "reasons",
+  "failure",
   "plangap",
   "appdir",
   "attempt_id",
