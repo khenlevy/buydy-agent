@@ -1,4 +1,9 @@
-import { SETUP_NEEDED_STATUS } from "./supervisorControl.js";
+import {
+  ERROR_STATUS,
+  SETUP_NEEDED_STATUS,
+  WAITING_FOR_BUYDY_STATUS,
+  needsStart,
+} from "./supervisorControl.js";
 
 /**
  * The agent's one menu. The tray and the agent page both draw it from here, so the items,
@@ -26,15 +31,16 @@ export function agentStatusLabel({ control, profileName, updateState, running = 
   if (!running) return "Agent not running";
   if (control?.status === SETUP_NEEDED_STATUS)
     return `Setup needed: ${control.detail || ""}`.trim();
-  if (control?.status === "error") return "Error";
+  if (control?.status === ERROR_STATUS) return "Stopped on an error. Choose Start";
   if (control?.paused) return "Paused";
+  if (control?.status === WAITING_FOR_BUYDY_STATUS) return "Not trading: Buydy is not connected";
   return `Running (${profileName === "live" ? "Live" : "Paper"})`;
 }
 
 /** Green while it runs, orange while paused or updating, red when stopped or failing. */
 export function agentStatusDot({ control, updateState, running = true }) {
   if (updateState === "updating") return AGENT_MENU_DOT.orange;
-  if (!running || control?.status === "error") return AGENT_MENU_DOT.red;
+  if (!running || control?.status === ERROR_STATUS) return AGENT_MENU_DOT.red;
   if (control?.paused || control?.status === SETUP_NEEDED_STATUS) return AGENT_MENU_DOT.orange;
   return AGENT_MENU_DOT.green;
 }
@@ -95,10 +101,12 @@ export function agentMenuItems(input) {
     item(AGENT_MENU_ITEM.buydyUi, "Buydy UI", "Open Buydy"),
     item(
       AGENT_MENU_ITEM.startPause,
-      input.control?.paused ? "Start" : "Pause",
-      input.control?.paused ? "Start the trader again" : "Pause the trader before its next cycle"
+      needsStart(input.control) ? "Start" : "Pause",
+      needsStart(input.control)
+        ? "Start the trader again"
+        : "Pause trading before the next cycle. Stops are not watched while paused"
     ),
-    item(AGENT_MENU_ITEM.quit, "Quit", "Stop the agent"),
+    item(AGENT_MENU_ITEM.quit, "Quit", "Stop the agent until you next log in to this computer"),
     // Only an installed client can remove itself; the owner's checkout is never uninstalled.
     ...(input.uninstallable
       ? [

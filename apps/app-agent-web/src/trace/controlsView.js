@@ -53,12 +53,12 @@ const PAGE_HIDDEN = new Set([
 
 const DOT_TONE = Object.freeze({ green: "good", orange: "wait", red: "bad" });
 
-function menuButton(item, paused) {
+function menuButton(item, startable) {
   if (item.dot && !item.enabled) {
     return renderStatusPill({ tone: DOT_TONE[item.dot], label: item.label, detail: item.tooltip });
   }
   if (item.id === AGENT_MENU_ITEM.startPause) {
-    return `<button type="button" class="ctl-btn" data-action="${paused ? "resume" : "pause"}" title="${esc(item.tooltip)}">${esc(item.label)}</button>`;
+    return `<button type="button" class="ctl-btn" data-action="${startable ? "resume" : "pause"}" title="${esc(item.tooltip)}">${esc(item.label)}</button>`;
   }
   return `<a class="ctl-btn" href="${esc(item.href)}" target="_blank" rel="noreferrer" title="${esc(item.tooltip)}">${esc(item.label)}</a>`;
 }
@@ -129,11 +129,11 @@ export function renderSetup({ menu, settings }) {
  * The Status view a client install shows: the agent's state and actions (the tray's menu), its
  * connections, what it costs this machine (RAM, CPU, the loaded model), and its settings.
  */
-export function renderControls({ menu, health, paused, updateStatus, settings, machine, release }) {
+export function renderControls({ menu, health, paused, startable = paused, updateStatus, settings, machine, release }) {
   const buydy = menu.find((item) => item.id === AGENT_MENU_ITEM.buydyLogin);
   const buttons = menu
     .filter((item) => !PAGE_HIDDEN.has(item.id))
-    .map((item) => menuButton(item, paused))
+    .map((item) => menuButton(item, startable))
     .join("\n      ");
   const sys = machine?.system || {};
   const usedMem = (sys.totalMemBytes || 0) - (sys.freeMemBytes || 0);

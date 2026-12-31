@@ -151,3 +151,55 @@ test("readiness names the first missing step and clears once preflight passes", 
   assert.equal(await readinessProblem(env, failing), "Start MongoDB.");
   assert.equal(await readinessProblem(env, async () => {}), null);
 });
+
+test("a trader that failed starts again only on Start, and only once", async () => {
+  const { pauseAgent, readControl, resumeAgent } = await import("@buydy/se-agent");
+  process.env.BUYDY_AGENT_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-restart-"));
+  const traders = [];
+  const spawnChild = (script) => {
+    const child = {
+      exitCode: null,
+      listeners: [],
+      once: (_event, listener) => child.listeners.push(listener),
+      exit(code) {
+        child.exitCode = code;
+        for (const listener of child.listeners.splice(0)) listener(code, null);
+      },
+      kill: () => child.exit(0),
+    };
+    if (!script.includes("agentServer")) traders.push(child);
+    return child;
+  };
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 60));
+  const result = await runSupervisor({
+    preflight: async () => {},
+    waitForHealth: async () => {},
+    spawnChild,
+    restartPollMs: 5,
+  });
+  resumeAgent();
+  await wait();
+  assert.equal(traders.length, 1, "Start on a running trader starts no second one");
+  traders[0].exit(1);
+  await wait();
+  assert.equal(readControl().status, "error");
+  pauseAgent();
+  await wait();
+  assert.equal(traders.length, 1);
+  resumeAgent();
+  await wait();
+  assert.equal(traders.length, 2);
+  assert.equal(readControl().paused, false);
+  await result.shutdown("test");
+  await wait();
+  assert.equal(traders.length, 2);
+});
+
+test("the menu offers Start after an error and never says Running without Buydy", () => {
+  const item = (state, id) =>
+    agentMenuItems({ ...MENU_STATE, ...state }).find((row) => row.id === id);
+  assert.equal(item({ control: { status: "error" } }, "start-pause").label, "Start");
+  const waiting = item({ control: { status: "waiting for Buydy connection" } }, "buydy-login");
+  assert.equal(waiting.dot, "red");
+  assert.match(waiting.tooltip, /^Not trading: Buydy is not connected/);
+});

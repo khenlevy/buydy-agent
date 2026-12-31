@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   AGENT_MENU_ITEM,
   agentMenuItems,
+  needsStart,
   pauseAgent,
   readControl,
   resumeAgent,
@@ -237,7 +238,7 @@ export async function startTray(options) {
       if (!item || !item.enabled) return;
       if (item.href) openCustomerUrl(item.href);
       else if (item.id === AGENT_MENU_ITEM.startPause) {
-        if (readControl().paused) resumeAgent();
+        if (needsStart(readControl())) resumeAgent();
         else pauseAgent();
       } else if (item.id === AGENT_MENU_ITEM.quit) {
         options.onQuit();

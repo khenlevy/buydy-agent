@@ -39,8 +39,24 @@ export function pauseAgent(dir) {
   return writeControl({ paused: true }, dir);
 }
 
+/** Trader status after its process exited with an error. */
+export const ERROR_STATUS = "error";
+
+/** Trader status while no Buydy agent token is saved. */
+export const WAITING_FOR_BUYDY_STATUS = "waiting for Buydy connection";
+
+/** The control offers Start instead of Pause: the user paused the trader, or it stopped on an error. */
+export function needsStart(control) {
+  return control?.paused === true || control?.status === ERROR_STATUS;
+}
+
+/**
+ * Start: end the user's pause and clear a trader's error, which tells the supervisor to start a new
+ * trader. On a running trader it changes nothing.
+ */
 export function resumeAgent(dir) {
-  return writeControl({ paused: false }, dir);
+  const failed = readControl(dir).status === ERROR_STATUS;
+  return writeControl({ paused: false, ...(failed ? { status: STARTING_STATUS } : {}) }, dir);
 }
 
 /**
@@ -51,7 +67,7 @@ export function setUpdateHold(draining, dir) {
   return writeControl({ draining: draining === true }, dir);
 }
 
-/** The trader is the only writer of status. A repeated status is not rewritten. */
+/** The trader writes its status, and Start clears its error. A repeated status is not rewritten. */
 export function markTraderStatus(status, dir) {
   const current = readControl(dir);
   if (current.status === status) return current;

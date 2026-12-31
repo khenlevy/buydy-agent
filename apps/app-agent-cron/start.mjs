@@ -2,6 +2,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import {
+  ERROR_STATUS,
   evaluateLiveTradingGate,
   markSetupNeeded,
   markTraderStatus,
@@ -72,6 +73,7 @@ export function liveGateSentence(reasons = [], realMoney = true) {
 }
 
 const READY_POLL_MS = 5_000;
+const RESTART_POLL_MS = 1_000;
 
 /**
  * The one sentence that keeps the trader from starting, or null when it can start. `.env` is read
@@ -140,20 +142,34 @@ export async function runSupervisor(options = {}) {
   startControl(profile, undefined, {
     clearPause: pausedByOlderLauncher(readControl(), readUpdateStatus()),
   });
-  const trader = spawnChild(checkoutPath("apps", "app-agent-cron", "src", "customerTrader.js"));
-
   let stopping = false;
+  let restartWatch = null;
+  let trader = null;
+
+  /** A trader that exits on an error stays down until the user's Start clears the error status. */
+  function startTrader() {
+    const child = spawnChild(checkoutPath("apps", "app-agent-cron", "src", "customerTrader.js"));
+    trader = child;
+    child.once("exit", (code, signal) => {
+      if (stopping || !(code || signal)) return;
+      markTraderStatus(ERROR_STATUS);
+      restartWatch = setInterval(() => {
+        if (stopping || readControl().status === ERROR_STATUS) return;
+        clearInterval(restartWatch);
+        startTrader();
+      }, options.restartPollMs ?? RESTART_POLL_MS);
+    });
+  }
+  startTrader();
+
   async function shutdown(reason) {
     if (stopping) return;
     stopping = true;
+    clearInterval(restartWatch);
     process.stderr.write(`Stopping (${reason}).\n`);
     await waitForExit(trader, 8_000);
     await waitForExit(web, 8_000);
   }
-
-  trader.once("exit", (code, signal) => {
-    if (!stopping && (code || signal)) markTraderStatus("error");
-  });
 
   const onSignal = (signal) => {
     process.off("SIGINT", onSignal);
@@ -163,7 +179,7 @@ export async function runSupervisor(options = {}) {
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
 
-  return { port, web, trader, shutdown };
+  return { port, web, shutdown };
 }
 
 const invoked = isMainModule(import.meta.url);

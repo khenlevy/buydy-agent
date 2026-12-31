@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import logger from "@buydy/se-logger";
-import { installHttpAgentState } from "@buydy/se-agent";
+import { WAITING_FOR_BUYDY_STATUS, installHttpAgentState } from "@buydy/se-agent";
 import { agentApiHeaders } from "./security/agentApiHeaders.js";
 import { agentHome, resolveAgentDeployMode } from "@buydy/se-agent-profile";
 import {
@@ -21,15 +21,14 @@ installHttpAgentState({
   headers: agentApiHeaders(process.env),
 });
 
-/** Trader status while no Buydy agent token is saved. */
-const WAITING_FOR_BUYDY = "waiting for Buydy connection";
-
 const gate = createTraderPauseGate({
   blockedStatus() {
     reloadCustomerAgentToken(process.env);
     // Every market read needs the Buydy agent token. Without one a cycle would only burn the
     // local model, so the trader waits until Buydy Login saves it.
-    return String(process.env.STOCKS_AGENT_ACCESS_TOKEN || "").trim() ? null : WAITING_FOR_BUYDY;
+    return String(process.env.STOCKS_AGENT_ACCESS_TOKEN || "").trim()
+      ? null
+      : WAITING_FOR_BUYDY_STATUS;
   },
 });
 const scheduler = startAgentTraderScheduler({ beforeTick: gate.beforeTick });

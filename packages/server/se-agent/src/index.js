@@ -188,10 +188,13 @@ export { attachPostSnapshotDisclosures } from "./disclosures/disclosureAccess.js
 export { readCustomerHealth } from "./customerHealth.js";
 export { drainTrader } from "./drainTrader.js";
 export {
+  ERROR_STATUS,
   SETUP_NEEDED_STATUS,
   STARTING_STATUS,
+  WAITING_FOR_BUYDY_STATUS,
   markSetupNeeded,
   markTraderStatus,
+  needsStart,
   pauseAgent,
   readControl,
   resumeAgent,
