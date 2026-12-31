@@ -32,6 +32,7 @@ async function continuationMessage(run, now) {
     slotExclude,
     provisional: pass.provisionalSymbols,
     fullExchanges: pass.fullExchanges,
+    book: pass,
     now,
   }).catch(() => null);
   if (!nextSym) {

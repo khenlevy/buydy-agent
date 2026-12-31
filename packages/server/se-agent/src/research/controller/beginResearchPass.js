@@ -7,7 +7,12 @@ import { isScreenTool } from "../case/toolKinds.js";
 import { refreshScreenSummary } from "../case/walk/screenSession.js";
 import { budgetReasonText, releaseClosedVenueForLiveMarket } from "./closeResearch.js";
 import { buyDiscoveryClosed } from "../case/walk/screenWalk.js";
-import { firstOpenUnfinished, suggestedSymbol, walkOptionsFrom } from "./screenCursor.js";
+import {
+  firstOpenUnfinished,
+  fullSectorSymbols,
+  suggestedSymbol,
+  walkOptionsFrom,
+} from "./screenCursor.js";
 import {
   emptyRelease,
   optionalCall,
@@ -146,8 +151,11 @@ async function openCaseOutsideSkip(store, now, marketOpen, options, skipSet) {
 /** An unfinished board seat on an open market, unless today's buys or cash are used up. */
 async function unfinishedSeat(store, now, options) {
   if (buyDiscoveryClosed(options)) return null;
+  const screen = await optionalCall(store, "latestFreshScreen", now);
+  const rows = [...(screen?.triageRows || []), ...(options?.indexDocs || [])];
+  const book = { sectorHoldings: options?.holdings, equityUsd: options?.equityUsd };
   return firstOpenUnfinished(store, options?.provisionalSymbols, {
-    skip: options?.skipSymbols,
+    skip: [...(options?.skipSymbols || []), ...fullSectorSymbols(rows, book)],
     now,
   });
 }

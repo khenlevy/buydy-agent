@@ -1,3 +1,4 @@
+import { sectorIsCapped } from "@buydy/se-agent-gateway";
 import { screenWalkSymbols } from "../case/walk/screenWalk.js";
 import { symbolIsOpen } from "../case/symbols.js";
 import { symbolExchangeSession } from "../../sessions/exchangeSessions.js";
@@ -57,6 +58,29 @@ export async function firstOpenUnfinished(store, symbols, { skip = [], now = new
   return null;
 }
 
+/**
+ * Stocks whose sector is already at the book's cap: the buy check would refuse them. A row
+ * without a sector is kept, and so is every name when the held sectors are unknown.
+ *
+ * @param {Array<{ symbol?: string, sector?: string|null }>} rows screen triage rows or index docs
+ * @param {{ sectorHoldings?: object[], equityUsd?: number|null }} [book]
+ * @returns {Set<string>}
+ */
+export function fullSectorSymbols(rows, book = {}) {
+  const out = new Set();
+  if (!book?.sectorHoldings?.length) return out;
+  const capped = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const sector = String(row?.sector || "").trim();
+    if (!sector || !row.symbol || row.type === "etf") continue;
+    if (!capped.has(sector)) {
+      capped.set(sector, sectorIsCapped(book.sectorHoldings, sector, book.equityUsd));
+    }
+    if (capped.get(sector)) out.add(String(row.symbol).toUpperCase());
+  }
+  return out;
+}
+
 /** True when the symbol trades on an exchange that has used all of today's buys. */
 export function onFullExchange(symbol, fullExchanges, now = new Date()) {
   if (!fullExchanges?.length) return false;
@@ -67,17 +91,29 @@ export function onFullExchange(symbol, fullExchanges, now = new Date()) {
 /** The next name to research: an unfinished seat whose market is open, else the screen walk. */
 export async function nextFreshSymbol(
   store,
-  { skip = [], slotExclude = null, provisional = [], fullExchanges = [], now = new Date() } = {}
+  {
+    skip = [],
+    slotExclude = null,
+    provisional = [],
+    fullExchanges = [],
+    book = null,
+    now = new Date(),
+  } = {}
 ) {
-  // A name found after its exchange used today's buys only takes a seat from a market still open to buys.
+  const screen = await optionalCall(store, "latestFreshScreen", now);
+  const fullSectors = fullSectorSymbols(screen?.triageRows, book || {});
+  // A name on an exchange or in a sector that is full today cannot be bought: do not research it.
   const buyable = (symbols) =>
-    (symbols || []).filter((symbol) => !onFullExchange(symbol, fullExchanges, now));
+    (symbols || []).filter(
+      (symbol) =>
+        !fullSectors.has(String(symbol || "").toUpperCase()) &&
+        !onFullExchange(symbol, fullExchanges, now)
+    );
   const unfinished = await firstOpenUnfinished(store, buyable(provisional), {
     skip: [...(skip || []), ...(slotExclude || [])],
     now,
   });
   if (unfinished) return unfinished;
-  const screen = await optionalCall(store, "latestFreshScreen", now);
   const skipSet = new Set(upperList(skip));
   const slotSet = Array.isArray(slotExclude) ? new Set(upperList(slotExclude)) : null;
   const blocked = await optionalCall(store, "cooldownMap", now);

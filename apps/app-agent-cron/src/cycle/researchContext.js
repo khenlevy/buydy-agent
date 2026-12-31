@@ -4,7 +4,11 @@ import {
   beginResearchPass,
   formatResearchPass,
   listJournalEntries,
+  loadCompaniesFromDeepDive,
+  pickCompanyFromDeepDive,
   provisionalSeatSymbols,
+  resolvePositionSymbol,
+  resolvePositionValueUsd,
   seatCase,
 } from "@buydy/se-agent";
 import { composeDossierBlock, journalSince, loadIndexSnapshot } from "../dossierContext.js";
@@ -136,13 +140,45 @@ function readBuyDay(state) {
   );
 }
 
-function heldSectors(positions) {
-  return positions
-    .filter((row) => row?.sector)
-    .map((row) => ({
-      sector: row.sector,
-      marketValueUsd: Number(row.marketValue ?? row.valueUsd ?? 0) || 0,
-    }));
+/**
+ * Sector and USD value of every held name, read through the Buydy API like the buy check does.
+ * Broker positions carry no sector, so the walk's sector cap saw an empty book and research
+ * cleared names the buy check then refused (about 30 on 2026-12-31). A failed read leaves the
+ * list empty: research runs unfiltered and the buy check still applies the cap.
+ */
+export async function loadHeldSectors(state) {
+  state.sectorHoldings = [];
+  const symbols = state.initialHeldPositions.map(resolvePositionSymbol).filter(Boolean);
+  if (!symbols.length || !state.market) return;
+  let error = null;
+  const companies = await loadCompaniesFromDeepDive(state.market, symbols, [
+    "profile",
+    "listing",
+  ]).catch((err) => {
+    error = errorText(err);
+    return [];
+  });
+  const missing = [];
+  for (const position of state.initialHeldPositions) {
+    const symbol = resolvePositionSymbol(position);
+    const detail = symbol ? pickCompanyFromDeepDive({ companies }, symbol) : null;
+    const sector = detail?.company?.sector || detail?.listing?.sector || null;
+    if (sector) {
+      state.sectorHoldings.push({
+        symbol,
+        sector,
+        marketValueUsd: resolvePositionValueUsd(position),
+      });
+    } else if (symbol) missing.push(symbol);
+  }
+  if (missing.length) {
+    logger.warn("[app-agent-cron] held sectors incomplete: the sector cap may let names through", {
+      action: "loadHeldSectors",
+      reason: error ? "sector_read_failed" : "sector_missing",
+      symbols: missing,
+      error,
+    });
+  }
 }
 
 /**
@@ -209,7 +245,7 @@ async function beginPassInto(state, { researchStore, canTrade, applySeat }) {
     untilStop: true,
     skipSymbols: [...state.boardSymbols, ...state.heldSymbolList, ...state.workingSymbolList],
     provisionalSymbols: provisionalSeatSymbols(state.savedPicks?.opportunities),
-    holdings: heldSectors(state.initialHeldPositions),
+    holdings: state.sectorHoldings,
     equityUsd: state.liveAccountSummary?.netLiquidationUsd ?? null,
     indexDocs: state.indexDocs,
     filledExchanges: state.filledExchanges,

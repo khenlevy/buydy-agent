@@ -20,6 +20,8 @@ export function createCycleState() {
     memoryHaltActive: false,
     memoryHaltReason: null,
     initialHeldPositions: [],
+    /** Held names with their sector and USD value, for the walk's sector cap. */
+    sectorHoldings: [],
     traderPolicy: buildTraderCyclePolicy({}, { pinHeatmapView: false }),
     boardSymbols: [],
     heldSymbolList: [],

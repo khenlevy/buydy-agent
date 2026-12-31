@@ -55,6 +55,7 @@ export async function researchTarget(store, pass, extra = [], now = new Date()) 
     slotExclude,
     provisional: pass?.provisionalSymbols,
     fullExchanges: pass?.fullExchanges,
+    book: pass,
     now,
   });
   const researched = Boolean(
@@ -173,6 +174,7 @@ export async function deepDiveOrderReceipt({ store, name, symbol, openCase, pass
     slotExclude,
     provisional: pass?.provisionalSymbols,
     fullExchanges: pass?.fullExchanges,
+    book: pass,
     now,
   });
   const screen =

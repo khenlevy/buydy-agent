@@ -54,6 +54,8 @@ function createPass(opts, untilStop) {
     delivered: new Set(Array.isArray(opts.resumeFingerprints) ? opts.resumeFingerprints : []),
     boardSymbols: Array.isArray(opts.boardSymbols) ? [...opts.boardSymbols] : [],
     provisionalSymbols: provisionalSeatSymbols(opts.tablePeers),
+    sectorHoldings: Array.isArray(opts.sectorHoldings) ? opts.sectorHoldings : [],
+    equityUsd: opts.equityUsd ?? null,
     heldSymbols: [...initialHeld],
     workingSymbols: [...initialWorking],
     readinessSymbol:
@@ -78,6 +80,8 @@ function createResearchSession({ opts, context, pass, researchStore, marketOpen 
     tablePeers: Array.isArray(opts.tablePeers) ? [...opts.tablePeers] : [],
     heldSymbols: pass.heldSymbols,
     workingSymbols: pass.workingSymbols,
+    sectorHoldings: pass.sectorHoldings,
+    equityUsd: pass.equityUsd,
     lastResearchClose: null,
   };
   const reseatFrom = (callbackName) => async (caseDoc) => {

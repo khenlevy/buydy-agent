@@ -13,7 +13,7 @@ import {
   TURN,
 } from "./modelTurn.js";
 import { fingerprint, hasOpenStockExchange } from "../research/researchCase.js";
-import { onFullExchange } from "../research/controller/screenCursor.js";
+import { fullSectorSymbols, onFullExchange } from "../research/controller/screenCursor.js";
 import { isClosedForResearch, optionalCall } from "../research/controller/storeOps.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
 import { passSlotExclusions, researchTarget } from "../agent/gateway/gatewayRules.js";
@@ -136,9 +136,11 @@ async function nextFreshWalkFallback(run, visitedSet, now) {
   const candidates = screenedSymbols(run);
   if (!candidates.length) return null;
   const liveMarket = Boolean(run.pass?.untilStop && hasOpenStockExchange(now));
-  if (liveMarket && typeof run.researchStore?.latestFreshScreen === "function") {
-    if (!(await run.researchStore.latestFreshScreen(now))) return null;
+  const screen = await optionalCall(run.researchStore, "latestFreshScreen", now);
+  if (liveMarket && typeof run.researchStore?.latestFreshScreen === "function" && !screen) {
+    return null;
   }
+  const fullSectors = fullSectorSymbols(screen?.triageRows, run.pass);
   const slotSet = new Set(
     passSlotExclusions(run.pass)
       .map((item) => String(item || "").toUpperCase())
@@ -148,7 +150,7 @@ async function nextFreshWalkFallback(run, visitedSet, now) {
   for (const raw of candidates) {
     const sym = String(raw || "").toUpperCase();
     if (!sym || visitedSet.has(sym) || slotSet.has(sym)) continue;
-    if (onFullExchange(sym, run.pass?.fullExchanges, now)) continue;
+    if (fullSectors.has(sym) || onFullExchange(sym, run.pass?.fullExchanges, now)) continue;
     if (
       run.pass?.delivered?.has(fingerprint("get_company_deep_dive", { symbols: [raw] })) ||
       run.pass?.delivered?.has(fingerprint("get_company_deep_dive", { symbols: [sym] }))

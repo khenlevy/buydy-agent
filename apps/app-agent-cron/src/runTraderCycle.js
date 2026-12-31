@@ -52,6 +52,7 @@ import {
   createApplySeat,
   loadIndex,
   pollLiveShock,
+  loadHeldSectors,
   stampBoardLiquidity,
 } from "./cycle/researchContext.js";
 
@@ -210,6 +211,7 @@ async function prepareCycle(setup) {
     userId: LOCAL_OWNER_USER_ID,
   });
   await loadIndex(state);
+  await loadHeldSectors(state);
   await stampBoardLiquidity(state);
   await pollLiveShock(state, { canTrade, session, broker });
   const applySeat = createApplySeat(state);
@@ -262,6 +264,8 @@ function traderPassInput(setup, prepared, run) {
     resumeFingerprints: state.resumeFingerprints,
     boardSymbols: state.boardSymbols,
     heldSymbols: state.heldSymbolList,
+    sectorHoldings: state.sectorHoldings,
+    equityUsd: state.liveAccountSummary?.netLiquidationUsd ?? null,
     workingSymbols: state.workingSymbolList,
     readinessSymbol: state.readinessSymbol,
     dataProvider: setup.dataProvider,

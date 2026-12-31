@@ -68,6 +68,7 @@ export function createCloseResearchCaseTool() {
         slotExclude,
         provisional: provisionalSeatSymbols(context.tablePeers || []),
         fullExchanges: context.fullExchanges,
+        book: context,
         now,
       }).catch(() => null);
       if (nextSymbol) {
