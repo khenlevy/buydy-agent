@@ -11,6 +11,7 @@ import {
   firstOpenUnfinished,
   fullSectorSymbols,
   screenReuseFloor,
+  screenSectorRows,
   suggestedSymbol,
   walkOptionsFrom,
 } from "./screenCursor.js";
@@ -153,7 +154,7 @@ async function openCaseOutsideSkip(store, now, marketOpen, options, skipSet) {
 async function unfinishedSeat(store, now, options) {
   if (buyDiscoveryClosed(options)) return null;
   const screen = await optionalCall(store, "latestFreshScreen", now);
-  const rows = [...(screen?.triageRows || []), ...(options?.indexDocs || [])];
+  const rows = [...screenSectorRows(screen), ...(options?.indexDocs || [])];
   const book = { sectorHoldings: options?.holdings, equityUsd: options?.equityUsd };
   return firstOpenUnfinished(store, options?.provisionalSymbols, {
     skip: [...(options?.skipSymbols || []), ...fullSectorSymbols(rows, book)],

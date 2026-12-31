@@ -84,6 +84,11 @@ export async function firstOpenUnfinished(store, symbols, { skip = [], now = new
   return null;
 }
 
+/** Rows of a saved screen that name a sector: `sectorRows`, and triage rows where a store kept them. */
+export function screenSectorRows(screen) {
+  return [...(screen?.triageRows || []), ...(screen?.sectorRows || [])];
+}
+
 /**
  * Stocks whose sector is already at the book's cap: the buy check would refuse them. A row
  * without a sector is kept, and so is every name when the held sectors are unknown.
@@ -127,7 +132,7 @@ export async function nextFreshSymbol(
   } = {}
 ) {
   const screen = await optionalCall(store, "latestFreshScreen", now);
-  const fullSectors = fullSectorSymbols(screen?.triageRows, book || {});
+  const fullSectors = fullSectorSymbols(screenSectorRows(screen), book || {});
   // A name on an exchange or in a sector that is full today cannot be bought: do not research it.
   const buyable = (symbols) =>
     (symbols || []).filter(

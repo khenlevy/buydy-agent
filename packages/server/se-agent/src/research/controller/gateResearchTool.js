@@ -273,6 +273,7 @@ export async function gateResearchTool(
     executed: true,
     cached: false,
     ...(await evidenceReceipt(store, pass, now, saved, false, nextAction)),
+    ...(classified.sectorRows?.length ? { sectorRows: classified.sectorRows } : {}),
     error: run.error,
   };
 }

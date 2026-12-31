@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fullSectorSymbols, nextFreshSymbol } from "../../src/research/controller/screenCursor.js";
+import { evidenceFromScreen } from "../../src/research/case/evidence/screenEvidence.js";
 import { nextFreshWalkFallback } from "../../src/agentLoop/runIteration.js";
 
 const NOW = new Date("2026-12-31T05:20:00Z"); // Shanghai trades.
@@ -61,5 +62,43 @@ test("a lead that only the market walk lists is skipped when its sector is full"
   };
   assert.equal(await nextFreshWalkFallback(run, new Set(), NOW), "600030.SHG");
   run.pass.sectorHoldings = [];
+  assert.equal(await nextFreshWalkFallback(run, new Set(), NOW), "600028.SHG");
+});
+
+test("a saved screen keeps the sectors, so a full sector is skipped after it is read back", async () => {
+  // 2026-12-31: the saved screen had no sectors, and 17 of 25 names researched could not be bought.
+  const saved = evidenceFromScreen({
+    companies: [],
+    readySymbols: ["600104.SHG", "600028.SHG"],
+    unreadableSymbols: [],
+    triageRows: [...triageRows, { symbol: "510300.SHG", sector: "Energy", type: "etf" }],
+  });
+  assert.deepEqual(saved.sectorRows, [
+    { symbol: "600104.SHG", sector: "Industrials" },
+    { symbol: "600028.SHG", sector: "Energy" },
+  ]);
+  const store = {
+    latestFreshScreen: async () => JSON.parse(JSON.stringify(saved)),
+    cooldownMap: async () => new Map(),
+  };
+  const book = { sectorHoldings: held("Industrials", 3), equityUsd: 8000 };
+  assert.equal(await nextFreshSymbol(store, { now: NOW }), "600104.SHG");
+  assert.equal(await nextFreshSymbol(store, { book, now: NOW }), "600028.SHG");
+});
+
+test("a name from this run's own screen is skipped when the saved one does not list it", async () => {
+  const run = {
+    stockScreens: [
+      {
+        symbols: ["600104.SHG", "600028.SHG"],
+        sectorRows: [{ symbol: "600104.SHG", sector: "Industrials" }],
+      },
+    ],
+    pass: { untilStop: true, sectorHoldings: held("Industrials", 3), equityUsd: 8000 },
+    researchStore: {
+      latestFreshScreen: async () => ({ sectorRows: [] }),
+      cooldownMap: async () => new Map(),
+    },
+  };
   assert.equal(await nextFreshWalkFallback(run, new Set(), NOW), "600028.SHG");
 });

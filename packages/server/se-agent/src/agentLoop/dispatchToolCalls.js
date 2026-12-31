@@ -242,6 +242,7 @@ function gatedResult(run, tool, block, screenInput, gated, started, traffic) {
       key: screenQueryKey(screenInput),
       matched: Number(content.symbols?.length) || 0,
       symbols: Array.isArray(content.symbols) ? content.symbols.slice(0, 8) : [],
+      sectorRows: gated.sectorRows || [],
       partial: Boolean(content.poolPartial),
     });
   }

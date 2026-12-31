@@ -13,7 +13,11 @@ import {
   TURN,
 } from "./modelTurn.js";
 import { fingerprint, hasOpenStockExchange } from "../research/researchCase.js";
-import { fullSectorSymbols, onFullExchange } from "../research/controller/screenCursor.js";
+import {
+  fullSectorSymbols,
+  onFullExchange,
+  screenSectorRows,
+} from "../research/controller/screenCursor.js";
 import { unbuyableNow } from "../research/case/walk/screenWalk.js";
 import { isClosedForResearch, optionalCall } from "../research/controller/storeOps.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
@@ -136,8 +140,13 @@ export async function nextFreshWalkFallback(run, visitedSet, now) {
   if (liveMarket && typeof run.researchStore?.latestFreshScreen === "function" && !screen) {
     return null;
   }
-  // Leads also come from the market walk, which the saved screen's rows do not cover.
-  const sectorRows = [...(screen?.triageRows || []), ...(run.market?.screenCache?.rows || [])];
+  // Leads also come from this run's own screens and the market walk, which the one saved
+  // screen read back does not cover.
+  const sectorRows = [
+    ...screenSectorRows(screen),
+    ...(run.stockScreens || []).flatMap(screenSectorRows),
+    ...(run.market?.screenCache?.rows || []),
+  ];
   const fullSectors = fullSectorSymbols(sectorRows, run.pass);
   const unbuyable = unbuyableNow(now);
   const slotSet = new Set(

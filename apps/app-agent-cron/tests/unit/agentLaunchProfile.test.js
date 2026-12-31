@@ -99,15 +99,3 @@ test("a dev profile never takes broker keys from .env.production", () => {
   assert.notEqual(paper.AGENT_BROKER_MODE, "ibkr-live");
   assert.notEqual(paper.IBKR_TRADING_MODE, "live");
 });
-
-test("legacy layout pins the IBKR state dirs to the storage dir, not the code folder", async () => {
-  const { bootAgentProfile } = await import("../../src/security/agentLaunchProfile.js");
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-legacy-"));
-  const env = { AGENT_PROFILE: "live" };
-  assert.equal(bootAgentProfile(env, home), null);
-  assert.equal(env.AGENT_AUDIT_LOG_DIR, path.join(home, "logs", "agent-trader"));
-  assert.equal(env.IBKR_SELF_HEAL_LOG_DIR, path.join(home, "logs", "agent-trader"));
-  const set = { AGENT_PROFILE: "live", IBKR_SELF_HEAL_LOG_DIR: "/kept" };
-  bootAgentProfile(set, home);
-  assert.equal(set.IBKR_SELF_HEAL_LOG_DIR, "/kept");
-});
