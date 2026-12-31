@@ -44,7 +44,7 @@ function readNetstat(port) {
 
 /**
  * Raw listener rows for a TCP port on this computer, "" when nothing listens. Throws
- * `SOCKET_CHECK_UNAVAILABLE` when the system tool is missing.
+ * `SOCKET_CHECK_UNAVAILABLE` when the system tool is missing or timed out.
  *
  * @param {number|string} port
  */
@@ -56,10 +56,19 @@ export function readListeningSockets(port) {
       timeout: 3000,
     });
   } catch (error) {
-    // lsof exits 1 when nothing listens on the port. A missing lsof must not pass silently.
-    if (error?.code === "ENOENT") throw socketCheckUnavailable("lsof", error);
-    return typeof error?.stdout === "string" ? error.stdout : "";
+    return lsofFailureOutput(error);
   }
+}
+
+/**
+ * lsof exits 1 when nothing listens on the port. No exit code means it is missing or was stopped
+ * by the timeout, so the port is unknown, not free.
+ *
+ * @param {{ status?: number|null, stdout?: string }} error
+ */
+export function lsofFailureOutput(error) {
+  if (typeof error?.status !== "number") throw socketCheckUnavailable("lsof", error);
+  return typeof error.stdout === "string" ? error.stdout : "";
 }
 
 /**

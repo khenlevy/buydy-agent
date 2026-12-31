@@ -24,6 +24,9 @@ import { extractZip } from "./zipArchive.js";
 const START_WAIT_MS = 30_000;
 const START_POLL_MS = 600;
 
+/** The last gateway this process launched, until it is replaced or exits. */
+let launchedChild = null;
+
 function downloadAndUnzipGateway(installDir, zipPath) {
   logger.business("[ibkr:setup] downloading official IBKR Client Portal Gateway", {
     url: IBKR_CLIENT_PORTAL_ZIP_URL,
@@ -126,7 +129,41 @@ function assertGatewayOnLoopback() {
 }
 
 /**
- * Starts the local IBKR Client Portal Gateway in the background.
+ * Ends a gateway start script and its Java process. Without this, one that never got the port
+ * keeps running, and each retry adds another.
+ *
+ * @param {{ pid?: number, exitCode: number|null, signalCode: string|null } | null} child
+ * @returns {boolean} true when a running one was told to stop
+ */
+export function stopLaunchedGateway(child) {
+  if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return false;
+  try {
+    if (process.platform === "win32") {
+      execFileSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true });
+    } else {
+      // `detached` made the script the leader of its own process group, which Java shares.
+      process.kill(-child.pid, "SIGTERM");
+    }
+  } catch (error) {
+    logger.warn("[ibkr:gateway] could not stop the earlier gateway start", {
+      action: "gatewayRetryCleanupFailed",
+      reason: "process_stop_failed",
+      pid: child.pid,
+      error: error?.message || String(error),
+    });
+    return false;
+  }
+  logger.warn("[ibkr:gateway] stopped an earlier gateway start that never took the port", {
+    action: "gatewayRetryCleanup",
+    reason: "gateway_never_listened",
+    pid: child.pid,
+  });
+  return true;
+}
+
+/**
+ * Starts the local IBKR Client Portal Gateway in the background. Call it only when nothing listens
+ * on the port: an earlier start by this process that is still not listening is stopped first.
  *
  * @param {{ installDir: string, logDir: string }} options
  */
@@ -143,6 +180,7 @@ export async function startIbkrGatewayProcess(options) {
   const outFd = fs.openSync(path.join(logDir, "ibkr-gateway.stdout.log"), "a");
   const errFd = fs.openSync(path.join(logDir, "ibkr-gateway.stderr.log"), "a");
 
+  stopLaunchedGateway(launchedChild);
   const { cmd, args } = gatewayCommand();
   const child = spawn(cmd, args, {
     cwd: installDir,
@@ -152,6 +190,7 @@ export async function startIbkrGatewayProcess(options) {
     windowsHide: true,
   });
   child.unref();
+  launchedChild = child;
 
   const started = Date.now();
   while (Date.now() - started < START_WAIT_MS) {
@@ -175,6 +214,10 @@ export async function ensureIbkrGatewayProcessRunning(options = {}) {
   const status = await checkIbkrGatewayStatus(options);
   if (status.running) {
     return { ...status, started: false };
+  }
+  if (status.portCheckFailed) {
+    // The port may be taken by a healthy gateway. The next tick checks again.
+    return { ...status, started: false, reason: "socket_check_unavailable" };
   }
   const installDir = options.installDir;
   const logDir = options.logDir;

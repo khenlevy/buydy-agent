@@ -10,7 +10,7 @@ import { buildIbkrGatewayLoginUrl, normalizeGatewayUrl } from "./gatewayConfig.j
 import { EMPTY_JSON_POST, fetchIbkrGatewayJson } from "./gatewayJson.js";
 import { checkJavaRuntime } from "./javaRuntime.js";
 
-/** Listener rows on `port`; [] when none, or when the system tool cannot tell. */
+/** Listener rows on `port` ([] when none), or null when the system tool cannot tell. */
 function listLoopbackListeners(port) {
   try {
     return classifyListeners(readListeningSockets(port), port).listeners;
@@ -21,7 +21,7 @@ function listLoopbackListeners(port) {
       port,
       error: error?.message || String(error),
     });
-    return [];
+    return null;
   }
 }
 
@@ -70,7 +70,8 @@ async function probeGatewayAuth(gatewayUrl, tickle) {
 export async function checkIbkrGatewayStatus(options = {}) {
   const gatewayUrl = normalizeGatewayUrl(options.gatewayUrl);
   const port = new URL(gatewayUrl).port || "5055";
-  const listeners = listLoopbackListeners(port);
+  const rows = listLoopbackListeners(port);
+  const listeners = rows || [];
   const javaCheck = checkJavaRuntime({ installDir: options.installDir });
   const loginUrl = buildIbkrGatewayLoginUrl(gatewayUrl);
 
@@ -81,6 +82,7 @@ export async function checkIbkrGatewayStatus(options = {}) {
       authenticated: false,
       connected: false,
       listeners: [],
+      portCheckFailed: rows === null,
       java: javaCheck,
       loginUrl,
     };
