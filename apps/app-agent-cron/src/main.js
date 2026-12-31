@@ -11,6 +11,7 @@ import { ensureAgentServiceToken } from "./security/ensureAgentServiceToken.js";
 import { bootAgentProfile } from "./security/agentLaunchProfile.js";
 import { agentHomeDir } from "./deploy/releaseLocalMac/localMacPaths.js";
 import { startAgentTraderScheduler } from "./startAgentTraderScheduler.js";
+import { startPortfolioRefreshLoop } from "./portfolioRefreshLoop.js";
 import { startOwnerTray } from "./ownerTray.js";
 import { createTraderPauseGate } from "./traderPauseGate.js";
 
@@ -46,12 +47,15 @@ if (readControl().paused) {
 }
 const scheduler = startAgentTraderScheduler({ beforeTick: gate.beforeTick });
 const stopPauseWatch = gate.watch(scheduler);
+// The portfolio page refreshes on its own, so it fills in while trading waits or is paused.
+const portfolioLoop = startPortfolioRefreshLoop();
 // The icon is up for as long as this trader runs.
 const tray = startOwnerTray(process.env);
 
 function shutdown(signal) {
   logger.business(`[app-agent-cron] ${signal} received, stopping scheduler`);
   stopPauseWatch();
+  portfolioLoop.stop();
   tray.stop();
   const settled = Promise.resolve(scheduler.stop()).catch(() => {});
   const limit = new Promise((resolve) => {

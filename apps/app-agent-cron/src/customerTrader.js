@@ -10,6 +10,7 @@ import {
 } from "./customerEnv.js";
 import { bootAgentProfile } from "./security/agentLaunchProfile.js";
 import { startAgentTraderScheduler } from "./startAgentTraderScheduler.js";
+import { startPortfolioRefreshLoop } from "./portfolioRefreshLoop.js";
 import { createTraderPauseGate } from "./traderPauseGate.js";
 
 bootCustomerProcess(process.env);
@@ -33,9 +34,12 @@ const gate = createTraderPauseGate({
 });
 const scheduler = startAgentTraderScheduler({ beforeTick: gate.beforeTick });
 const stopPauseWatch = gate.watch(scheduler);
+// The portfolio page refreshes on its own, so it fills in while trading waits or is paused.
+const portfolioLoop = startPortfolioRefreshLoop();
 
 function shutdown(signal) {
   stopPauseWatch();
+  portfolioLoop.stop();
   logger.business(`[customer-trader] ${signal} received, stopping scheduler`);
   Promise.resolve(scheduler.stop())
     .catch((err) => {
