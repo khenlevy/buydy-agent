@@ -31,8 +31,10 @@ function withoutServerFields(value) {
 
 /**
  * HTTP client for journal, memory, and research cases. The API takes the user id from the token.
+ * `headers` may be a function, read again for each request: the client lives as long as the trader,
+ * and the user can sign in to Buydy after it was made.
  *
- * @param {{ baseUrl: string, headers?: Record<string, string>, fetchFn?: typeof fetch }} options
+ * @param {{ baseUrl: string, headers?: Record<string, string> | (() => Record<string, string>), fetchFn?: typeof fetch }} options
  */
 export function createApiStateClient(options) {
   const {
@@ -52,7 +54,7 @@ export function createApiStateClient(options) {
         signal: AbortSignal.timeout(STATE_TIMEOUT_MS),
         headers: {
           accept: "application/json",
-          ...headers,
+          ...(typeof headers === "function" ? headers() : headers),
           ...(init.headers || {}),
         },
       });

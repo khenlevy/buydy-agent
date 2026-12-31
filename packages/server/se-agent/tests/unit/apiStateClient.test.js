@@ -46,6 +46,24 @@ describe("HTTP agent state client", () => {
     createApiStateClient({ baseUrl: "https://app.buydy.co", fetchFn });
   });
 
+  it("sends the token of a sign-in made after the client was created", async () => {
+    let token = "";
+    const sent = [];
+    installHttpAgentState({
+      baseUrl: "https://app.buydy.co",
+      headers: () => (token ? { authorization: `Bearer ${token}` } : {}),
+      fetchFn: async (_url, init) => {
+        sent.push(init.headers.authorization);
+        return { ok: true, status: 200, text: async () => JSON.stringify({ entries: [] }) };
+      },
+    });
+    await listJournalEntries({ limit: 1 });
+    token = "later";
+    await listJournalEntries({ limit: 1 });
+    installAgentStateBackend(null);
+    assert.deepEqual(sent, [undefined, "Bearer later"]);
+  });
+
   function replies(...queue) {
     const bodies = [];
     const waits = [];

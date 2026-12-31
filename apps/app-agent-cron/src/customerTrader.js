@@ -19,7 +19,8 @@ assertCustomerBrokerProfile(process.env);
 bootAgentProfile(process.env, agentHome());
 installHttpAgentState({
   baseUrl: process.env.STOCKS_API_URL,
-  headers: agentApiHeaders(process.env),
+  // Read per request: Buydy Login can save the token after the trader started.
+  headers: () => agentApiHeaders(process.env),
 });
 
 const gate = createTraderPauseGate({

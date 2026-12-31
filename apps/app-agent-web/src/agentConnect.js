@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost"]);
+const CONNECTED_CLOSE_SECONDS = 4;
 
 export function newAgentConnectState() {
   return randomBytes(16).toString("hex");
@@ -14,6 +15,8 @@ export function agentConnectCallback(port) {
  * Where Buydy sends the browser after sign-in. The token arrives after `#`, which a browser never
  * sends over the network; this page saves it and clears the address. A plain page visit works in
  * every browser, while Safari blocks, and Chrome asks about, a request from Buydy to this computer.
+ * After a sign-in the tab closes by itself. A browser may refuse to close a tab it did not open from
+ * a script; then the tab shows the agent page instead.
  */
 export function renderAgentConnected() {
   return `<!doctype html>
@@ -33,7 +36,11 @@ fetch("/api/agent-connect", {
   body: JSON.stringify({ state: params.get("state"), token: params.get("token") }),
 }).then((res) => {
   if (!res.ok) throw new Error("refused");
-  show("Connected to Buydy", "Close this tab and go back to the install window.");
+  show("Connected to Buydy", "This window closes in ${CONNECTED_CLOSE_SECONDS} seconds.");
+  setTimeout(() => {
+    window.close();
+    setTimeout(() => location.replace("/"), 500);
+  }, ${CONNECTED_CLOSE_SECONDS * 1000});
 }).catch(() => show("Not connected", "Choose Buydy Login in the Buydy menu to try again."));
 </script></body></html>`;
 }
