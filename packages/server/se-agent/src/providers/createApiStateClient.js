@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { apiTransportError } from "./createApiDataProvider.js";
 import { joinUrl, parseApiResponseText, toQuery } from "./agentApiHttp.js";
 import { requestWithRetry } from "./transientRetry.js";
@@ -17,6 +18,16 @@ const ONCE_ONLY_OPS = new Set([
   "bulkRecordStoredRejects",
   "appendDecision",
 ]);
+
+/** The web server in front of the API refuses a body over 1 MB, so a large one goes compressed. */
+const COMPRESS_FROM_BYTES = 256 * 1024;
+
+function jsonBody(payload) {
+  const text = JSON.stringify(payload ?? {});
+  const headers = { "content-type": "application/json" };
+  if (Buffer.byteLength(text) < COMPRESS_FROM_BYTES) return { headers, body: text };
+  return { headers: { ...headers, "content-encoding": "gzip" }, body: gzipSync(text) };
+}
 
 /**
  * A row read over HTTP carries its database id as text and its owner. Neither is the client's to
@@ -77,15 +88,7 @@ export function createApiStateClient(options) {
   }
 
   function send(method, path, payload, retry) {
-    return request(
-      path,
-      {
-        method,
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload ?? {}),
-      },
-      retry
-    );
+    return request(path, { method, ...jsonBody(payload) }, retry);
   }
 
   async function callCase(op, args = []) {

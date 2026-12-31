@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { createApiStateClient } from "../../src/providers/createApiStateClient.js";
 import { installHttpAgentState } from "../../src/store/installHttpAgentState.js";
 import { insertJournalEntry, listJournalEntries } from "../../src/journal/agentTraderJournal.js";
@@ -62,6 +63,25 @@ describe("HTTP agent state client", () => {
     await listJournalEntries({ limit: 1 });
     installAgentStateBackend(null);
     assert.deepEqual(sent, [undefined, "Bearer later"]);
+  });
+
+  it("sends a large document compressed and complete", async () => {
+    let init = null;
+    const client = createApiStateClient({
+      baseUrl: "https://app.buydy.co",
+      fetchFn: async (_url, sent) => {
+        init = sent;
+        return { ok: true, status: 200, text: async () => "{}" };
+      },
+    });
+    const store = client.createResearchStore();
+    await store.saveCase({ symbol: "A.US" });
+    assert.equal(typeof init.body, "string");
+    const note = "evidence ".repeat(200_000);
+    await store.saveCase({ symbol: "A.US", note });
+    assert.equal(init.headers["content-encoding"], "gzip");
+    assert.ok(init.body.length < 1024 * 1024);
+    assert.equal(JSON.parse(gunzipSync(init.body).toString()).args[0].note, note);
   });
 
   function replies(...queue) {

@@ -16,6 +16,7 @@ import { setLocalOwnerUserId } from "@buydy/se-agent";
 import {
   AGENT_PROFILES,
   agentProfileRuntimeEnv,
+  legacyAgentStorageDir,
   agentStorageDir,
   assertAgentProfile,
   assertAgentStorageReady,
@@ -72,13 +73,30 @@ export function applyProfileOwnerScope(launch) {
 }
 
 /**
+ * In the legacy layout no profile writes the state dirs, and the IBKR safety state, the
+ * contract-to-symbol map and the self-heal log then fall back to the folder the code runs from.
+ * From the repo that is the same legacy dir; on a client install it is `releases/<sha>`, which a
+ * new release replaces, so the map started empty after every update and held names were no
+ * longer matched to their theses. Pin both dirs to the legacy storage dir unless already set.
+ */
+export function pinLegacyStateDirs(env, repoRoot) {
+  const dir = legacyAgentStorageDir(repoRoot);
+  if (!String(env.AGENT_AUDIT_LOG_DIR || "").trim()) env.AGENT_AUDIT_LOG_DIR = dir;
+  if (!String(env.IBKR_SELF_HEAL_LOG_DIR || "").trim()) env.IBKR_SELF_HEAL_LOG_DIR = dir;
+  return dir;
+}
+
+/**
  * Process boot for the trader: verify the profile against env and storage, then scope the Mongo
  * owner id. Throws AgentProfileError (action `agentProfileRefused`, a `reason`) on any conflict.
  * @returns {object|null} the profile, or null in legacy mode
  */
 export function bootAgentProfile(env, repoRoot, fsImpl = fs) {
   const launch = resolveLaunchProfile(env, repoRoot, fsImpl);
-  if (!launch.profile) return null;
+  if (!launch.profile) {
+    pinLegacyStateDirs(env, repoRoot);
+    return null;
+  }
   const profile = launch.assertCoherent(env);
   assertAgentStorageReady(profile, repoRoot, env.IBKR_ACCOUNT_ID, fsImpl);
   fsImpl.mkdirSync(agentStorageDir(profile, repoRoot), { recursive: true });

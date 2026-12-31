@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { defaultIbkrStateDir } from "./ibkrStateDir.js";
 
 const STEP_ORDER = [
   "maintain_start",
@@ -26,20 +26,11 @@ const STEP_ORDER = [
 ];
 
 function resolveHealLogDir() {
-  if (process.env.IBKR_SELF_HEAL_LOG_DIR) return process.env.IBKR_SELF_HEAL_LOG_DIR;
-  let dir = path.dirname(fileURLToPath(import.meta.url));
-  for (let i = 0; i < 8; i += 1) {
-    if (
-      fs.existsSync(path.join(dir, "package.json")) &&
-      fs.existsSync(path.join(dir, "packages"))
-    ) {
-      return path.join(dir, "logs", "agent-trader");
-    }
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return path.join(process.cwd(), "logs", "agent-trader");
+  return (
+    process.env.IBKR_SELF_HEAL_LOG_DIR ||
+    defaultIbkrStateDir() ||
+    path.join(process.cwd(), "logs", "agent-trader")
+  );
 }
 
 function isVerboseEnabled() {

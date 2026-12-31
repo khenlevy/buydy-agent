@@ -1,31 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { defaultIbkrStateDir } from "../ibkrStateDir.js";
 import { IBKR_PENALTY_BOX_COOLDOWN_MS } from "./constants.js";
 
 const SAFETY_STATE_FILENAME = "ibkr-safety-state.json";
 
-function resolveDefaultLogDir() {
-  if (process.env.AGENT_AUDIT_LOG_DIR) return process.env.AGENT_AUDIT_LOG_DIR;
-  let dir = path.dirname(fileURLToPath(import.meta.url));
-  for (let i = 0; i < 8; i += 1) {
-    if (
-      fs.existsSync(path.join(dir, "package.json")) &&
-      fs.existsSync(path.join(dir, "packages"))
-    ) {
-      return path.join(dir, "logs", "agent-trader");
-    }
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return null;
-}
-
 export function resolveIbkrSafetyStatePath(customPath) {
   if (customPath === false) return null;
   if (typeof customPath === "string" && customPath.trim()) return customPath.trim();
-  const logDir = resolveDefaultLogDir();
+  const logDir = process.env.AGENT_AUDIT_LOG_DIR || defaultIbkrStateDir();
   return logDir ? path.join(logDir, SAFETY_STATE_FILENAME) : null;
 }
 
