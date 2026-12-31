@@ -139,7 +139,8 @@ async function recoverModelError(run, call, llmStarted, error) {
 /**
  * Ask the model once. A thinking reply truncated before any tool call is asked again with the
  * stretch budget and thinking off: with thinking on, the second try was often cut off too
- * (24 of 239 replies on 2026-12-30 came back empty, 76 minutes of model time).
+ * (24 of 239 replies on 2026-12-30 came back empty, 76 minutes of model time). A decision step
+ * starts at the stretch budget already, and is retried the same way.
  * Returns `{ response }`, or `{ control }` when the step must continue or the run must stop.
  */
 export async function requestModelReply(run, call, llmStarted) {
@@ -147,12 +148,7 @@ export async function requestModelReply(run, call, llmStarted) {
   try {
     let response = await callModel(budget.tokens);
     let usedCap = budget.tokens;
-    if (
-      think &&
-      response.truncated &&
-      !(response.toolUseBlocks || []).length &&
-      budget.stretch > budget.tokens
-    ) {
+    if (think && response.truncated && !(response.toolUseBlocks || []).length) {
       usedCap = budget.stretch;
       response = await callModel(budget.stretch, { think: false });
     }
