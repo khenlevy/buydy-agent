@@ -6,7 +6,12 @@ import {
 } from "../decisions/screenOpenMarketBuys.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
 import { brokerHaltActive } from "./brokerHalt.js";
-import { readWorkingBuySymbols, refreshHoldingsAndSell } from "./openMarketSells.js";
+import logger from "@buydy/se-logger";
+import {
+  loadManagedScope,
+  readWorkingBuySymbols,
+  refreshHoldingsAndSell,
+} from "./openMarketSells.js";
 import {
   collectOpenMarketBuyRows,
   placeDueBuys,
@@ -77,6 +82,22 @@ async function reportOpenMarketCheck(run, { plan, due, screenRows, counts }) {
 }
 
 /** Plan and place the open-market buys that are due now. */
+/**
+ * Without the agent's theses it cannot tell its own names from the owner's, so it buys nothing
+ * it could not later manage. Sells already wait the same way (`ownership_unknown`).
+ */
+export async function ownershipBlocksBuys(run, heldSymbols, queue = []) {
+  const scope = await loadManagedScope(run, heldSymbols);
+  if (!scope.unknown) return false;
+  logger.warn("open-market buys skipped: agent theses unreadable", {
+    action: "openMarketBuysSkipped",
+    reason: "ownership_unknown",
+    due: queue.map((item) => item.symbol),
+    error: scope.error,
+  });
+  return true;
+}
+
 async function buyDueNames(run, book, now) {
   const { market } = run;
   const { rows, screenRows, counts } = await collectOpenMarketBuyRows(run, {
@@ -99,6 +120,8 @@ async function buyDueNames(run, book, now) {
   });
   await reportOpenMarketCheck(run, { plan, due, screenRows, counts });
   const queue = dueRaw.length ? dueRaw : due;
+  if (!queue.length) return;
+  if (await ownershipBlocksBuys(run, book.heldSymbols, queue)) return;
   await placeDueBuys(run, queue, book, now);
 }
 

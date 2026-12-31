@@ -92,3 +92,44 @@ test("refused attempts never push a real order out of the file", () => {
   assert.equal(rows.length, 402);
   assert.ok(rows.some((row) => row.id === "real"));
 });
+
+test("a bare ticker from the broker takes the book's symbol, by conid or a unique ticker", async () => {
+  const { withBookSymbols } = await import("../../src/portfolioFile.js");
+  const book = [
+    { symbol: "TKA1.VI", conid: 11 },
+    { symbol: "RAND.AS" },
+    { symbol: "ABC.US" },
+    { symbol: "ABC.TO" },
+  ];
+  const out = withBookSymbols(
+    [
+      { symbol: "TKA", conid: 11 },
+      { symbol: "RAND", conid: 22 },
+      { symbol: "ABC", conid: 33 },
+      { symbol: "DNO.OL", conid: 44 },
+    ],
+    book
+  );
+  assert.deepEqual(
+    out.map((row) => row.symbol),
+    ["TKA1.VI", "RAND.AS", "ABC", "DNO.OL"]
+  );
+});
+
+test("holdings are stored under the book's symbols", async () => {
+  const dir = tmp();
+  fs.writeFileSync(
+    path.join(dir, "book.json"),
+    JSON.stringify({ positions: [{ symbol: "PROX.BR", conid: 7 }] })
+  );
+  await refreshPortfolio({
+    broker: {
+      getPositions: async () => [{ symbol: "PROX", conid: 7, quantity: 1 }],
+      getHoldingReadings: async (rows) =>
+        Object.fromEntries(rows.map((row) => [row.symbol, { changePct: 0.01 }])),
+    },
+    dir,
+    now: later(0),
+  });
+  assert.deepEqual(Object.keys(readPortfolio(dir).holdings.bySymbol), ["PROX.BR"]);
+});

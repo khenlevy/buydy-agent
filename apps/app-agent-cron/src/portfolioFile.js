@@ -2,6 +2,7 @@ import path from "node:path";
 import logger from "@buydy/se-logger";
 import { agentTraderLogDir, readJsonRecovered, writeJsonAtomic } from "@buydy/se-agent";
 import { bookSource } from "./accountSource.js";
+import { readBook } from "./picksFile.js";
 
 /**
  * What the portfolio page shows beyond the book: IBKR's daily performance, each holding's day
@@ -42,6 +43,32 @@ export function joinPerformance(stored, fresh) {
   if (!meet) return fresh;
   const scale = meet.growth / fresh[0].growth;
   return [...older, ...fresh.map((row) => ({ ...row, growth: row.growth * scale }))];
+}
+
+/**
+ * The page joins these figures to the book by symbol. A broker read made before the trader has
+ * learned a contract's Buydy symbol names it by its bare ticker (`TKA1`, not `TKA1.VI`), so each
+ * position takes the book's symbol: same conid first, else the one book symbol with that ticker.
+ *
+ * @param {object[]} positions
+ * @param {object[]} bookPositions
+ */
+export function withBookSymbols(positions, bookPositions) {
+  const byConid = new Map();
+  const byTicker = new Map();
+  for (const row of bookPositions || []) {
+    const symbol = String(row?.symbol || "").toUpperCase();
+    if (!symbol) continue;
+    if (Number(row.conid) > 0) byConid.set(Number(row.conid), symbol);
+    const ticker = symbol.includes(".") ? symbol.slice(0, symbol.lastIndexOf(".")) : symbol;
+    byTicker.set(ticker, byTicker.has(ticker) ? null : symbol);
+  }
+  return (positions || []).map((row) => {
+    const symbol = String(row?.symbol || "").toUpperCase();
+    const known =
+      byConid.get(Number(row?.conid)) || (symbol.includes(".") ? null : byTicker.get(symbol));
+    return known && known !== symbol ? { ...row, symbol: known, buydySymbol: known } : row;
+  });
 }
 
 function due(block, everyMs, now) {
@@ -127,7 +154,7 @@ export async function refreshPortfolio({ broker, dataProvider, dir, now = new Da
   if (typeof broker?.getHoldingReadings !== "function") return next;
   let positions = [];
   await part("holdings", HOLDINGS_EVERY_MS, async () => {
-    positions = await broker.getPositions();
+    positions = withBookSymbols(await broker.getPositions(), readBook(dir).positions);
     return { bySymbol: await broker.getHoldingReadings(positions) };
   });
   const symbols = positions

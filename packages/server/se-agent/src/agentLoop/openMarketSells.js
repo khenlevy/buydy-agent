@@ -55,7 +55,7 @@ async function checkOneHolding(run, pos, sym, heldSymbols, now) {
  * `null` when every position is in scope (paper ledger), or throws when ownership is
  * unknown, in which case no position is sold this step (fail closed).
  */
-async function loadManagedScope(run, heldSymbols) {
+export async function loadManagedScope(run, heldSymbols) {
   const { opts } = run;
   if (typeof opts.managedSymbols !== "function") return { all: true };
   try {
