@@ -22,10 +22,7 @@ test("an exchange counts as full only at its daily buy limit", () => {
 });
 
 test("research moves to an exchange that can still buy", async () => {
-  assert.equal(
-    await nextFreshSymbol(store, { fullExchanges: ["SHE"], now: NOW }),
-    "600028.SHG"
-  );
+  assert.equal(await nextFreshSymbol(store, { fullExchanges: ["SHE"], now: NOW }), "600028.SHG");
   assert.equal(
     await nextFreshSymbol(store, {
       provisional: ["002120.SHE"],
