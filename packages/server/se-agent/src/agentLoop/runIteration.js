@@ -128,7 +128,7 @@ async function runAutoStep(run, step) {
   return control;
 }
 
-async function nextFreshWalkFallback(run, visitedSet, now) {
+export async function nextFreshWalkFallback(run, visitedSet, now) {
   const candidates = screenedSymbols(run);
   if (!candidates.length) return null;
   const liveMarket = Boolean(run.pass?.untilStop && hasOpenStockExchange(now));
@@ -136,7 +136,9 @@ async function nextFreshWalkFallback(run, visitedSet, now) {
   if (liveMarket && typeof run.researchStore?.latestFreshScreen === "function" && !screen) {
     return null;
   }
-  const fullSectors = fullSectorSymbols(screen?.triageRows, run.pass);
+  // Leads also come from the market walk, which the saved screen's rows do not cover.
+  const sectorRows = [...(screen?.triageRows || []), ...(run.market?.screenCache?.rows || [])];
+  const fullSectors = fullSectorSymbols(sectorRows, run.pass);
   const unbuyable = unbuyableNow(now);
   const slotSet = new Set(
     passSlotExclusions(run.pass)

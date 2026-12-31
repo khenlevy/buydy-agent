@@ -24,6 +24,8 @@ export const HALT_REASONS = Object.freeze([
 
 const SUMMARY_MAX = 880;
 const ACTIONS_MAX = 5;
+/** Above any real book. At 20 the saved book lost three of 23 holdings on 2026-12-31. */
+const POSITIONS_MAX = 200;
 let memoryIndexesReady = false;
 
 function resolveUserId(userId) {
@@ -153,7 +155,9 @@ export function mergeTraderMemory(prev, patch, userId) {
       }))
     : [];
   base.lessons = pruneLessons(base.lessons, base.cycleCount);
-  base.openPositions = Array.isArray(base.openPositions) ? base.openPositions.slice(0, 20) : [];
+  base.openPositions = Array.isArray(base.openPositions)
+    ? base.openPositions.slice(0, POSITIONS_MAX)
+    : [];
   base.openOrders = Array.isArray(base.openOrders) ? base.openOrders.slice(0, 20) : [];
   base.avoidSymbols = Array.isArray(base.avoidSymbols)
     ? base.avoidSymbols.slice(0, 40).map((row) => ({

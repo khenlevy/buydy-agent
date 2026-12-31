@@ -5,7 +5,8 @@ import { readBook, readPicks, unionPicks, writeBook } from "../picksFile.js";
 import { bookSalesFromOutcomes } from "./closedOutcomes.js";
 import { extractEvaluatedOpportunities } from "./toolCallExtract.js";
 
-const BOOK_POSITIONS = 25;
+/** Above any real book: a dropped holding would look sold. */
+const BOOK_POSITIONS = 200;
 const BOOK_ORDERS = 12;
 const BOOK_CANDIDATES = 3;
 const BOOK_SALES = 6;
