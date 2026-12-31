@@ -90,13 +90,13 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
       const width = chart.clientWidth;
       if (!width) return;
       const height = 260;
-      const box = { left: 4, right: width - 76, top: 26, bottom: height - 24 };
+      const box = { left: 4, right: width - 76, top: 26, bottom: height - 40 };
       const ys = rows.map((row) => row.y).concat([0]);
       let min = Math.min.apply(null, ys);
       let max = Math.max.apply(null, ys);
       if (min === max) { min -= Math.abs(min) * 0.01 || 0.01; max += Math.abs(max) * 0.01 || 0.01; }
-      const times = rows.map((row) => new Date(row.at).getTime());
-      const x = (i) => box.left + ((times[i] - times[0]) / (times[times.length - 1] - times[0])) * (box.right - box.left);
+      // One even step per reading day, so weekends leave no gaps and every day has room for its label.
+      const x = (i) => box.left + (i / (rows.length - 1)) * (box.right - box.left);
       const y = (v) => box.top + ((max - v) / (max - min)) * (box.bottom - box.top);
       const svg = svgNode('svg', { width: width, height: height });
       const ticks = [max, (max + min) / 2, min];
@@ -111,14 +111,18 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
       const base = y(0);
       svg.appendChild(svgNode('path', { d: line + ' L' + x(rows.length - 1) + ',' + base + ' L' + x(0) + ',' + base + ' Z', fill: '#5FA0FF', 'fill-opacity': '0.1' }));
       svg.appendChild(svgNode('path', { d: line, fill: 'none', stroke: '#5FA0FF', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-      // The gain in dollars beside each day, thinned so labels never touch; the last day always shows.
-      let lastLabel = Infinity;
-      for (let i = rows.length - 1; i >= 0; i -= 1) {
-        if (i !== rows.length - 1 && lastLabel - x(i) < 46) continue;
-        lastLabel = x(i);
-        svg.appendChild(svgNode('circle', { cx: x(i), cy: y(rows[i].y), r: 2, fill: '#5FA0FF' }));
-        svg.appendChild(svgNode('text', { x: x(i), y: y(rows[i].y) - 8, 'text-anchor': i === rows.length - 1 ? 'end' : i === 0 ? 'start' : 'middle', class: 'perf-day' }, shortDollars(rows[i].gain)));
-      }
+      // The gain in dollars on each day. When days are too close for every label, every n-th day
+      // from the last one shows, plus the lowest and highest days. A low point is labeled below it.
+      const step = Math.max(1, Math.ceil(46 / (x(1) - x(0))));
+      const gains = rows.map((row) => row.y);
+      const lowest = gains.indexOf(Math.min.apply(null, gains));
+      const highest = gains.indexOf(Math.max.apply(null, gains));
+      rows.forEach((row, i) => {
+        if ((rows.length - 1 - i) % step !== 0 && i !== lowest && i !== highest) return;
+        const dip = (i === 0 || row.y < rows[i - 1].y) && (i === rows.length - 1 || row.y < rows[i + 1].y);
+        svg.appendChild(svgNode('circle', { cx: x(i), cy: y(row.y), r: 2, fill: '#5FA0FF' }));
+        svg.appendChild(svgNode('text', { x: x(i), y: y(row.y) + (dip ? 16 : -8), 'text-anchor': i === rows.length - 1 ? 'end' : i === 0 ? 'start' : 'middle', class: 'perf-day' }, shortDollars(row.gain)));
+      });
       const hair = svgNode('line', { y1: box.top, y2: box.bottom, stroke: '#8b98aa', visibility: 'hidden' });
       const dot = svgNode('circle', { cx: x(rows.length - 1), cy: y(last.y), r: 4, fill: '#5FA0FF', stroke: '#121820', 'stroke-width': 2 });
       svg.append(hair, dot);
