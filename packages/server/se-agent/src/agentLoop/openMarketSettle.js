@@ -4,6 +4,7 @@ import {
   normalizeOpenMarketBuyDayState,
   selectOpenMarketBuysDue,
 } from "../decisions/screenOpenMarketBuys.js";
+import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
 import { brokerHaltActive } from "./brokerHalt.js";
 import { readWorkingBuySymbols, refreshHoldingsAndSell } from "./openMarketSells.js";
 import { collectOpenMarketBuyRows, placeDueBuys, publishSeats } from "./openMarketBuys.js";
@@ -37,6 +38,21 @@ async function dailyCapReached(run) {
   return true;
 }
 
+const tradesNow = (item, now) => symbolExchangeSession(item.symbol, now).isOpen === true;
+
+/**
+ * Why no seat is due. Every idle check used to read `no_open_market`, also with markets open and
+ * every seat waiting for a verdict, which hid two weeks without a buy (2026-12-18..31).
+ *
+ * @param {{ unconfirmed?: object[], belowZone?: object[] }} plan
+ * @param {Date} now
+ */
+export function idleBuyReason(plan, now) {
+  if ((plan.belowZone || []).some((item) => tradesNow(item, now))) return "below_buy_zone";
+  if ((plan.unconfirmed || []).some((item) => tradesNow(item, now))) return "no_confirmed_seat";
+  return "no_open_market";
+}
+
 async function reportOpenMarketCheck(run, { plan, due, screenRows, counts }) {
   const { market, opts } = run;
   if (market.reportedOpenMarketCheck) return;
@@ -44,7 +60,7 @@ async function reportOpenMarketCheck(run, { plan, due, screenRows, counts }) {
   await opts.onOpenMarketBuy?.({
     symbol: null,
     placed: false,
-    reason: due.length ? "open_market_check" : "no_open_market",
+    reason: due.length ? "open_market_check" : idleBuyReason(plan, new Date()),
     waiting: plan.waiting.map((item) => item.symbol),
     belowZone: (plan.belowZone || []).map((item) => item.symbol),
     unconfirmed: (plan.unconfirmed || []).map((item) => item.symbol),

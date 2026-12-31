@@ -164,7 +164,13 @@ async function claimFreshCase(store, open, now, marketOpen, options) {
   const freshNext = continuing
     ? null
     : (await unfinishedSeat(store, now, options)) ||
-      (await suggestedSymbol(store, now, null, options?.skipSymbols || [], walkOptionsFrom(options)));
+      (await suggestedSymbol(
+        store,
+        now,
+        null,
+        options?.skipSymbols || [],
+        walkOptionsFrom(options)
+      ));
   let released = null;
   let current = open;
   if (current && !caseWasResearched(current) && current.symbol !== freshNext) {

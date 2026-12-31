@@ -110,7 +110,10 @@ describe("close shape placeholders", () => {
   });
 
   it("keeps the trader prompt free of a worked close that carries a decision", () => {
-    assert.equal(/"decision":"CLOSE_(QUALIFIED|REJECTED|DEFERRED)"/.test(TRADER_GATE_PROMPT), false);
+    assert.equal(
+      /"decision":"CLOSE_(QUALIFIED|REJECTED|DEFERRED)"/.test(TRADER_GATE_PROMPT),
+      false
+    );
     assert.match(TRADER_GATE_PROMPT, /-> CLOSE_QUALIFIED\. An UNREADABLE filing is not a trap/);
   });
 });
