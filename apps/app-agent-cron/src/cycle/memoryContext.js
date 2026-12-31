@@ -14,7 +14,7 @@ import {
   resolveRiskLimitsFromEnv,
 } from "@buydy/se-agent";
 import { readAcceptedCatalogTopics } from "../catalogNeedLedger.js";
-import { promptBook } from "../cycleContext.js";
+import { promptBook, openPreparedEntries } from "../cycleContext.js";
 import { readBook } from "../picksFile.js";
 import { preparedMarkets } from "../prepareUpcomingMarkets.js";
 import { recordSlate } from "../researchSlate.js";
@@ -103,7 +103,11 @@ async function prepareMarkets(state, { dataProvider, traderTrace }) {
     avoidSymbols: state.traderPolicy?.avoidSymbols,
     log: logger,
   }).catch(() => []);
-  state.preparedEntries = state.prep.entries;
+  state.preparedEntries = openPreparedEntries(state.prep.entries, [
+    ...state.heldSymbolList,
+    ...state.workingSymbolList,
+    ...state.boardSymbols,
+  ]);
   traderTrace.apply(prepEvent(state.prep.entries));
 }
 

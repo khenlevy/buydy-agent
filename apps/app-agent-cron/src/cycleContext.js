@@ -76,6 +76,29 @@ export function formatPreparedBatch(entries = []) {
   return `PREPARED BATCH (already fetched — do not screen again): ${lines.join(" | ")}. REQUIRED_NEXT_STEP: get_company_deep_dive for ${first}.`;
 }
 
+const PREPARED_AFTER_OPEN_MS = 60 * 60 * 1000;
+
+/**
+ * The prepared batch a cycle may start on: markets about to open or opened in the last hour,
+ * without names already held, ordered or seated. The saved batch keeps a market for six hours
+ * after its open, so cycles started on PROX.BR (held, Brussels already closed) on 2026-12-31.
+ *
+ * @param {Array<{ symbols?: string[], opensAt?: Date|string }>} entries
+ * @param {Iterable<string>} taken
+ * @param {Date} [now]
+ */
+export function openPreparedEntries(entries = [], taken = [], now = new Date()) {
+  const skip = new Set([...taken].map((symbol) => String(symbol).toUpperCase()));
+  const oldest = now.getTime() - PREPARED_AFTER_OPEN_MS;
+  return (Array.isArray(entries) ? entries : [])
+    .filter((entry) => new Date(entry?.opensAt ?? NaN).getTime() >= oldest)
+    .map((entry) => ({
+      ...entry,
+      symbols: (entry?.symbols || []).filter((s) => s && !skip.has(String(s).toUpperCase())),
+    }))
+    .filter((entry) => entry.symbols.length > 0);
+}
+
 /**
  * First symbol in the prepared batch, if one exists.
  *
