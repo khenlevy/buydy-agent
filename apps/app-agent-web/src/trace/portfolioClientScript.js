@@ -4,14 +4,14 @@
  * what the reader had open.
  */
 export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
-    const portfolioState = { perf: 'gain', span: 'all', orders: 'placed', page: 0, folds: {} };
+    const portfolioState = { span: 'all', orders: 'placed', page: 0, folds: {} };
     const portfolioPanel = document.querySelector('[data-panel="portfolio"]');
     let portfolioSource = '';
     try {
       Object.assign(portfolioState.folds, JSON.parse(localStorage.getItem('portfolioFolds') || '{}'));
     } catch (e) {}
     function pressChoices() {
-      ['perf', 'span', 'orders'].forEach((bar) => {
+      ['span', 'orders'].forEach((bar) => {
         portfolioPanel.querySelectorAll('[data-bar="' + bar + '"] [data-choice]').forEach((btn) => {
           const on = btn.dataset.choice === portfolioState[bar];
           btn.classList.toggle('on', on);
@@ -47,25 +47,22 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
       return new Date(iso).toLocaleDateString(navigator.language || undefined, { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
     }
     function perfRows() {
+      // Each day: gain = account value - money put in (less money taken out); pct = gain / money put in.
       const data = JSON.parse(portfolioPanel.querySelector('[data-perf-data]').textContent);
-      const mode = portfolioState.perf;
-      const field = mode === 'value' ? 'nav' : mode === 'gain' ? 'invested' : 'growth';
-      const rows = data.points.slice(data.starts[portfolioState.span]).filter((row) => row[field] != null && row.nav != null);
-      if (mode === 'value') return rows.map((row) => ({ at: row.at, y: row.nav }));
-      if (mode === 'gain') {
-        // Gain within the period: value change less the money moved in or out over it.
-        const first = rows[0];
-        return rows.map((row) => ({
-          at: row.at,
-          y: first ? (row.nav - row.invested) - (first.nav - first.invested) : 0,
-          capital: first ? first.nav + (row.invested - first.invested) : 0,
-        }));
-      }
-      return rows.map((row) => ({ at: row.at, y: row.growth / rows[0].growth - 1 }));
+      return data.points.slice(data.starts[portfolioState.span])
+        .filter((row) => row.nav != null && row.invested > 0)
+        .map((row) => ({ at: row.at, gain: row.nav - row.invested, invested: row.invested, y: (row.nav - row.invested) / row.invested }));
+    }
+    function signedDollars(value) {
+      return (value > 0 ? '+' : value < 0 ? '-' : '') + dollars(Math.abs(value));
+    }
+    function shortDollars(value) {
+      const abs = Math.abs(value);
+      const text = abs >= 1000 ? '$' + (abs / 1000).toFixed(1) + 'k' : '$' + Math.round(abs);
+      return (value > 0 ? '+' : value < 0 ? '-' : '') + text;
     }
     function gainText(row) {
-      const pct = row.capital > 0 ? ' (' + signedPct(row.y / row.capital) + ')' : '';
-      return (row.y > 0 ? '+' : row.y < 0 ? '-' : '') + dollars(Math.abs(row.y)) + pct;
+      return signedDollars(row.gain) + ' (' + signedPct(row.y) + ')';
     }
     function svgNode(name, attrs, text) {
       const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -77,32 +74,24 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
       const chart = portfolioPanel.querySelector('[data-perf-chart]');
       const now = portfolioPanel.querySelector('[data-perf-now]');
       const since = portfolioPanel.querySelector('[data-perf-since]');
-      const value = portfolioState.perf === 'value';
-      const gain = portfolioState.perf === 'gain';
-      const words = value ? dollars : gain ? (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + dollars(Math.abs(v)) : signedPct;
+      const words = signedPct;
       const rows = perfRows();
       chart.replaceChildren();
       now.className = 'perf-now';
       if (rows.length < 2) {
-        now.textContent = rows.length && value ? words(rows[0].y) : '—';
-        since.textContent = value || gain
-          ? 'Not enough account history for this period yet.'
-          : 'No daily return from Interactive Brokers for this period yet.';
+        now.textContent = rows.length ? gainText(rows[0]) : '—';
+        since.textContent = 'Not enough daily account history from Interactive Brokers for this period yet.';
         return;
       }
       const last = rows[rows.length - 1];
-      now.textContent = gain ? gainText(last) : words(last.y);
-      if (!value && last.y) now.classList.add(last.y > 0 ? 'up' : 'down');
-      since.textContent = gain
-        ? 'Since ' + dayText(rows[0].at) + '. Account value, cash included, against ' + dollars(last.capital) + ' put in less money taken out. Money moved in or out is worked out from the daily values and returns Interactive Brokers reports.'
-        : value
-          ? 'Since ' + dayText(rows[0].at) + '. Deposits and withdrawals move this line.'
-          : 'Since ' + dayText(rows[0].at) + '. Time-weighted return from Interactive Brokers: deposits and withdrawals are not counted as gains or losses.';
+      now.textContent = gainText(last);
+      if (last.gain) now.classList.add(last.gain > 0 ? 'up' : 'down');
+      since.textContent = 'Account value, cash included, against ' + dollars(last.invested) + ' put in less money taken out. The dollar figure on each day is the gain to that day. Money moved in or out is worked out from the daily values and returns Interactive Brokers reports.';
       const width = chart.clientWidth;
       if (!width) return;
       const height = 260;
-      const box = { left: 4, right: width - 76, top: 12, bottom: height - 24 };
-      const ys = rows.map((row) => row.y).concat(value ? [] : [0]);
+      const box = { left: 4, right: width - 76, top: 26, bottom: height - 24 };
+      const ys = rows.map((row) => row.y).concat([0]);
       let min = Math.min.apply(null, ys);
       let max = Math.max.apply(null, ys);
       if (min === max) { min -= Math.abs(min) * 0.01 || 0.01; max += Math.abs(max) * 0.01 || 0.01; }
@@ -115,13 +104,21 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
         svg.appendChild(svgNode('line', { x1: box.left, x2: box.right, y1: y(tick), y2: y(tick), stroke: '#1d2733' }));
         svg.appendChild(svgNode('text', { x: box.right + 10, y: y(tick) + 4 }, words(tick)));
       });
-      if (!value) svg.appendChild(svgNode('line', { x1: box.left, x2: box.right, y1: y(0), y2: y(0), stroke: '#4a5a70' }));
+      svg.appendChild(svgNode('line', { x1: box.left, x2: box.right, y1: y(0), y2: y(0), stroke: '#4a5a70' }));
       svg.appendChild(svgNode('text', { x: box.left, y: height - 6 }, dayText(rows[0].at)));
       svg.appendChild(svgNode('text', { x: box.right, y: height - 6, 'text-anchor': 'end' }, dayText(last.at)));
       const line = rows.map((row, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(row.y).toFixed(1)).join(' ');
-      const base = value ? box.bottom : y(0);
+      const base = y(0);
       svg.appendChild(svgNode('path', { d: line + ' L' + x(rows.length - 1) + ',' + base + ' L' + x(0) + ',' + base + ' Z', fill: '#5FA0FF', 'fill-opacity': '0.1' }));
       svg.appendChild(svgNode('path', { d: line, fill: 'none', stroke: '#5FA0FF', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+      // The gain in dollars beside each day, thinned so labels never touch; the last day always shows.
+      let lastLabel = Infinity;
+      for (let i = rows.length - 1; i >= 0; i -= 1) {
+        if (i !== rows.length - 1 && lastLabel - x(i) < 46) continue;
+        lastLabel = x(i);
+        svg.appendChild(svgNode('circle', { cx: x(i), cy: y(rows[i].y), r: 2, fill: '#5FA0FF' }));
+        svg.appendChild(svgNode('text', { x: x(i), y: y(rows[i].y) - 8, 'text-anchor': i === rows.length - 1 ? 'end' : i === 0 ? 'start' : 'middle', class: 'perf-day' }, shortDollars(rows[i].gain)));
+      }
       const hair = svgNode('line', { y1: box.top, y2: box.bottom, stroke: '#8b98aa', visibility: 'hidden' });
       const dot = svgNode('circle', { cx: x(rows.length - 1), cy: y(last.y), r: 4, fill: '#5FA0FF', stroke: '#121820', 'stroke-width': 2 });
       svg.append(hair, dot);
@@ -138,7 +135,7 @@ export const PORTFOLIO_CLIENT_SCRIPT = `const PAGE_SIZE = 25;
         dot.setAttribute('cx', x(at));
         dot.setAttribute('cy', y(rows[at].y));
         const strong = document.createElement('b');
-        strong.textContent = gain ? gainText(rows[at]) : words(rows[at].y);
+        strong.textContent = gainText(rows[at]);
         tip.replaceChildren(strong, dayText(rows[at].at));
         tip.hidden = false;
         const left = x(at) + 12;

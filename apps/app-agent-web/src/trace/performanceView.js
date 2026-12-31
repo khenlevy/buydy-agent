@@ -1,12 +1,6 @@
 import { renderViewBar } from "../viewBar.js";
 import { NAV_RANGES, pointsInRange } from "../traderFiles.js";
 
-const MODES = [
-  { id: "gain", label: "Gain" },
-  { id: "performance", label: "Performance" },
-  { id: "value", label: "Account value" },
-];
-
 /**
  * Money put in, less money taken out, up to each day. IBKR's daily series gives the account value
  * and the time-weighted growth; the part of a day's value change that the day's return does not
@@ -38,30 +32,60 @@ export function moneyPutIn(daily) {
   return out;
 }
 
+function localDay(now) {
+  const d = now instanceof Date ? now : new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /**
- * Daily points for the graph. Growth comes only from the broker's time-weighted series. Without
- * it (a paper ledger, or before the first read) the account value readings stand alone.
+ * One point per day: account value, cash included, and money put in less money taken out.
+ * Gain is value - invested; the percent is gain / invested. The live account value replaces
+ * (or follows) IBKR's last daily reading, so the line ends where the account-value tile stands;
+ * money moved in or out today is not known yet, so today keeps the last day's money put in.
+ * Without IBKR's daily series there is no money-put-in figure, so there are no points.
  *
  * @param {{ performance?: { points?: object[] }|null }} portfolio
- * @param {Array<{ at: string, value: number }>} navPoints
+ * @param {number|null} [liveValue] account value now
+ * @param {Date} [now]
+ * @returns {Array<{ at: string, nav: number, invested: number }>}
  */
-export function performancePoints(portfolio, navPoints) {
-  const daily = portfolio?.performance?.points;
-  if (daily?.length) {
-    const invested = moneyPutIn(daily);
-    return daily.map((row, i) => ({
-      at: `${row.date}T00:00:00.000Z`,
-      nav: row.nav,
-      growth: row.growth,
-      invested: invested[i],
-    }));
+export function performancePoints(portfolio, liveValue = null, now = new Date()) {
+  const daily = portfolio?.performance?.points || [];
+  const invested = moneyPutIn(daily);
+  const points = [];
+  daily.forEach((row, i) => {
+    if (invested[i] == null) return;
+    points.push({ day: row.date, nav: Number(row.nav), invested: invested[i] });
+  });
+  const live = Number(liveValue);
+  const last = points.at(-1);
+  if (last && liveValue != null && Number.isFinite(live) && live > 0) {
+    const today = localDay(now);
+    if (last.day === today) last.nav = live;
+    else if (last.day < today) points.push({ day: today, nav: live, invested: last.invested });
   }
-  const byDay = new Map(navPoints.map((row) => [row.at.slice(0, 10), row.value]));
-  return [...byDay].map(([day, nav]) => ({
+  return points.map(({ day, nav, invested: put }) => ({
     at: `${day}T00:00:00.000Z`,
     nav,
-    growth: null,
+    invested: put,
   }));
+}
+
+/**
+ * Today's change of the whole account, cash included: the account value now against the last
+ * daily reading before today, less money put in or taken out since. Null without both.
+ *
+ * @param {ReturnType<typeof performancePoints>} points
+ * @param {Date} [now]
+ * @returns {{ usd: number, pct: number }|null}
+ */
+export function todayChange(points, now = new Date()) {
+  const today = `${localDay(now)}T00:00:00.000Z`;
+  const last = points.at(-1);
+  const prev = points.filter((row) => row.at < today).at(-1);
+  if (!last || !prev || last.at !== today || !(prev.nav > 0)) return null;
+  const usd = last.nav - prev.nav - (last.invested - prev.invested);
+  return { usd, pct: usd / prev.nav };
 }
 
 /**
@@ -76,11 +100,10 @@ export function renderPerformance(points, now = new Date()) {
   );
   const data = JSON.stringify({ points, starts }).replace(/</g, "\\u003c");
   return `<div class="perf-head">
-        ${renderViewBar(MODES, "gain", "perf")}
         ${renderViewBar(NAV_RANGES, "all", "span")}
       </div>
       <p class="perf-now" data-perf-now>—</p>
       <p class="perf-since" data-perf-since></p>
-      <div class="perf-chart" data-perf-chart tabindex="0" role="img" aria-label="Account history by day"></div>
+      <div class="perf-chart" data-perf-chart tabindex="0" role="img" aria-label="Gain on money put in, by day"></div>
       <script type="application/json" data-perf-data>${data}</script>`;
 }

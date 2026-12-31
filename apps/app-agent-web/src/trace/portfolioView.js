@@ -1,7 +1,7 @@
-import { readNavPoints, readPortfolio, readTransactions } from "../traderFiles.js";
+import { readPortfolio, readTransactions } from "../traderFiles.js";
 import { holdingRows, renderHoldings } from "./holdingsView.js";
 import { orderRows, renderOrders } from "./ordersView.js";
-import { performancePoints, renderPerformance } from "./performanceView.js";
+import { performancePoints, renderPerformance, todayChange } from "./performanceView.js";
 import { esc, fullSum, money, pct, signed } from "./portfolioFormat.js";
 
 export function portfolioStyles() {
@@ -30,6 +30,7 @@ export function portfolioStyles() {
     .perf-chart { position: relative; height: 260px; outline-offset: 4px; }
     .perf-chart svg { display: block; }
     .perf-chart text { fill: #8b98aa; font-size: 11px; font-family: inherit; }
+    .perf-chart text.perf-day { fill: #c5d0de; font-size: 10px; }
     .perf-tip { position: absolute; top: 0; padding: 6px 10px; border: 1px solid #2a3646; border-radius: 8px; background: #182230; color: #c5d0de; font-size: 12px; white-space: nowrap; pointer-events: none; }
     .perf-tip b { display: block; color: #fff; font-size: 14px; }
     .orders-bar { margin: 0 0 10px; overflow-x: auto; }
@@ -51,15 +52,28 @@ function tile(label, value, note = "") {
   return `<div class="tile"><p>${esc(label)}</p><b>${value}</b><p>${note}</p></div>`;
 }
 
-function tiles(book, rows) {
-  const today = fullSum(rows, "dailyPnl");
+/** "+1.23 (+0.45%)", colored by sign; either part may be missing. */
+function moneyAndPct(usd, ratio) {
+  if (usd == null) return "—";
+  const pctPart = ratio == null ? "" : ` (${ratio > 0 ? "+" : ""}${pct(ratio)})`;
+  return signed(`${money(usd)}${pctPart}`, usd);
+}
+
+function tiles(book, rows, points) {
+  const value = book?.account?.netLiquidationUsd;
+  const cash = book?.account?.cash;
+  const positionsToday = fullSum(rows, "dailyPnl");
   const open = fullSum(rows, "unrealizedPnl");
   const cost = fullSum(rows, "costBasis");
+  const last = points.at(-1);
+  const gain = last ? last.nav - last.invested : null;
+  const today = todayChange(points);
+  const cashShare = Number(value) > 0 && cash != null ? Number(cash) / Number(value) : null;
   return `<div class="tiles">
-      ${tile("Account value", esc(money(book?.account?.netLiquidationUsd)), "USD")}
-      ${tile("Today", signed(money(today), today), "Open positions")}
-      ${tile("Unrealized P&L", signed(money(open), open), open != null && cost ? `${signed(pct(open / cost), open)} on cost` : "Open positions")}
-      ${tile("Cash", esc(money(book?.account?.cash)), "USD")}
+      ${tile("Account value", esc(money(value)), last ? `${moneyAndPct(gain, gain / last.invested)} on ${esc(money(last.invested))} put in` : "USD")}
+      ${tile("Today", today ? moneyAndPct(today.usd, today.pct) : moneyAndPct(positionsToday, null), today ? `Whole account. Open positions ${moneyAndPct(positionsToday, null)}` : "Open positions")}
+      ${tile("Unrealized P&L", moneyAndPct(open, open != null && cost ? open / cost : null), "Open positions, on cost")}
+      ${tile("Cash", esc(money(cash)), cashShare == null ? "USD" : `${esc(pct(cashShare))} of the account`)}
     </div>`;
 }
 
@@ -83,8 +97,8 @@ export function renderPortfolio(logDir, book) {
   const transactions = readTransactions(logDir);
   const holdings = holdingRows(book, transactions, portfolio);
   const orders = orderRows(transactions, book);
-  const points = performancePoints(portfolio, readNavPoints(logDir));
-  return `${tiles(book, holdings)}
+  const points = performancePoints(portfolio, book?.account?.netLiquidationUsd);
+  return `${tiles(book, holdings, points)}
     ${fold("performance", "Performance", "", renderPerformance(points))}
     ${fold("holdings", "Your holdings", `${holdings.length} positions, in USD`, renderHoldings(holdings))}
     ${fold("orders", "Orders", "In USD, newest first", renderOrders(orders))}`;

@@ -29,14 +29,23 @@ test("an order shows the broker's fill only when one buy explains the holding", 
   assert.ok(two.every((row) => row.filledQty == null));
 });
 
-test("growth comes only from the broker series, never from account value", () => {
-  const nav = [
-    { at: "2026-12-16T04:00:00.000Z", value: 3000 },
-    { at: "2026-12-16T09:00:00.000Z", value: 8000 },
-  ];
-  assert.deepEqual(performancePoints({}, nav), [
-    { at: "2026-12-16T00:00:00.000Z", nav: 8000, growth: null },
-  ]);
+test("the line ends at the live account value and today keeps yesterday's money put in", async () => {
+  const { todayChange } = await import("../../src/trace/performanceView.js");
+  const portfolio = {
+    performance: {
+      points: [
+        { date: "2026-12-29", nav: 1000, growth: 1 },
+        { date: "2026-12-30", nav: 1100, growth: 1.1 },
+      ],
+    },
+  };
+  const now = new Date(2026, 11, 31, 12);
+  const points = performancePoints(portfolio, 1089, now);
+  assert.deepEqual(points.at(-1), { at: "2026-12-31T00:00:00.000Z", nav: 1089, invested: 1000 });
+  const today = todayChange(points, now);
+  assert.ok(Math.abs(today.usd + 11) < 1e-9);
+  assert.ok(Math.abs(today.pct + 0.01) < 1e-9);
+  assert.deepEqual(performancePoints({}, 5000, now), []);
 });
 
 test("the tab ignores another account's figures and folds every section", () => {
