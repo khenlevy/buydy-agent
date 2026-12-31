@@ -50,7 +50,12 @@ export async function researchTarget(store, pass, extra = [], now = new Date()) 
   const slotExclude = passSlotExclusions(pass);
   const skip = [...slotExclude, ...(extra || [])];
   if (open?.symbol) skip.push(open.symbol);
-  const next = await nextFreshSymbol(store, { skip, slotExclude, now });
+  const next = await nextFreshSymbol(store, {
+    skip,
+    slotExclude,
+    provisional: pass?.provisionalSymbols,
+    now,
+  });
   const researched = Boolean(
     open && ((open.callsUsed || 0) > 0 || Object.keys(open.findings || {}).length > 0)
   );
@@ -165,6 +170,7 @@ export async function deepDiveOrderReceipt({ store, name, symbol, openCase, pass
   const leader = await nextFreshSymbol(store, {
     skip: slotExclude,
     slotExclude,
+    provisional: pass?.provisionalSymbols,
     now,
   });
   const screen =

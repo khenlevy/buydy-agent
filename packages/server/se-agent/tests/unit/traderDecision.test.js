@@ -17,11 +17,12 @@ describe("trader decision", () => {
     assert.equal(decision.outcome, "QUALIFIED");
     assert.equal(decision.tradePlan.stopPrice, 92);
 
-    const missing = parseTraderDecision(
+    const noPlan = parseTraderDecision(
       '{"catalystAndFilingCheck":"no filing trap","cashAndBalanceSheetCheck":"buy bar passes","duelAndJournalCheck":"net 1","decision":"CLOSE_QUALIFIED"}'
     );
-    assert.equal(missing.ok, false);
-    assert.equal(missing.error, "missing_trade_plan");
+    assert.equal(noPlan.ok, true, "code computes the stop and target");
+    assert.equal(noPlan.outcome, "QUALIFIED");
+    assert.equal(noPlan.tradePlan, null);
   });
 
   it("rejects an over-long summary", () => {
@@ -110,6 +111,6 @@ describe("close shape placeholders", () => {
 
   it("keeps the trader prompt free of a worked close that carries a decision", () => {
     assert.equal(/"decision":"CLOSE_(QUALIFIED|REJECTED|DEFERRED)"/.test(TRADER_GATE_PROMPT), false);
-    assert.match(TRADER_GATE_PROMPT, /CLOSE_QUALIFIED with a tradePlan/);
+    assert.match(TRADER_GATE_PROMPT, /-> CLOSE_QUALIFIED\. An UNREADABLE filing is not a trap/);
   });
 });

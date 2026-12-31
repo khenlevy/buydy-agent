@@ -38,6 +38,19 @@ export function isConfirmedSeat(row) {
 }
 
 /**
+ * Stock seats still waiting for a finished verdict. Research takes these before a new name:
+ * the walk only lists the current screen, so a seat that left it was never finished
+ * (4BY.F sat deferred from 2026-12-18 to 12-31).
+ *
+ * @param {Array<object>} rows
+ */
+export function provisionalSeatSymbols(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((row) => row?.symbol && row.type !== "etf" && !isConfirmedSeat(row))
+    .map((row) => symbolOf(row));
+}
+
+/**
  * Symbols of confirmed seats: the names research skips. A provisional seat stays open to
  * research so its case can finish.
  *

@@ -10,7 +10,7 @@ import {
   MAX_BUY_TRIES_PER_EXCHANGE,
   OPEN_MARKET_SCREEN_TTL_MS,
 } from "./loopConstants.js";
-import { boardSymbolsOf, errorText } from "./loopHelpers.js";
+import { applyBoardToPass, errorText } from "./loopHelpers.js";
 import { isSessionOrRateLimitHaltError, noteBrokerHalt, sessionRetryReason } from "./brokerHalt.js";
 
 const STOP = true;
@@ -99,7 +99,7 @@ function refreshSeatedBoard(run) {
     const refreshedBoard = run.opts.readBoard();
     if (Array.isArray(refreshedBoard)) {
       run.researchSession.tablePeers = refreshedBoard;
-      run.pass.boardSymbols = boardSymbolsOf(refreshedBoard);
+      applyBoardToPass(run.pass, refreshedBoard);
     }
   } catch {
     /* ignore */

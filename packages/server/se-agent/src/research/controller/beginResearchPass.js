@@ -6,7 +6,8 @@ import { caseToOpportunity } from "../../journal/slate/caseOpportunity.js";
 import { isScreenTool } from "../case/toolKinds.js";
 import { refreshScreenSummary } from "../case/walk/screenSession.js";
 import { budgetReasonText, releaseClosedVenueForLiveMarket } from "./closeResearch.js";
-import { suggestedSymbol, walkOptionsFrom } from "./screenCursor.js";
+import { buyDiscoveryClosed } from "../case/walk/screenWalk.js";
+import { firstOpenUnfinished, suggestedSymbol, walkOptionsFrom } from "./screenCursor.js";
 import {
   emptyRelease,
   optionalCall,
@@ -142,7 +143,16 @@ async function openCaseOutsideSkip(store, now, marketOpen, options, skipSet) {
   return open;
 }
 
-/** Claim the walk's next name when no case is open; release an unresearched other name. */
+/** An unfinished board seat on an open market, unless today's buys or cash are used up. */
+async function unfinishedSeat(store, now, options) {
+  if (buyDiscoveryClosed(options)) return null;
+  return firstOpenUnfinished(store, options?.provisionalSymbols, {
+    skip: options?.skipSymbols,
+    now,
+  });
+}
+
+/** Claim an unfinished seat, else the walk's next name, when no case is open; release an unresearched other name. */
 async function claimFreshCase(store, open, now, marketOpen, options) {
   const continuing = open && caseWasResearched(open);
   if (!continuing) {
@@ -153,7 +163,8 @@ async function claimFreshCase(store, open, now, marketOpen, options) {
   }
   const freshNext = continuing
     ? null
-    : await suggestedSymbol(store, now, null, options?.skipSymbols || [], walkOptionsFrom(options));
+    : (await unfinishedSeat(store, now, options)) ||
+      (await suggestedSymbol(store, now, null, options?.skipSymbols || [], walkOptionsFrom(options)));
   let released = null;
   let current = open;
   if (current && !caseWasResearched(current) && current.symbol !== freshNext) {

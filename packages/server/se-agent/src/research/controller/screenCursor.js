@@ -1,4 +1,5 @@
 import { screenWalkSymbols } from "../case/walk/screenWalk.js";
+import { symbolIsOpen } from "../case/symbols.js";
 import { isClosedForResearch, isCoolingDown, optionalCall, upperList } from "./storeOps.js";
 
 /** Walk options the pass forwards to the screen walk. */
@@ -43,10 +44,28 @@ export async function suggestedSymbol(store, now, exclude, slotExclude = [], wal
   );
 }
 
+/** The first of `symbols` on an open market and off cooldown, or null. */
+export async function firstOpenUnfinished(store, symbols, { skip = [], now = new Date() } = {}) {
+  const skipSet = new Set(upperList(skip));
+  const open = upperList(symbols).filter((sym) => !skipSet.has(sym) && symbolIsOpen(sym, now));
+  if (!open.length) return null;
+  const blocked = await optionalCall(store, "cooldownMap", now);
+  for (const symbol of open) {
+    if (!(await isClosedForResearch(store, blocked, symbol, now))) return symbol;
+  }
+  return null;
+}
+
+/** The next name to research: an unfinished seat whose market is open, else the screen walk. */
 export async function nextFreshSymbol(
   store,
-  { skip = [], slotExclude = null, now = new Date() } = {}
+  { skip = [], slotExclude = null, provisional = [], now = new Date() } = {}
 ) {
+  const unfinished = await firstOpenUnfinished(store, provisional, {
+    skip: [...(skip || []), ...(slotExclude || [])],
+    now,
+  });
+  if (unfinished) return unfinished;
   const screen = await optionalCall(store, "latestFreshScreen", now);
   const skipSet = new Set(upperList(skip));
   const slotSet = Array.isArray(slotExclude) ? new Set(upperList(slotExclude)) : null;

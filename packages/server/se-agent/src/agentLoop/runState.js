@@ -5,7 +5,8 @@ import { isAgentLlmConfigured, resolveAgentLlmClient } from "../llm/resolveAgent
 import { normalizeOpenMarketBuyDayState } from "../decisions/screenOpenMarketBuys.js";
 import { snapshotExchangeSessions } from "../sessions/exchangeSessions.js";
 import { DEFAULT_MAX_ITERATIONS } from "./loopConstants.js";
-import { boardSymbolsOf, normalizeSymbols } from "./loopHelpers.js";
+import { provisionalSeatSymbols } from "../journal/opportunitySlate.js";
+import { applyBoardToPass, normalizeSymbols } from "./loopHelpers.js";
 
 /** Venues trading now (BYBIT never closes, so it never "opens"). */
 export function openVenues(now) {
@@ -52,6 +53,7 @@ function createPass(opts, untilStop) {
   return {
     delivered: new Set(Array.isArray(opts.resumeFingerprints) ? opts.resumeFingerprints : []),
     boardSymbols: Array.isArray(opts.boardSymbols) ? [...opts.boardSymbols] : [],
+    provisionalSymbols: provisionalSeatSymbols(opts.tablePeers),
     heldSymbols: [...initialHeld],
     workingSymbols: [...initialWorking],
     readinessSymbol:
@@ -84,7 +86,7 @@ function createResearchSession({ opts, context, pass, researchStore, marketOpen 
     const updatedPeers = await opts[callbackName](caseDoc);
     if (Array.isArray(updatedPeers)) {
       researchSession.tablePeers = updatedPeers;
-      pass.boardSymbols = boardSymbolsOf(updatedPeers);
+      applyBoardToPass(pass, updatedPeers);
     }
   };
   researchSession.onCaseClosed = reseatFrom("onCaseClosed");

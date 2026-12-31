@@ -10,7 +10,7 @@ const CLOSE_RETRY_TEXT = {
   callTool:
     "CALL_TOOL is not valid on a close step. Reply with one JSON object whose action is CLOSE_QUALIFIED, CLOSE_REJECTED, or CLOSE_DEFERRED.",
   invalid:
-    "The last reply was not a valid close decision. Reply with catalystAndFilingCheck (max 160), cashAndBalanceSheetCheck (max 160), duelAndJournalCheck (max 140), decision, and tradePlan when decision is CLOSE_QUALIFIED.",
+    "The last reply was not a valid close decision. Reply with catalystAndFilingCheck (max 160), cashAndBalanceSheetCheck (max 160), duelAndJournalCheck (max 140), and decision.",
 };
 
 /**

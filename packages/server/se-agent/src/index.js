@@ -248,6 +248,7 @@ export {
   opportunityConviction,
   compareSeatedQuality,
   confirmedSeatSymbols,
+  provisionalSeatSymbols,
   isConfirmedSeat,
   seatLimit,
 } from "./journal/opportunitySlate.js";

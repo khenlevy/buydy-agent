@@ -4,6 +4,7 @@ import {
   beginResearchPass,
   formatResearchPass,
   listJournalEntries,
+  provisionalSeatSymbols,
   seatCase,
 } from "@buydy/se-agent";
 import { composeDossierBlock, journalSince, loadIndexSnapshot } from "../dossierContext.js";
@@ -207,6 +208,7 @@ async function beginPassInto(state, { researchStore, canTrade, applySeat }) {
   const begun = await beginResearchPass(researchStore, new Date(), canTrade, {
     untilStop: true,
     skipSymbols: [...state.boardSymbols, ...state.heldSymbolList, ...state.workingSymbolList],
+    provisionalSymbols: provisionalSeatSymbols(state.savedPicks?.opportunities),
     holdings: heldSectors(state.initialHeldPositions),
     equityUsd: state.liveAccountSummary?.netLiquidationUsd ?? null,
     indexDocs: state.indexDocs,

@@ -168,6 +168,20 @@ function fieldText(value) {
   return SHAPE_PLACEHOLDER.test(text) ? "" : text;
 }
 
+/**
+ * The model's stop and target, or null. They are a note: code computes the order's stop and
+ * target from stored prices (clampTradePlan), so a close without them is still a valid close.
+ * Refusing it used to turn a qualified name into MODEL_INVALID_CLOSE_ACTION (deferred).
+ */
+function parseTradePlan(raw) {
+  const stopPrice = Number(raw?.stopPrice);
+  const targetPrice = Number(raw?.targetPrice);
+  const thesisTag = fieldText(raw?.thesisTag);
+  if (!(stopPrice > 0) || !(targetPrice > 0) || !thesisTag) return null;
+  if (!Number.isFinite(stopPrice) || !Number.isFinite(targetPrice)) return null;
+  return { stopPrice, targetPrice, thesisTag };
+}
+
 function parseCloseDecision(obj) {
   const catalyst = fieldText(obj.catalystAndFilingCheck);
   const cash = fieldText(obj.cashAndBalanceSheetCheck);
@@ -178,22 +192,7 @@ function parseCloseDecision(obj) {
     return { ok: false, error: "too_long" };
   }
   if (!CLOSE_DECISIONS.includes(decision)) return { ok: false, error: "bad_action" };
-  let tradePlan = null;
-  if (decision === "CLOSE_QUALIFIED") {
-    const stop = Number(obj.tradePlan?.stopPrice);
-    const target = Number(obj.tradePlan?.targetPrice);
-    const thesisTag = fieldText(obj.tradePlan?.thesisTag);
-    if (
-      !Number.isFinite(stop) ||
-      stop <= 0 ||
-      !Number.isFinite(target) ||
-      target <= 0 ||
-      !thesisTag
-    ) {
-      return { ok: false, error: "missing_trade_plan" };
-    }
-    tradePlan = { stopPrice: stop, targetPrice: target, thesisTag };
-  }
+  const tradePlan = decision === "CLOSE_QUALIFIED" ? parseTradePlan(obj.tradePlan) : null;
   const need = decision === "CLOSE_QUALIFIED" ? null : parseNeed(obj.need);
   if (need?.error) return { ok: false, error: need.error };
   return {

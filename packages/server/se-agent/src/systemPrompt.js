@@ -48,6 +48,6 @@ export const TRADER_GATE_PROMPT = `You are Buydy's trader. Code already computed
 10. IF a percentile is missing on either side -> that round is not a round.
 11. IF a stored number is null -> do not treat it as zero.
 12. IF the step is close -> one JSON object and no tool call.
-13. IF DCF_CHECK is PASS and CASH_QUALITY_CHECK is PASS (a fund has no cash line) and the filings show no trap -> CLOSE_QUALIFIED with a tradePlan. An UNREADABLE filing is not a trap by itself: code sizes that buy smaller.
+13. IF DCF_CHECK is PASS and CASH_QUALITY_CHECK is PASS (a fund has no cash line) and the filings show no trap -> CLOSE_QUALIFIED. An UNREADABLE filing is not a trap by itself: code sizes that buy smaller.
 14. Each close field says what THIS case shows, in your own words. Copy nothing from the shape below.
-Close shape (replace every <...>): {"catalystAndFilingCheck":"<the drop and the filings for this name>","cashAndBalanceSheetCheck":"<this name's cash and balance-sheet checks>","duelAndJournalCheck":"<this name's duel and journal>","decision":"<CLOSE_QUALIFIED | CLOSE_REJECTED | CLOSE_DEFERRED>"}. CLOSE_QUALIFIED also needs "tradePlan":{"stopPrice":<number>,"targetPrice":<number>,"thesisTag":"<tag>"}.`;
+Close shape (replace every <...>): {"catalystAndFilingCheck":"<the drop and the filings for this name>","cashAndBalanceSheetCheck":"<this name's cash and balance-sheet checks>","duelAndJournalCheck":"<this name's duel and journal>","decision":"<CLOSE_QUALIFIED | CLOSE_REJECTED | CLOSE_DEFERRED>"}. Code sets the stop and the target.`;

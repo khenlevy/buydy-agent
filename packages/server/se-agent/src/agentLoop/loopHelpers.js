@@ -2,7 +2,7 @@ import { marketsBySoonestClose } from "../sessions/marketTime.js";
 import { decideCloseGuard } from "../decisions/evaluateEntryDecision.js";
 import { openMarketBuyCandidates } from "../decisions/openMarketBuy.js";
 import { caseWasResearched } from "../research/researchCase.js";
-import { confirmedSeatSymbols } from "../journal/opportunitySlate.js";
+import { confirmedSeatSymbols, provisionalSeatSymbols } from "../journal/opportunitySlate.js";
 
 /** The close guard of the market closing soonest, or null when any open market can proceed. */
 export function closeGuardWhenNoMarketCanProceed(now, threshold) {
@@ -41,6 +41,12 @@ export function blockInput(block) {
 /** Confirmed seats only: research skips them, but may still finish a provisional seat's case. */
 export function boardSymbolsOf(rows) {
   return confirmedSeatSymbols(rows);
+}
+
+/** Point the research gate at a changed board: seats to skip, and unfinished seats to take first. */
+export function applyBoardToPass(pass, rows) {
+  pass.boardSymbols = boardSymbolsOf(rows);
+  pass.provisionalSymbols = provisionalSeatSymbols(rows);
 }
 
 /** Why an order tool must wait, or "" when it may run. */

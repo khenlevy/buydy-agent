@@ -2,7 +2,7 @@ import { createTool } from "./createTool.js";
 import { closeOpenResearchCase, nextFreshSymbol } from "../research/researchController.js";
 import { RESEARCH_OUTCOMES } from "../research/researchCase.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
-import { confirmedSeatSymbols } from "../journal/opportunitySlate.js";
+import { confirmedSeatSymbols, provisionalSeatSymbols } from "../journal/opportunitySlate.js";
 
 export function createCloseResearchCaseTool() {
   return createTool({
@@ -66,6 +66,7 @@ export function createCloseResearchCaseTool() {
       const nextSymbol = await nextFreshSymbol(context.researchStore, {
         skip: [...slotExclude, closed.symbol],
         slotExclude,
+        provisional: provisionalSeatSymbols(context.tablePeers || []),
         now,
       }).catch(() => null);
       if (nextSymbol) {

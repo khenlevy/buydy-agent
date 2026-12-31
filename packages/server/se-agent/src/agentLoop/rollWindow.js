@@ -30,6 +30,7 @@ async function continuationMessage(run, now) {
   const nextSym = await nextFreshSymbol(researchStore, {
     skip: slotExclude,
     slotExclude,
+    provisional: pass.provisionalSymbols,
     now,
   }).catch(() => null);
   if (!nextSym) {

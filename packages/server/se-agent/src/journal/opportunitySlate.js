@@ -14,7 +14,13 @@ import {
   withFreshReadings,
 } from "./slate/slateRows.js";
 
-export { confirmedSeatSymbols, isConfirmedSeat, POOL_SIZE, seatLimit } from "./slate/slateRows.js";
+export {
+  confirmedSeatSymbols,
+  isConfirmedSeat,
+  POOL_SIZE,
+  provisionalSeatSymbols,
+  seatLimit,
+} from "./slate/slateRows.js";
 export { opportunityConviction };
 export { formatOpportunityThesis } from "./slate/opportunityThesis.js";
 export { caseToOpportunity, qualifiedOpportunity } from "./slate/caseOpportunity.js";
