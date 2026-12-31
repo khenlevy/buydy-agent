@@ -143,6 +143,13 @@ function main() {
     .trim()
     .toLowerCase();
   const named = AGENT_PROFILES[asked] ? asked : "live";
+  if (named === "live") {
+    const err = new Error(
+      "The live agent is the client install, which serves its own page on http://127.0.0.1:3927. Name AGENT_PROFILE=paper or sim to install a dev page."
+    );
+    err.reason = "live_runs_as_client_install";
+    throw err;
+  }
   const { dir: logDir, profile } = resolveReadStorage(home, named);
   const live = profile ?? AGENT_PROFILES[named];
   fs.mkdirSync(logDir, { recursive: true });

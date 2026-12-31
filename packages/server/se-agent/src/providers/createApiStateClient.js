@@ -1,7 +1,33 @@
 import { apiTransportError } from "./createApiDataProvider.js";
 import { joinUrl, parseApiResponseText, toQuery } from "./agentApiHttp.js";
+import { requestWithRetry } from "./transientRetry.js";
 
 export const STATE_PATH = "/api/v1/agent/v1/state";
+
+/** State documents are small; a slower answer is a failure to report or repeat. */
+const STATE_TIMEOUT_MS = 30_000;
+
+/**
+ * Case operations that add a row or a count. A repeat after a lost answer would do it twice, so
+ * only a rate-limit refusal, which the API sends before doing anything, is repeated.
+ */
+const ONCE_ONLY_OPS = new Set([
+  "bumpPass",
+  "recordStoredReject",
+  "bulkRecordStoredRejects",
+  "appendDecision",
+]);
+
+/**
+ * A row read over HTTP carries its database id as text and its owner. Neither is the client's to
+ * write: sending the id back makes Mongo refuse the update.
+ */
+function withoutServerFields(value) {
+  if (Array.isArray(value)) return value.map(withoutServerFields);
+  if (!value || typeof value !== "object" || value instanceof Date) return value;
+  const { _id, userId, ...rest } = value;
+  return rest;
+}
 
 /**
  * HTTP client for journal, memory, and research cases. The API takes the user id from the token.
@@ -9,15 +35,21 @@ export const STATE_PATH = "/api/v1/agent/v1/state";
  * @param {{ baseUrl: string, headers?: Record<string, string>, fetchFn?: typeof fetch }} options
  */
 export function createApiStateClient(options) {
-  const { baseUrl, headers = {}, fetchFn = fetch } = options;
+  const {
+    baseUrl,
+    headers = {},
+    fetchFn = fetch,
+    sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  } = options;
   if (!baseUrl) throw new Error("createApiStateClient requires baseUrl");
 
-  async function request(path, init = {}) {
+  async function requestOnce(path, init) {
     const method = String(init.method || "GET").toUpperCase();
     let resp;
     try {
       resp = await fetchFn(joinUrl(baseUrl, path), {
         ...init,
+        signal: AbortSignal.timeout(STATE_TIMEOUT_MS),
         headers: {
           accept: "application/json",
           ...headers,
@@ -25,28 +57,42 @@ export function createApiStateClient(options) {
         },
       });
     } catch (error) {
-      throw apiTransportError(error, { method, path, timeoutMs: null, heatmap: false });
+      throw apiTransportError(error, { method, path, timeoutMs: STATE_TIMEOUT_MS, heatmap: false });
     }
     const text = await resp.text();
     const body = parseApiResponseText(text);
     if (!resp.ok) {
       const err = new Error(`API ${resp.status} ${path}: ${text.slice(0, 200)}`);
       err.statusCode = resp.status;
+      err.retryAfterSeconds = Number(resp.headers?.get?.("retry-after")) || null;
       throw err;
     }
     return body;
   }
 
-  function send(method, path, payload) {
-    return request(path, {
-      method,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload ?? {}),
-    });
+  function request(path, init = {}, { onceOnly = false, route = path.split("?")[0] } = {}) {
+    return requestWithRetry(() => requestOnce(path, init), { route, onceOnly, sleep });
+  }
+
+  function send(method, path, payload, retry) {
+    return request(
+      path,
+      {
+        method,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload ?? {}),
+      },
+      retry
+    );
   }
 
   async function callCase(op, args = []) {
-    const body = await send("POST", `${STATE_PATH}/cases`, { op, args });
+    const body = await send(
+      "POST",
+      `${STATE_PATH}/cases`,
+      { op, args: args.map(withoutServerFields) },
+      { onceOnly: ONCE_ONLY_OPS.has(op), route: `${STATE_PATH}/cases:${op}` }
+    );
     return body?.result;
   }
 
@@ -54,7 +100,7 @@ export function createApiStateClient(options) {
     kind: "http",
     async insertJournalEntry(entry) {
       const { userId: _ignored, ...rest } = entry || {};
-      const body = await send("POST", `${STATE_PATH}/journal`, rest);
+      const body = await send("POST", `${STATE_PATH}/journal`, rest, { onceOnly: true });
       return body?.entry;
     },
     async listJournalEntries(query = {}) {

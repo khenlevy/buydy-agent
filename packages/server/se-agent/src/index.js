@@ -189,6 +189,7 @@ export { readCustomerHealth } from "./customerHealth.js";
 export { drainTrader } from "./drainTrader.js";
 export {
   SETUP_NEEDED_STATUS,
+  STARTING_STATUS,
   markSetupNeeded,
   markTraderStatus,
   pauseAgent,

@@ -51,3 +51,37 @@ export async function readWithRetry(read, { route, symbol = null, sleep }) {
     }
   }
 }
+
+/** Longest wait for a rate-limit window; the API counts per minute. */
+const RATE_LIMIT_MAX_WAIT_MS = 61_000;
+
+/**
+ * One state request. A rate-limited one (429) waits out the window the API names and is sent
+ * again, since a refused request changed nothing. Any other transient failure is repeated as
+ * `readWithRetry` does, unless `onceOnly`.
+ *
+ * @template T
+ * @param {() => Promise<T>} send
+ * @param {{ route: string, onceOnly?: boolean, sleep: (ms: number) => Promise<unknown> }} meta
+ * @returns {Promise<T>}
+ */
+export async function requestWithRetry(send, { route, onceOnly = false, sleep }) {
+  const sendPastRateLimit = async () => {
+    try {
+      return await send();
+    } catch (error) {
+      if (error?.statusCode !== 429) throw error;
+      const waitMs = Math.min((error.retryAfterSeconds || 60) * 1000, RATE_LIMIT_MAX_WAIT_MS);
+      logger.warn("[agent] api rate limit reached, waiting", {
+        action: "agentApiRateLimited",
+        reason: "http_429",
+        route,
+        nextAttemptMs: waitMs,
+      });
+      await sleep(waitMs);
+      return send();
+    }
+  };
+  if (onceOnly) return sendPastRateLimit();
+  return readWithRetry(sendPastRateLimit, { route, sleep });
+}

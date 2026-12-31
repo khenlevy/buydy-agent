@@ -24,6 +24,15 @@ import { ensureResearchIndexes } from "./mongoIndexes.js";
 import { mongoStoredRejectMethods } from "./mongoStoredRejects.js";
 import { pickBestFreshScreen } from "./freshScreen.js";
 
+/**
+ * Fields a caller may write. The row's id never changes, and its owner is the store's user, so a
+ * document an agent sends back can neither break the update nor land on another user.
+ */
+function ownFields(doc, userId) {
+  const { _id, ...rest } = doc || {};
+  return { ...rest, userId };
+}
+
 /** Inserts the new OPEN case; a lost unique-index race answers with whichever case is open. */
 async function insertOpenCase(col, userId, doc) {
   try {
@@ -79,7 +88,10 @@ function mongoCaseMethods(userId, db) {
     async saveCase(next) {
       await (
         await cases()
-      ).updateOne({ userId, symbol: next.symbol, status: "OPEN" }, { $set: next });
+      ).updateOne(
+        { userId, symbol: next.symbol, status: "OPEN" },
+        { $set: ownFields(next, userId) }
+      );
       return next;
     },
     async closeCase(next) {
@@ -87,7 +99,7 @@ function mongoCaseMethods(userId, db) {
         await cases()
       ).updateOne(
         { userId, symbol: next.symbol, status: "OPEN" },
-        { $set: { ...next, status: next.status } }
+        { $set: ownFields(next, userId) }
       );
       return next;
     },
@@ -110,7 +122,7 @@ function mongoEvidenceMethods(userId, db) {
     },
     async saveEvidence(fp, doc) {
       const database = await db();
-      const stored = { ...doc, userId, fingerprint: fp };
+      const stored = { ...ownFields(doc, userId), fingerprint: fp };
       await database
         .collection(AGENT_RESEARCH_EVIDENCE)
         .updateOne({ userId, fingerprint: fp }, { $set: stored }, { upsert: true });

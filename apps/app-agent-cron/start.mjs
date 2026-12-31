@@ -6,8 +6,10 @@ import {
   evaluateLiveTradingGate,
   markSetupNeeded,
   markTraderStatus,
+  readControl,
   startControl,
 } from "@buydy/se-agent";
+import { readUpdateStatus } from "@buydy/se-agent-update";
 import {
   agentHome,
   agentTracePort,
@@ -109,6 +111,14 @@ async function waitUntilReady(env, options) {
   }
 }
 
+/**
+ * A launcher older than the update hold drained the trader with the user's pause flag. Only that
+ * one update may clear it; every other pause is the user's and stays.
+ */
+export function pausedByOlderLauncher(control, update) {
+  return control.paused === true && control.draining !== true && update?.state === "updating";
+}
+
 export async function runSupervisor(options = {}) {
   bootCustomerProcess(process.env);
   const profile = resolveAgentProfile(process.env).name;
@@ -127,8 +137,10 @@ export async function runSupervisor(options = {}) {
   // The page is up first: setup (the IBKR account, Buydy sign-in) happens there.
   await waitUntilReady(process.env, options);
 
+  startControl(profile, undefined, {
+    clearPause: pausedByOlderLauncher(readControl(), readUpdateStatus()),
+  });
   const trader = spawnChild(checkoutPath("apps", "app-agent-cron", "src", "customerTrader.js"));
-  startControl(profile);
 
   let stopping = false;
   async function shutdown(reason) {
@@ -139,8 +151,8 @@ export async function runSupervisor(options = {}) {
     await waitForExit(web, 8_000);
   }
 
-  trader.once("exit", (code) => {
-    if (!stopping && code) markTraderStatus("error");
+  trader.once("exit", (code, signal) => {
+    if (!stopping && (code || signal)) markTraderStatus("error");
   });
 
   const onSignal = (signal) => {

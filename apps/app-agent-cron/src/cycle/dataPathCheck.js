@@ -1,5 +1,5 @@
 import net from "node:net";
-import { reconnectAgentDataPath } from "@buydy/se-agent";
+import { httpAgentState, reconnectAgentDataPath } from "@buydy/se-agent";
 import logger from "@buydy/se-logger";
 
 const CONNECT_TIMEOUT_MS = 2_000;
@@ -36,6 +36,8 @@ export async function restoreDataPath(
   env,
   { portAnswers = loopbackPortAnswers, reconnect = reconnectAgentDataPath } = {}
 ) {
+  // A client install talks to the API over https: there is no tunnel to reopen.
+  if (httpAgentState()) return { down: [], restored: false };
   const ports = dataPathPorts(env);
   const answers = await Promise.all(ports.map((port) => portAnswers(port)));
   const down = ports.filter((_, index) => !answers[index]);

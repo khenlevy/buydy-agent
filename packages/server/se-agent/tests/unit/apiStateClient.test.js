@@ -37,9 +37,50 @@ describe("HTTP agent state client", () => {
     assert.equal(JSON.parse(calls[0].body).userId, undefined);
     const pkg = readFileSync(new URL("../../package.json", import.meta.url), "utf8");
     assert.equal(pkg.includes("@buydy/se-mongo"), false);
-    const dbDoor = readFileSync(new URL("../../src/store/agentStateDb.js", import.meta.url), "utf8");
+    const dbDoor = readFileSync(
+      new URL("../../src/store/agentStateDb.js", import.meta.url),
+      "utf8"
+    );
     assert.equal(dbDoor.includes("@buydy/se-mongo"), false);
     installAgentStateBackend(null);
     createApiStateClient({ baseUrl: "https://app.buydy.co", fetchFn });
+  });
+
+  function replies(...queue) {
+    const bodies = [];
+    const waits = [];
+    const client = createApiStateClient({
+      baseUrl: "https://app.buydy.co",
+      sleep: async (ms) => waits.push(ms),
+      fetchFn: async (_url, init) => {
+        bodies.push(JSON.parse(init.body || "null"));
+        const status = queue.length > 1 ? queue.shift() : queue[0];
+        return {
+          ok: status < 400,
+          status,
+          headers: new Headers({ "retry-after": "7" }),
+          text: async () => JSON.stringify({ result: null }),
+        };
+      },
+    });
+    return { store: client.createResearchStore(), bodies, waits };
+  }
+
+  it("never sends a row's database id or owner back", async () => {
+    const { store, bodies } = replies(200);
+    await store.saveCase({ _id: "6b36", userId: "u1", symbol: "AAPL.US", callsUsed: 2 });
+    assert.deepEqual(bodies[0].args, [{ symbol: "AAPL.US", callsUsed: 2 }]);
+  });
+
+  it("waits out a rate limit, and repeats a failed write only when that is safe", async () => {
+    const limited = replies(429, 200);
+    await limited.store.bumpPass();
+    assert.deepEqual(limited.waits, [7000]);
+    const saved = replies(503, 200);
+    await saved.store.saveCase({ symbol: "A.US" });
+    assert.equal(saved.bodies.length, 2);
+    const once = replies(503, 200);
+    await assert.rejects(once.store.bumpPass());
+    assert.equal(once.bodies.length, 1);
   });
 });

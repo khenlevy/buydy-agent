@@ -12,6 +12,7 @@ import { checkOllamaHealth } from "@buydy/se-ollama";
 import { localMacDeployConfig } from "../deployConfig.js";
 import { hydrateAgentConfigEnv } from "./security/ensureAgentSshTunnel.js";
 import { verifyZeroInboundPosture } from "./security/verifyZeroInboundPosture.js";
+import { runLiveClientCommand } from "./deploy/liveClient.js";
 import { resolveReleaseProfile } from "./deploy/releaseProfile.js";
 import { traderLaunchdLabel } from "./security/agentLaunchProfile.js";
 import { agentHomeDir } from "./deploy/releaseLocalMac/localMacPaths.js";
@@ -26,6 +27,12 @@ async function main() {
   if (profile.error) {
     process.stderr.write(`${profile.error}\n`);
     process.exit(1);
+  }
+  if (profile.agentProfile === "live") {
+    const res = await runLiveClientCommand(args);
+    process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+    if (!res.ok) process.exit(1);
+    return;
   }
   process.env.NODE_ENV = profile.nodeEnv;
   process.env.AGENT_ENV_PROFILE = profile.agentEnvProfile;

@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { AGENT_PROFILES, AGENT_STORAGE_ROOT, LEGACY_ENV_PROFILE } from "./agentProfiles.js";
+import { isSourceCheckout } from "./agentHome.js";
+import { customerDataHome } from "./customerInstallPaths.js";
 import { AgentProfileError, resolveAgentProfile } from "./resolveAgentProfile.js";
 
 /** `<repo>/logs/agent-trader/<profile>`: every file the profile writes lives under it. */
@@ -40,7 +42,8 @@ export function agentProfileRuntimeEnv(profile, repoRoot) {
 
 /**
  * The storage dir a reader (trace CLI, heal scan) opens: the named profile's, else live once it
- * was split, else the legacy root. `profile` is null for the legacy root.
+ * was split, else the legacy root. `profile` is null for the legacy root. The owner's live agent is
+ * a client install, so from the repo checkout `live` reads that install (`client: true`).
  * @param {string} repoRoot
  * @param {string} [name] sim | paper | live
  */
@@ -54,6 +57,13 @@ export function resolveReadStorage(repoRoot, name, fsImpl = fs) {
       "agent_profile_unknown",
       `"${asked}" is not a profile (sim, paper, live).`
     );
+  }
+  if (profile.name === "live" && isSourceCheckout(repoRoot)) {
+    // An install keeps its one profile's files directly in the storage root.
+    const clientDir = path.join(customerDataHome(), AGENT_STORAGE_ROOT);
+    if (fsImpl.existsSync(path.join(clientDir, "book.json"))) {
+      return { profile, dir: clientDir, legacy: false, client: true };
+    }
   }
   const dir = agentStorageDir(profile, repoRoot);
   if (fsImpl.existsSync(dir)) return { profile, dir, legacy: false };

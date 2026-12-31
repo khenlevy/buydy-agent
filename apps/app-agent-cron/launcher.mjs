@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { drainTrader } from "@buydy/se-agent";
+import { STARTING_STATUS, drainTrader, markTraderStatus, readControl } from "@buydy/se-agent";
 import {
   agentTracePort,
   customerCurrentPath,
@@ -72,6 +72,25 @@ async function waitForHealth(port) {
   return false;
 }
 
+/**
+ * The trader answered its first tick, or the worker waits for setup or a pause. A trader that
+ * exits (`error`) or never answers is a failed start, even when the page is up.
+ */
+export async function waitForTrader({
+  timeoutMs = 90_000,
+  intervalMs = 500,
+  read = readControl,
+} = {}) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const { status } = read();
+    if (status === "error") return false;
+    if (status !== STARTING_STATUS) return true;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  return false;
+}
+
 function workerEnv(dataHome, codeRoot) {
   return {
     ...process.env,
@@ -134,9 +153,12 @@ export async function runLauncher(options = {}) {
     await waitForExit(worker, 8_000);
   }
   async function startWorker(root) {
+    // The last status belongs to the worker that just stopped.
+    markTraderStatus(STARTING_STATUS);
     worker = spawnWorker(root);
     const ok = await (options.waitForHealth || waitForHealth)(port);
     if (!ok) throw new Error("worker_health_failed");
+    if (!(await (options.waitForTrader || waitForTrader)())) throw new Error("trader_start_failed");
   }
 
   async function applyRelease(sha) {
@@ -146,7 +168,7 @@ export async function runLauncher(options = {}) {
       sha,
     });
     const drained = await (options.drainTrader || drainTrader)({
-      timeoutMs: 15_000,
+      timeoutMs: 45_000,
     });
     if (!drained.ok) {
       writeUpdateStatus({
@@ -171,6 +193,8 @@ export async function runLauncher(options = {}) {
       return true;
     } catch (err) {
       failedSha = sha;
+      process.stderr.write(`Update ${sha} failed (${err?.message || err}); rolling back.\n`);
+      await stopWorker();
       rollbackCurrent(previous);
       codeRoot = previous;
       await startWorker(codeRoot);
@@ -183,8 +207,19 @@ export async function runLauncher(options = {}) {
     }
   }
 
+  // A download or a drain can outlast the poll interval; two polls never stage or swap together.
+  let polling = false;
   async function pollUpdates() {
-    if (stopping) return;
+    if (stopping || polling) return;
+    polling = true;
+    try {
+      await pollOnce();
+    } finally {
+      polling = false;
+    }
+  }
+
+  async function pollOnce() {
     writeUpdateStatus({ state: "checking", message: "Checking for updates" });
     try {
       const result = await (options.checkForUpdate || checkForUpdate)();

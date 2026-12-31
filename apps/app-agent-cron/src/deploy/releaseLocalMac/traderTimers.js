@@ -6,6 +6,7 @@ import {
   resolveLaunchProfile,
   traderLaunchdLabel,
 } from "../../security/agentLaunchProfile.js";
+import { CLIENT_LOGIN_LABEL } from "../../install/loginItem.js";
 import {
   isLaunchAgentLoaded,
   loadLaunchAgent,
@@ -25,7 +26,11 @@ const profileOf = (env) => resolveLaunchProfile(env, agentHomeDir).profile;
  */
 export function startTraderSchedulerTimers(env = process.env) {
   const label = labelOf(env);
-  const blocking = conflictingTraderLabels(label).filter((other) => isLaunchAgentLoaded(other));
+  // The live trader is the client install; it holds the IBKR session as paper would.
+  const conflicts = conflictingTraderLabels(label);
+  const blocking = (conflicts.length ? [...conflicts, CLIENT_LOGIN_LABEL] : []).filter((other) =>
+    isLaunchAgentLoaded(other)
+  );
   if (blocking.length) {
     // paper and live share one IBKR gateway session: never both at once.
     return {
@@ -38,8 +43,7 @@ export function startTraderSchedulerTimers(env = process.env) {
     };
   }
   // A conflicting profile that is stopped but still has its plist would start beside this one at login.
-  for (const other of conflictingTraderLabels(label))
-    removeLaunchAgent(launchAgentPlistPath(other));
+  for (const other of conflicts) removeLaunchAgent(launchAgentPlistPath(other));
   const ollama = ensureOllamaLaunchAgent();
   const plistPath = writeTraderLaunchAgentPlist(env);
   unloadLaunchAgent(plistPath);
@@ -67,7 +71,7 @@ export function stopTraderSchedulerTimers(env = process.env) {
   const label = labelOf(env);
   const plistPath = traderLaunchAgentPlistPath(env);
   removeLaunchAgent(plistPath);
-  const othersRunning = ALL_TRADER_LAUNCHD_LABELS.filter(
+  const othersRunning = [...ALL_TRADER_LAUNCHD_LABELS, CLIENT_LOGIN_LABEL].filter(
     (other) => other !== label && isLaunchAgentLoaded(other)
   );
   const ollama = othersRunning.length ? { ollamaRunning: true } : stopOllamaDaemon();

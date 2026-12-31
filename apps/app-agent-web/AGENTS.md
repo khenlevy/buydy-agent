@@ -1,6 +1,6 @@
 # @buydy/app-agent-web
 
-The trading agent's trace page (`trace.html`, `trace.txt`, `trace-status.json`). Owner mode runs it on this Mac as its own launchd job (`co.buydy.app-agent-web`) executing `src/watchTrace.js`. `yarn release:agent-web` installs that job. A client install serves the same page from `src/agentServer.js`, with a controls strip on top: the tray's menu items, the local health, the update status, and masked settings. There is one agent page, never a second client app. There is no Dockerfile and no droplet target.
+The trading agent's trace page (`trace.html`, `trace.txt`, `trace-status.json`). The live agent is a client install, on Khen's Mac too, and serves the page itself; `yarn release:agent-web` refuses live (`live_runs_as_client_install`). A repo-run dev trader starts `src/watchTrace.js`. A client install serves the same page from `src/agentServer.js`, with a controls strip on top: the tray's menu items, the local health, the update status, and masked settings. There is one agent page, never a second client app. There is no Dockerfile and no droplet target.
 
 ## Owns
 
@@ -11,7 +11,7 @@ The trading agent's trace page (`trace.html`, `trace.txt`, `trace-status.json`).
 
 ## Rules
 
-1. **Local only.** `deployConfig.js` sets `target: local-mac`. `src/release.js` refuses any other target (`agent_local_only`). `yarn release` runs `yarn release:agent-web` on this Mac and does not build a container. The customer server also binds loopback only.
+1. **Local only.** `deployConfig.js` sets `target: local-mac`. `src/release.js` refuses any other target (`agent_local_only`). `yarn release` does not include it. The customer server also binds loopback only.
 2. **The trader's files stay in `app-agent-cron`.** Read them only through `src/traderFiles.js`. Customer control goes through `se-agent` commands, not by writing the trader's files here.
 3. **Customer health is `readCustomerHealth`.** Do not add a second Mongo, Ollama, or gateway probe in this app.
 

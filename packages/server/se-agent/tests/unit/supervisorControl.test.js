@@ -4,10 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
+  STARTING_STATUS,
   markTraderStatus,
   pauseAgent,
   readControl,
   resumeAgent,
+  setUpdateHold,
   startControl,
 } from "../../src/supervisorControl.js";
 
@@ -23,6 +25,18 @@ test("control commands change pause, and status writes only when it changes", ()
   const second = markTraderStatus("paused", dir);
   assert.equal(first.status, "paused");
   assert.equal(second.status, "paused");
+  assert.equal(readControl(dir).paused, false);
+});
+
+test("a user's pause outlives a restart and an update hold; only the older launcher's is cleared", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-control-"));
+  pauseAgent(dir);
+  setUpdateHold(true, dir);
+  startControl("live", dir);
+  assert.equal(readControl(dir).paused, true);
+  assert.equal(readControl(dir).draining, false);
+  assert.equal(readControl(dir).status, STARTING_STATUS);
+  startControl("live", dir, { clearPause: true });
   assert.equal(readControl(dir).paused, false);
 });
 

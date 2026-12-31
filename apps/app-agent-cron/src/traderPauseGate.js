@@ -38,7 +38,8 @@ export function createTraderPauseGate(options = {}) {
       await releaseModelWhileIdle();
       return false;
     }
-    if (readControl(dir).paused) {
+    const control = readControl(dir);
+    if (control.paused || control.draining) {
       markTraderStatus("paused", dir);
       await releaseModelWhileIdle();
       return false;
@@ -55,7 +56,8 @@ export function createTraderPauseGate(options = {}) {
   function watch(scheduler) {
     const timer = setInterval(() => {
       try {
-        if (!readControl(dir).paused) return;
+        const control = readControl(dir);
+        if (!control.paused && !control.draining) return;
         scheduler.interruptCycle?.();
         void releaseModelWhileIdle();
       } catch {

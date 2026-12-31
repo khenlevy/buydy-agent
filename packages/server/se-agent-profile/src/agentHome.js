@@ -16,6 +16,11 @@ const SOURCE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 
 export const INSTALLED_AGENT_HOME = customerDataHome();
 
+/** True for the monorepo checkout this code runs from. */
+export function isSourceCheckout(root) {
+  return path.resolve(root) === SOURCE_ROOT;
+}
+
 /** True when the code runs from the Buydy monorepo, not from an installed package. */
 export function runningFromSource(fsImpl = fs) {
   return fsImpl.existsSync(path.join(SOURCE_ROOT, "apps", "app-agent-cron", "package.json"));
