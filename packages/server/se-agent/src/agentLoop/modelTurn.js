@@ -61,7 +61,7 @@ export function prepareModelCall(run, machine, { think, budget }) {
   const { opts, env, messages } = run;
   const stepTools = stepToolDefinitions(run, machine);
   const traderTurn = opts.traderMachine === true;
-  const callModel = (maxTokens) =>
+  const callModel = (maxTokens, options = {}) =>
     run.completeMessages({
       apiKey: run.apiKey,
       model: run.model,
@@ -70,7 +70,7 @@ export function prepareModelCall(run, machine, { think, budget }) {
       tools: machine?.step === "close" ? [] : stepTools,
       responseFormat: traderResponseFormat(traderTurn, machine?.step),
       maxTokens,
-      think,
+      think: options.think ?? think,
       signal: opts.signal,
     });
   return { think, budget, callModel };
@@ -137,7 +137,9 @@ async function recoverModelError(run, call, llmStarted, error) {
 }
 
 /**
- * Ask the model once. A thinking reply truncated before any tool call gets the stretch budget.
+ * Ask the model once. A thinking reply truncated before any tool call is asked again with the
+ * stretch budget and thinking off: with thinking on, the second try was often cut off too
+ * (24 of 239 replies on 2026-12-30 came back empty, 76 minutes of model time).
  * Returns `{ response }`, or `{ control }` when the step must continue or the run must stop.
  */
 export async function requestModelReply(run, call, llmStarted) {
@@ -152,7 +154,7 @@ export async function requestModelReply(run, call, llmStarted) {
       budget.stretch > budget.tokens
     ) {
       usedCap = budget.stretch;
-      response = await callModel(budget.stretch);
+      response = await callModel(budget.stretch, { think: false });
     }
     return { response, usedCap };
   } catch (error) {
