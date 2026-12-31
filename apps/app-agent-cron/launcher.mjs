@@ -3,7 +3,12 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { STARTING_STATUS, drainTrader, markTraderStatus, readControl } from "@buydy/se-agent";
+import {
+  STARTING_STATUS,
+  drainTrader,
+  markTraderStatus,
+  readControl,
+} from "@buydy/se-agent";
 import {
   agentTracePort,
   customerCurrentPath,
@@ -24,7 +29,10 @@ import {
 } from "@buydy/se-agent-update";
 import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
 import { customerSetupMissing } from "./src/customerEnv.js";
-import { ensureCustomerNode, ensureCustomerRuntime } from "./src/customerRuntime.js";
+import {
+  ensureCustomerNode,
+  ensureCustomerRuntime,
+} from "./src/customerRuntime.js";
 import { confirmUninstall } from "./src/install/confirmUninstall.js";
 import { acquireLauncherLock } from "./src/install/launcherLock.js";
 import { terminalSetupActive } from "./src/install/setupMarker.js";
@@ -112,12 +120,13 @@ export async function runLauncher(options = {}) {
   const lock = await (options.acquireLock || acquireLauncherLock)();
   if (!lock.held) {
     process.stderr.write(
-      `The Buydy agent is already running (process ${lock.pid ?? "unknown"}).\n`
+      `The Buydy agent is already running (process ${lock.pid ?? "unknown"}).\n`,
     );
     return { alreadyRunning: true, pid: lock.pid };
   }
   const cloneRoot =
-    options.cloneRoot || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    options.cloneRoot ||
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const publicClone = fs.existsSync(path.join(cloneRoot, ".buydy-source-sha"));
   // The installed launcher (`install.sh` / `install.ps1`) is already in place; a public tree run
   // from elsewhere installs itself into the stable home first.
@@ -131,16 +140,22 @@ export async function runLauncher(options = {}) {
   loadCustomerEnv(process.env);
   await (options.ensureRuntime || ensureCustomerRuntime)(process.env);
 
-  let codeRoot = publicClone ? fs.realpathSync(customerCurrentPath()) : cloneRoot;
+  let codeRoot = publicClone
+    ? fs.realpathSync(customerCurrentPath())
+    : cloneRoot;
   process.env.BUYDY_AGENT_CODE = codeRoot;
   const port = agentTracePort(process.env);
   const spawnWorker =
     options.spawnWorker ||
     ((root) =>
-      spawn(process.execPath, [path.join(root, "apps", "app-agent-cron", "start.mjs")], {
-        env: workerEnv(dataHome, root),
-        stdio: "inherit",
-      }));
+      spawn(
+        process.execPath,
+        [path.join(root, "apps", "app-agent-cron", "start.mjs")],
+        {
+          env: workerEnv(dataHome, root),
+          stdio: "inherit",
+        },
+      ));
 
   let stopping = false;
   let pollTimer = null;
@@ -159,7 +174,7 @@ export async function runLauncher(options = {}) {
   let worker = spawnWorker(codeRoot);
   if (!(await (options.waitForHealth || waitForHealth)(port))) {
     process.stderr.write(
-      `The local UI did not answer http://127.0.0.1:${port}/api/health. The menu bar shows the agent as not running; Quit stops it.\n`
+      `The local UI did not answer http://127.0.0.1:${port}/api/health. The menu bar shows the agent as not running; Quit stops it.\n`,
     );
   }
   async function stopWorker() {
@@ -171,7 +186,8 @@ export async function runLauncher(options = {}) {
     worker = spawnWorker(root);
     const ok = await (options.waitForHealth || waitForHealth)(port);
     if (!ok) throw new Error("worker_health_failed");
-    if (!(await (options.waitForTrader || waitForTrader)())) throw new Error("trader_start_failed");
+    if (!(await (options.waitForTrader || waitForTrader)()))
+      throw new Error("trader_start_failed");
   }
 
   async function applyRelease(sha) {
@@ -206,7 +222,9 @@ export async function runLauncher(options = {}) {
       return true;
     } catch (err) {
       failedSha = sha;
-      process.stderr.write(`Update ${sha} failed (${err?.message || err}); rolling back.\n`);
+      process.stderr.write(
+        `Update ${sha} failed (${err?.message || err}); rolling back.\n`,
+      );
       await stopWorker();
       rollbackCurrent(previous);
       codeRoot = previous;
@@ -239,7 +257,7 @@ export async function runLauncher(options = {}) {
       if (!result.updateAvailable) {
         writeUpdateStatus({
           state: "idle",
-          message: "Running",
+          message: "Up to date",
           sha: result.currentSha,
         });
         return;
@@ -298,7 +316,10 @@ export async function runLauncher(options = {}) {
 
   // The page opens only while setup is unfinished, so a start at login stays quiet. The installer
   // guides setup in its own window, so the page stays closed then.
-  if (customerSetupMissing(process.env).length && !terminalSetupActive(process.env)) {
+  if (
+    customerSetupMissing(process.env).length &&
+    !terminalSetupActive(process.env)
+  ) {
     openCustomerUrl(`http://127.0.0.1:${port}`);
   }
   pollUpdates().catch((err) => {

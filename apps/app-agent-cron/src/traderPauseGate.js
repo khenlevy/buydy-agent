@@ -1,16 +1,22 @@
 // Single job: decide before each cycle whether the trader runs, and free the model while it waits.
 import logger from "@buydy/se-logger";
-import { agentTraderLogDir, markTraderStatus, readControl } from "@buydy/se-agent";
+import {
+  agentTraderLogDir,
+  markTraderStatus,
+  readControl,
+  writeTraderHeartbeat,
+} from "@buydy/se-agent";
 import { unloadOllamaModel } from "@buydy/se-ollama";
 
 const PAUSE_WATCH_MS = 2_000;
+const HEARTBEAT_MS = 10_000;
 
 /**
  * The menu's Pause and Start, for every way the trader runs (the owner's launchd trader and a
  * client install). `blockedStatus` names a reason the trader must wait (a client without a Buydy
  * token), or returns null.
  *
- * @param {{ dir?: string, env?: NodeJS.ProcessEnv, blockedStatus?: () => string|null, unloadModel?: Function }} [options]
+ * @param {{ dir?: string, env?: NodeJS.ProcessEnv, blockedStatus?: () => string|null|Promise<string|null>, unloadModel?: Function }} [options]
  */
 export function createTraderPauseGate(options = {}) {
   const dir = options.dir || agentTraderLogDir();
@@ -27,12 +33,14 @@ export function createTraderPauseGate(options = {}) {
     const result = await unloadModel({ env });
     logger.business("[agent-trader] idle, released the local model", {
       action: "traderModelUnloaded",
-      reason: result?.unloaded ? "idle_unload" : result?.reason || "ollama_unreachable",
+      reason: result?.unloaded
+        ? "idle_unload"
+        : result?.reason || "ollama_unreachable",
     });
   }
 
   async function beforeTick() {
-    const blocked = blockedStatus();
+    const blocked = await blockedStatus();
     if (blocked) {
       markTraderStatus(blocked, dir);
       await releaseModelWhileIdle();
@@ -47,6 +55,28 @@ export function createTraderPauseGate(options = {}) {
     modelResident = true;
     markTraderStatus("running", dir);
     return true;
+  }
+
+  /** Tell the menu and the page that this trader lives, and how its last cycle ended. */
+  function beat(lastCycle) {
+    try {
+      writeTraderHeartbeat({ lastCycle }, dir);
+    } catch (err) {
+      logger.warn("[agent-trader] heartbeat not written", {
+        action: "traderHeartbeatFailed",
+        reason: "heartbeat_write_failed",
+        error: err?.message || String(err),
+      });
+    }
+  }
+
+  /** A cycle the user or an update interrupted is not a failure. */
+  function onCycleEnd({ ok, error }) {
+    beat({
+      ok,
+      at: Date.now(),
+      ...(ok ? {} : { error: String(error || "").slice(0, 200) }),
+    });
   }
 
   /**
@@ -65,8 +95,14 @@ export function createTraderPauseGate(options = {}) {
       }
     }, PAUSE_WATCH_MS);
     timer.unref?.();
-    return () => clearInterval(timer);
+    beat();
+    const heartbeat = setInterval(beat, HEARTBEAT_MS, undefined);
+    heartbeat.unref?.();
+    return () => {
+      clearInterval(timer);
+      clearInterval(heartbeat);
+    };
   }
 
-  return { beforeTick, watch };
+  return { beforeTick, onCycleEnd, watch };
 }

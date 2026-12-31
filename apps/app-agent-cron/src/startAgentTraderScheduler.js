@@ -31,7 +31,8 @@ export function startAgentTraderScheduler(options = {}) {
   const env = options.env || process.env;
   const log = options.logger || logger;
   const securityPosture = verifyZeroInboundPosture(env);
-  const continuous = String(env.AGENT_RUN_MODE || "continuous").trim() !== "interval";
+  const continuous =
+    String(env.AGENT_RUN_MODE || "continuous").trim() !== "interval";
   const settleMs = 5_000;
   const baseIntervalMs = continuous
     ? settleMs
@@ -53,7 +54,10 @@ export function startAgentTraderScheduler(options = {}) {
           return () => {};
         },
       };
-  if (brokerMode.startsWith("ibkr") && typeof keepalive.onRecovered === "function") {
+  if (
+    brokerMode.startsWith("ibkr") &&
+    typeof keepalive.onRecovered === "function"
+  ) {
     keepalive.onRecovered(() => {
       log.business?.("[app-agent-cron] ibkr-session-restored", {
         autoLogin: false,
@@ -69,13 +73,24 @@ export function startAgentTraderScheduler(options = {}) {
       }
       cycleAbort = new AbortController();
       const signal = AbortSignal.any([abort.signal, cycleAbort.signal]);
-      const res = await runTraderCycle({
-        env,
-        signal,
-        ibkrKeepalive: keepalive,
-        onIbkrAuthenticated: () => keepalive.notifyAuthenticated(),
-      });
-      if (res?.ibkrReady === true && typeof keepalive.notifyAuthenticated === "function") {
+      let res;
+      try {
+        res = await runTraderCycle({
+          env,
+          signal,
+          ibkrKeepalive: keepalive,
+          onIbkrAuthenticated: () => keepalive.notifyAuthenticated(),
+        });
+      } catch (error) {
+        if (!signal.aborted)
+          options.onCycleEnd?.({ ok: false, error: error?.message });
+        throw error;
+      }
+      if (!signal.aborted) options.onCycleEnd?.({ ok: true });
+      if (
+        res?.ibkrReady === true &&
+        typeof keepalive.notifyAuthenticated === "function"
+      ) {
         keepalive.notifyAuthenticated();
       }
       return res;

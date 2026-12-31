@@ -1,9 +1,15 @@
-import net from "node:net";
 import {
   IBKR_DEFAULT_GATEWAY_URL,
   buildIbkrGatewayLoginUrl,
   ibkrLoopbackFetch,
 } from "@buydy/se-ibkr";
+import {
+  OLLAMA_DEFAULT_BASE_URL,
+  OLLAMA_DEFAULT_MODEL,
+  resolveOllamaConfig,
+} from "@buydy/se-ollama";
+import { checkBuydyToken } from "./buydyTokenCheck.js";
+import { joinUrl } from "./providers/agentApiHttp.js";
 
 async function probe(url, timeoutMs) {
   const ctrl = new AbortController();
@@ -19,39 +25,37 @@ async function probe(url, timeoutMs) {
   }
 }
 
-function portOpen(host, port, timeoutMs) {
-  return new Promise((resolve) => {
-    const socket = net.connect({ host, port }, () => {
-      socket.end();
-      resolve(true);
-    });
-    socket.setTimeout(timeoutMs, () => {
-      socket.destroy();
-      resolve(false);
-    });
-    socket.on("error", () => resolve(false));
-  });
-}
-
 function gatewayUrl(env) {
-  return String(env.IBKR_GATEWAY_URL || IBKR_DEFAULT_GATEWAY_URL).replace(/\/+$/, "");
+  return String(env.IBKR_GATEWAY_URL || IBKR_DEFAULT_GATEWAY_URL).replace(
+    /\/+$/,
+    "",
+  );
 }
 
 function gatewayTarget(env) {
   try {
     const url = new URL(gatewayUrl(env));
-    return { host: url.hostname, port: Number(url.port) || 5055, url: gatewayUrl(env) };
+    return {
+      host: url.hostname,
+      port: Number(url.port) || 5055,
+      url: gatewayUrl(env),
+    };
   } catch {
     // A malformed IBKR_GATEWAY_URL falls back to the loopback gateway the customer install uses.
     return { host: "127.0.0.1", port: 5055, url: IBKR_DEFAULT_GATEWAY_URL };
   }
 }
 
-async function readIbkrSession(url, timeoutMs) {
+/**
+ * One call answers both: any reply is a working gateway (an open port alone is not), and the reply
+ * says whether IBKR holds a signed-in session.
+ */
+async function readIbkrGateway(url, timeoutMs) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let res;
   try {
-    const res = await ibkrLoopbackFetch(`${url}/v1/api/tickle`, {
+    res = await ibkrLoopbackFetch(`${url}/v1/api/tickle`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: "{}",
@@ -59,28 +63,45 @@ async function readIbkrSession(url, timeoutMs) {
     });
     const body = await res.json();
     const auth = body?.iserver?.authStatus || {};
-    return (
-      res.status === 200 &&
-      auth.authenticated === true &&
-      auth.connected === true &&
-      auth.competing !== true
-    );
+    return {
+      answers: true,
+      loggedIn:
+        res.status === 200 &&
+        auth.authenticated === true &&
+        auth.connected === true &&
+        auth.competing !== true,
+    };
   } catch {
-    // Gateway up but unsigned-in, or a self-signed tickle that did not answer, is not logged in.
-    return false;
+    // No reply: the gateway is down. A reply that is not JSON: it is up and signed out.
+    return { answers: Boolean(res), loggedIn: false };
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** Shared customer health. Preflight and the local UI read this one result. */
-export async function readCustomerHealth(env = process.env, timeoutMs = 2000) {
-  const api = String(env.STOCKS_API_URL || "").replace(/\/+$/, "");
+/** The address and model the trader itself uses. */
+function ollamaTarget(env) {
+  try {
+    return resolveOllamaConfig(env);
+  } catch {
+    // A refused remote host: the trader cannot use it either, so only the local default is checked.
+    return { baseUrl: OLLAMA_DEFAULT_BASE_URL, model: OLLAMA_DEFAULT_MODEL };
+  }
+}
+
+/**
+ * Shared customer health. Preflight and the local UI read this one result. Every field is asked of
+ * the service itself, now: a saved setting or an open port is never reported as working.
+ */
+export async function readCustomerHealth(env = process.env, timeoutMs = 5000) {
+  const api = String(env.STOCKS_API_URL || "").trim();
   const gateway = gatewayTarget(env);
-  const [apiProbe, ollamaProbe, ibkrGateway] = await Promise.all([
-    api ? probe(api, timeoutMs) : Promise.resolve({ reachable: false, ok: false }),
-    probe("http://127.0.0.1:11434/api/tags", timeoutMs),
-    portOpen(gateway.host, gateway.port, timeoutMs),
+  const ollama = ollamaTarget(env);
+  const [apiProbe, ollamaProbe, ibkr, buydyToken] = await Promise.all([
+    api ? probe(joinUrl(api, "/api/v1/health"), timeoutMs) : { ok: false },
+    probe(`${ollama.baseUrl}/api/tags`, timeoutMs),
+    readIbkrGateway(gateway.url, timeoutMs),
+    checkBuydyToken(env, timeoutMs),
   ]);
   let ollamaModel = false;
   if (ollamaProbe.ok && ollamaProbe.body) {
@@ -88,21 +109,21 @@ export async function readCustomerHealth(env = process.env, timeoutMs = 2000) {
       const payload = await ollamaProbe.body.json();
       const models = Array.isArray(payload?.models) ? payload.models : [];
       ollamaModel = models.some((row) =>
-        String(row?.name || row?.model || "").startsWith("qwen3.5:9b")
+        String(row?.name || row?.model || "").startsWith(ollama.model),
       );
     } catch {
       // Tags that are not JSON mean the model list is unknown, so the model stays absent.
       ollamaModel = false;
     }
   }
-  const ibkrLoggedIn = ibkrGateway ? await readIbkrSession(gateway.url, timeoutMs) : false;
   return {
-    hostedApi: apiProbe.reachable === true,
+    hostedApi: apiProbe.ok === true,
+    buydyToken,
     ollama: ollamaProbe.ok === true,
     ollamaModel,
-    ibkrGateway,
-    ibkrLoggedIn,
+    ibkrGateway: ibkr.answers,
+    ibkrLoggedIn: ibkr.loggedIn,
     ibkrLoginUrl: buildIbkrGatewayLoginUrl(gateway.url),
-    model: "qwen3.5:9b",
+    model: ollama.model,
   };
 }

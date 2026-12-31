@@ -1,4 +1,7 @@
-export { BUYDY_AGENT_SYSTEM_PROMPT, TRADER_GATE_PROMPT } from "./systemPrompt.js";
+export {
+  BUYDY_AGENT_SYSTEM_PROMPT,
+  TRADER_GATE_PROMPT,
+} from "./systemPrompt.js";
 export { runAgentLoop } from "./runAgentLoop.js";
 export {
   LOCAL_OWNER_USER_ID,
@@ -12,8 +15,15 @@ export {
   normalizeLlmProviderId,
   buildSingleLlmDriver,
 } from "./llm/llmProviderRegistry.js";
-export { isAgentLlmConfigured, resolveAgentLlmClient } from "./llm/resolveAgentLlmClient.js";
-export { isChicagoNight, nightQuotas, scaleAtNight } from "./llm/nightCapacity.js";
+export {
+  isAgentLlmConfigured,
+  resolveAgentLlmClient,
+} from "./llm/resolveAgentLlmClient.js";
+export {
+  isChicagoNight,
+  nightQuotas,
+  scaleAtNight,
+} from "./llm/nightCapacity.js";
 export {
   createReadTools,
   createBrokerTools,
@@ -36,7 +46,10 @@ export {
 } from "./execution/riskGate.js";
 export { evaluateBookCheck, positionIdentity } from "./decisions/bookCheck.js";
 export { evaluateFilingWindow } from "./decisions/filingWindow.js";
-export { evaluateLiquidity, passesSeatLiquidityGate } from "./decisions/liquidity.js";
+export {
+  evaluateLiquidity,
+  passesSeatLiquidityGate,
+} from "./decisions/liquidity.js";
 export { buildEntrySnapshot } from "./decisions/strategy/entrySnapshot.js";
 export {
   benchmarkWindowReturn,
@@ -186,6 +199,17 @@ export {
 } from "./sessions/exchangeSessions.js";
 export { attachPostSnapshotDisclosures } from "./disclosures/disclosureAccess.js";
 export { readCustomerHealth } from "./customerHealth.js";
+export {
+  BUYDY_TOKEN,
+  buydyLoginNeeded,
+  checkBuydyToken,
+  createBuydyTokenCheck,
+} from "./buydyTokenCheck.js";
+export {
+  HEARTBEAT_STALE_MS,
+  readTraderHeartbeat,
+  writeTraderHeartbeat,
+} from "./traderHeartbeat.js";
 export { drainTrader } from "./drainTrader.js";
 export {
   ERROR_STATUS,
@@ -297,7 +321,10 @@ export {
   readAcceptedAutohealTopics,
   settleCatalogNeed,
 } from "./research/catalogNeed.js";
-export { assembleTraderUserMessage, TRADER_PLAYBOOK_PREFIX } from "./research/traderUserMessage.js";
+export {
+  assembleTraderUserMessage,
+  TRADER_PLAYBOOK_PREFIX,
+} from "./research/traderUserMessage.js";
 export { formatResearchPass } from "./research/formatResearchPass.js";
 export { createMongoResearchStore } from "./research/researchStore.js";
 export {
@@ -353,7 +380,10 @@ export {
   createLocalFilePaperBrokerAdapter,
   resolveBrokerAdapter,
 } from "./execution/resolveBrokerAdapter.js";
-export { pickCanonicalListing, repairIbkrHeldSymbols } from "./execution/repairIbkrHeldSymbols.js";
+export {
+  pickCanonicalListing,
+  repairIbkrHeldSymbols,
+} from "./execution/repairIbkrHeldSymbols.js";
 
 export {
   REAL_MONEY_BROKER_MODES,
@@ -382,7 +412,10 @@ export {
   symbolExchange,
   venueCooldownExchanges,
 } from "./decisions/venueCooldown.js";
-export { closeInstrumentMiss, recordInstrumentMiss } from "./decisions/instrumentMisses.js";
+export {
+  closeInstrumentMiss,
+  recordInstrumentMiss,
+} from "./decisions/instrumentMisses.js";
 export {
   CONTRACT_COOLDOWN_MS,
   activeContractCooldown,
@@ -406,7 +439,10 @@ export {
   writeJsonAtomic,
 } from "./store/localJsonStore.js";
 export { saleCooldownStateUnreadable } from "./decisions/postSaleCooldown.js";
-export { getAgentStateDb, getAgentStateDbIfConnected } from "./store/agentStateDb.js";
+export {
+  getAgentStateDb,
+  getAgentStateDbIfConnected,
+} from "./store/agentStateDb.js";
 export {
   agentStateBackend,
   httpAgentState,
@@ -415,7 +451,10 @@ export {
   reconnectAgentDataPath,
 } from "./store/agentStateBackend.js";
 export { installHttpAgentState } from "./store/installHttpAgentState.js";
-export { createApiStateClient, STATE_PATH } from "./providers/createApiStateClient.js";
+export {
+  createApiStateClient,
+  STATE_PATH,
+} from "./providers/createApiStateClient.js";
 export {
   AGENT_OPPORTUNITY_INDEX,
   MARKET_READ_MAX_EXCHANGES,

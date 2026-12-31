@@ -10,7 +10,11 @@ import {
   pauseAgent,
   needsStart,
   readControl,
+  BUYDY_TOKEN,
+  buydyLoginNeeded,
+  checkBuydyToken,
   readCustomerHealth,
+  readTraderHeartbeat,
   resumeAgent,
 } from "@buydy/se-agent";
 import {
@@ -39,12 +43,18 @@ import {
 } from "./agentConnect.js";
 
 function json(res, status, body) {
-  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
+  res.writeHead(status, {
+    "content-type": "application/json",
+    "cache-control": "no-store",
+  });
   res.end(JSON.stringify(body));
 }
 
 function html(res, body) {
-  res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+  res.writeHead(200, {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
+  });
   res.end(body);
 }
 
@@ -63,13 +73,15 @@ async function readJsonBody(req) {
 }
 
 /** The agent menu with the address each link item opens. The tray and the page share it. */
-async function menuState({ env, port, read, health, buydyConnected }) {
+async function menuState({ env, port, read, health, buydyConnected, logDir }) {
   const control = read();
   const snapshot = await health(env);
   const update = readUpdateStatus(env);
   const hrefs = {
     [AGENT_MENU_ITEM.agentUi]: `http://127.0.0.1:${port}/`,
-    [AGENT_MENU_ITEM.buydyUi]: String(env.STOCKS_WEB_URL || "https://app.buydy.co"),
+    [AGENT_MENU_ITEM.buydyUi]: String(
+      env.STOCKS_WEB_URL || "https://app.buydy.co",
+    ),
     [AGENT_MENU_ITEM.buydyLogin]: `http://127.0.0.1:${port}/connect`,
     [AGENT_MENU_ITEM.brokerLogin]:
       snapshot.ibkrLoginUrl || buildIbkrGatewayLoginUrl(env.IBKR_GATEWAY_URL),
@@ -78,7 +90,13 @@ async function menuState({ env, port, read, health, buydyConnected }) {
     control,
     profileName: resolveAgentProfile(env).name,
     updateState: update?.state,
-    buydyConnected: buydyConnected(),
+    // The owner page has no token of its own to ask with; it reports the saved one.
+    buydyToken: buydyConnected
+      ? buydyConnected()
+        ? BUYDY_TOKEN.valid
+        : BUYDY_TOKEN.missing
+      : snapshot.buydyToken,
+    heartbeat: readTraderHeartbeat(logDir),
     brokerLoggedIn: snapshot.ibkrLoggedIn === true,
     // The launcher marks its worker; only an installed client offers Uninstall.
     uninstallable: env.BUYDY_AGENT_WORKER === "1",
@@ -90,7 +108,10 @@ async function menuState({ env, port, read, health, buydyConnected }) {
 function runningReleaseSha(env) {
   try {
     return fs
-      .readFileSync(path.join(String(env.BUYDY_AGENT_CODE || ""), ".buydy-source-sha"), "utf8")
+      .readFileSync(
+        path.join(String(env.BUYDY_AGENT_CODE || ""), ".buydy-source-sha"),
+        "utf8",
+      )
       .trim();
   } catch {
     // A checkout of the monorepo has no published sha.
@@ -134,13 +155,10 @@ export function createAgentServer(options = {}) {
   const readMachine = options.readMachineStatus || readMachineStatus;
   const logDir = options.logDir || agentTraderLogDir();
   const connectState = options.agentConnectState || newAgentConnectState();
-  // A client connects with its agent token; the owner's trader uses the service token.
-  const buydyConnected =
-    options.buydyConnected ||
-    (() =>
-      Boolean(
-        String(env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || "").trim()
-      ));
+  const { buydyConnected } = options;
+  // A saved token that Buydy refuses needs a new sign-in as much as a missing one.
+  const loginNeeded = async () =>
+    buydyLoginNeeded(await (options.checkToken || checkBuydyToken)(env));
   return http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     const origin = req.headers.origin;
@@ -155,7 +173,10 @@ export function createAgentServer(options = {}) {
           json(res, 404, { error: "trace_not_ready" });
           return;
         }
-        res.setHeader("Access-Control-Allow-Origin", !origin || origin === "null" ? "*" : origin);
+        res.setHeader(
+          "Access-Control-Allow-Origin",
+          !origin || origin === "null" ? "*" : origin,
+        );
         sendFile(res, file, "application/json");
         return;
       }
@@ -167,13 +188,16 @@ export function createAgentServer(options = {}) {
           read,
           health,
           buydyConnected,
+          logDir,
         });
         json(res, 200, { items: state.items });
         return;
       }
       if (!controls && url.pathname === "/connect" && req.method === "GET") {
         // The owner's trader has its service token in the env file, so there is nothing to connect.
-        res.writeHead(302, { location: String(env.STOCKS_WEB_URL || "https://app.buydy.co") });
+        res.writeHead(302, {
+          location: String(env.STOCKS_WEB_URL || "https://app.buydy.co"),
+        });
         res.end();
         return;
       }
@@ -184,7 +208,14 @@ export function createAgentServer(options = {}) {
       }
       if (url.pathname === "/controls" && req.method === "GET") {
         const [state, machine] = await Promise.all([
-          menuState({ env, port: req.socket.localPort, read, health, buydyConnected }),
+          menuState({
+            env,
+            port: req.socket.localPort,
+            read,
+            health,
+            buydyConnected,
+            logDir,
+          }),
           readMachine({ env }),
         ]);
         html(
@@ -198,7 +229,7 @@ export function createAgentServer(options = {}) {
             settings: maskedSettings(env),
             machine,
             release: runningReleaseSha(env),
-          })
+          }),
         );
         return;
       }
@@ -210,7 +241,7 @@ export function createAgentServer(options = {}) {
       }
       if (url.pathname === "/api/agent-connect" && req.method === "GET") {
         const port = req.socket.localPort;
-        const needed = !String(env.STOCKS_AGENT_ACCESS_TOKEN || "").trim();
+        const needed = await loginNeeded();
         json(res, 200, {
           needed,
           url: needed
@@ -227,9 +258,9 @@ export function createAgentServer(options = {}) {
         return;
       }
       if (url.pathname === "/connect" && req.method === "GET") {
-        // Registration or sign-in that hands the agent token back to this page. With a token
-        // already saved, it opens Buydy.
-        const needed = !String(env.STOCKS_AGENT_ACCESS_TOKEN || "").trim();
+        // Registration or sign-in that hands the agent token back to this page. With a working
+        // token already saved, it opens Buydy.
+        const needed = await loginNeeded();
         const target = needed
           ? buydyRegisterUrl(env.STOCKS_WEB_URL, {
               callback: agentConnectCallback(req.socket.localPort),
@@ -296,7 +327,10 @@ export function createAgentServer(options = {}) {
         json(res, 200, await health(env));
         return;
       }
-      if (url.pathname === "/api/settings/ibkr-account" && req.method === "POST") {
+      if (
+        url.pathname === "/api/settings/ibkr-account" &&
+        req.method === "POST"
+      ) {
         const body = await readJsonBody(req);
         try {
           saveCustomerIbkrAccount(body.account, env);

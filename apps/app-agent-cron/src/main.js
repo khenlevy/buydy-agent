@@ -40,12 +40,18 @@ try {
 const gate = createTraderPauseGate();
 if (readControl().paused) {
   // A pause outlives a restart on purpose. Say so, so a quiet trader is never a mystery.
-  logger.business("[app-agent-cron] started paused from the menu bar; Start resumes it", {
-    action: "traderStartedPaused",
-    reason: "menu_paused",
-  });
+  logger.business(
+    "[app-agent-cron] started paused from the menu bar; Start resumes it",
+    {
+      action: "traderStartedPaused",
+      reason: "menu_paused",
+    },
+  );
 }
-const scheduler = startAgentTraderScheduler({ beforeTick: gate.beforeTick });
+const scheduler = startAgentTraderScheduler({
+  beforeTick: gate.beforeTick,
+  onCycleEnd: gate.onCycleEnd,
+});
 const stopPauseWatch = gate.watch(scheduler);
 // The portfolio page refreshes on its own, so it fills in while trading waits or is paused.
 const portfolioLoop = startPortfolioRefreshLoop();

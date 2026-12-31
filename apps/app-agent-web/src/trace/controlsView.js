@@ -1,6 +1,6 @@
 import { renderStatusPill } from "@buydy/cl-status-pill";
 import { renderDataTable } from "@buydy/cl-table/render";
-import { AGENT_MENU_ITEM } from "@buydy/se-agent";
+import { AGENT_MENU_ITEM, BUYDY_TOKEN } from "@buydy/se-agent";
 
 function esc(value) {
   return String(value ?? "")
@@ -55,7 +55,11 @@ const DOT_TONE = Object.freeze({ green: "good", orange: "wait", red: "bad" });
 
 function menuButton(item, startable) {
   if (item.dot && !item.enabled) {
-    return renderStatusPill({ tone: DOT_TONE[item.dot], label: item.label, detail: item.tooltip });
+    return renderStatusPill({
+      tone: DOT_TONE[item.dot],
+      label: item.label,
+      detail: item.tooltip,
+    });
   }
   if (item.id === AGENT_MENU_ITEM.startPause) {
     return `<button type="button" class="ctl-btn" data-action="${startable ? "resume" : "pause"}" title="${esc(item.tooltip)}">${esc(item.label)}</button>`;
@@ -95,6 +99,29 @@ function pill(ok, label, wait = false) {
   return renderStatusPill({ tone: ok ? "good" : wait ? "wait" : "bad", label });
 }
 
+const TOKEN_PILL = Object.freeze({
+  [BUYDY_TOKEN.valid]: {
+    tone: "good",
+    detail: "Buydy accepted the token just now.",
+  },
+  [BUYDY_TOKEN.unknown]: {
+    tone: "wait",
+    detail: "Buydy did not answer, so it was not checked.",
+  },
+  [BUYDY_TOKEN.refused]: {
+    tone: "bad",
+    detail: "Buydy refused it. Choose Buydy Login.",
+  },
+  [BUYDY_TOKEN.expired]: {
+    tone: "bad",
+    detail: "Your Buydy agent access has ended.",
+  },
+  [BUYDY_TOKEN.missing]: {
+    tone: "bad",
+    detail: "No token is saved. Choose Buydy Login.",
+  },
+});
+
 /**
  * First-run steps, shown above everything until done: the IBKR live account, then Buydy sign-in.
  * Empty once both are set.
@@ -112,7 +139,7 @@ export function renderSetup({ menu, settings }) {
   }
   if (buydy?.enabled && buydy.href) {
     steps.push(
-      `<div class="st-row">${account ? "1" : "2"}. <a class="ctl-btn" href="${esc(buydy.href)}" target="_blank" rel="noreferrer">Sign in to Buydy</a></div>`
+      `<div class="st-row">${account ? "1" : "2"}. <a class="ctl-btn" href="${esc(buydy.href)}" target="_blank" rel="noreferrer">Sign in to Buydy</a></div>`,
     );
   }
   if (!steps.length) return "";
@@ -150,7 +177,10 @@ export function renderControls({
   const cpuOf = (pct) => (Number(pct) || 0) / (sys.cpus || 1);
   const model = (machine?.models || [])[0];
   const loadPct = sys.cpus ? ((sys.load1 || 0) / sys.cpus) * 100 : 0;
-  const rows = Object.entries(settings || {}).map(([key, value]) => ({ key, value }));
+  const rows = Object.entries(settings || {}).map(([key, value]) => ({
+    key,
+    value,
+  }));
   return `${renderSetup({ menu, settings })}<div class="st-card">
     <h2>Agent</h2>
     <div class="st-row">
@@ -167,7 +197,7 @@ export function renderControls({
     <h2>Connections</h2>
     <div class="st-row">
       ${pill(health.hostedApi, "Buydy API")}
-      ${pill(Boolean(String(settings?.STOCKS_AGENT_ACCESS_TOKEN || "")), "Buydy token", true)}
+      ${renderStatusPill({ label: "Buydy token", ...(TOKEN_PILL[health.buydyToken] || TOKEN_PILL.unknown) })}
       ${pill(health.ollama, "Ollama")}
       ${pill(health.ollama && health.ollamaModel, `Model ${health.model || ""}`.trim())}
       ${pill(health.ibkrGateway, "Broker gateway")}

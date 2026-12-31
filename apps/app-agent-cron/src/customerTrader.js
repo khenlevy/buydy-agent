@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 import logger from "@buydy/se-logger";
-import { WAITING_FOR_BUYDY_STATUS, installHttpAgentState } from "@buydy/se-agent";
+import {
+  WAITING_FOR_BUYDY_STATUS,
+  buydyLoginNeeded,
+  checkBuydyToken,
+  installHttpAgentState,
+} from "@buydy/se-agent";
 import { agentApiHeaders } from "./security/agentApiHeaders.js";
 import { agentHome, resolveAgentDeployMode } from "@buydy/se-agent-profile";
 import {
@@ -24,16 +29,19 @@ installHttpAgentState({
 });
 
 const gate = createTraderPauseGate({
-  blockedStatus() {
+  async blockedStatus() {
     reloadCustomerAgentToken(process.env);
-    // Every market read needs the Buydy agent token. Without one a cycle would only burn the
-    // local model, so the trader waits until Buydy Login saves it.
-    return String(process.env.STOCKS_AGENT_ACCESS_TOKEN || "").trim()
-      ? null
-      : WAITING_FOR_BUYDY_STATUS;
+    // Every market read needs a Buydy agent token that Buydy accepts. Without one a cycle would
+    // only fail, so the trader waits until Buydy Login saves a new one.
+    return buydyLoginNeeded(await checkBuydyToken(process.env))
+      ? WAITING_FOR_BUYDY_STATUS
+      : null;
   },
 });
-const scheduler = startAgentTraderScheduler({ beforeTick: gate.beforeTick });
+const scheduler = startAgentTraderScheduler({
+  beforeTick: gate.beforeTick,
+  onCycleEnd: gate.onCycleEnd,
+});
 const stopPauseWatch = gate.watch(scheduler);
 // The portfolio page refreshes on its own, so it fills in while trading waits or is paused.
 const portfolioLoop = startPortfolioRefreshLoop();
