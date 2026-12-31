@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  fullSectorSymbols,
-  nextFreshSymbol,
-} from "../../src/research/controller/screenCursor.js";
+import { fullSectorSymbols, nextFreshSymbol } from "../../src/research/controller/screenCursor.js";
+import { evaluateConcentration } from "../../src/decisions/concentration.js";
 import { evidenceFromScreen } from "../../src/research/case/evidence/screenEvidence.js";
 import { symbolsBySector } from "../../src/tools/stockScreen/triageRows.js";
 import { nextFreshWalkFallback } from "../../src/agentLoop/runIteration.js";
@@ -51,14 +49,8 @@ test("a full sector is skipped on the walk and among unfinished seats", async ()
     }),
   };
   const provisional = ["600104.SHG", "600028.SHG"];
-  assert.equal(
-    await nextFreshSymbol(withRows, { provisional, now: NOW }),
-    "600104.SHG",
-  );
-  assert.equal(
-    await nextFreshSymbol(withRows, { provisional, book, now: NOW }),
-    "600028.SHG",
-  );
+  assert.equal(await nextFreshSymbol(withRows, { provisional, now: NOW }), "600104.SHG");
+  assert.equal(await nextFreshSymbol(withRows, { provisional, book, now: NOW }), "600028.SHG");
 });
 
 test("a lead that only the market walk lists is skipped when its sector is full", async () => {
@@ -139,4 +131,14 @@ test("a whole-market screen keeps every stock's sector", () => {
     sector: "Energy",
   }));
   assert.equal(symbolsBySector(companies).Energy.length, 6574);
+});
+
+test("an unclassified listing is not researched, and the buy check refuses it", () => {
+  // 2026-12-31: RHM.HA (Rheinmetall) was researched as "Other" with Industrials already full.
+  const rows = [{ symbol: "RHM.HA", sector: "Other" }, ...triageRows];
+  assert.deepEqual([...fullSectorSymbols(rows, {})], ["RHM.HA"]);
+  const check = (candidateSector) =>
+    evaluateConcentration({ accountEquityUsd: 8000, notionalUsd: 400, candidateSector });
+  assert.ok(check("Other").reasons.includes("sector_unknown"));
+  assert.deepEqual(check("Technology").reasons, []);
 });

@@ -1,3 +1,4 @@
+import { knownSector } from "../../decisions/concentration.js";
 import { sectorIsCapped } from "@buydy/se-agent-gateway";
 import { screenWalkSymbols } from "../case/walk/screenWalk.js";
 import { symbolIsOpen } from "../case/symbols.js";
@@ -93,8 +94,8 @@ export function screenSectorRows(screen) {
 }
 
 /**
- * Stocks whose sector is already at the book's cap: the buy check would refuse them. A row
- * without a sector is kept, and so is every name when the held sectors are unknown.
+ * Stocks the buy check would refuse for their sector: it is already at the book's cap, or the
+ * listing is unclassified. A row that names no sector is kept, and so is every name when the held sectors are unknown.
  *
  * @param {Array<{ symbol?: string, sector?: string|null }>} rows screen triage rows or index docs
  * @param {{ sectorHoldings?: object[], equityUsd?: number|null }} [book]
@@ -102,11 +103,15 @@ export function screenSectorRows(screen) {
  */
 export function fullSectorSymbols(rows, book = {}) {
   const out = new Set();
-  if (!book?.sectorHoldings?.length) return out;
   const capped = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
     const sector = String(row?.sector || "").trim();
     if (!sector || !row.symbol || row.type === "etf") continue;
+    if (!knownSector(sector)) {
+      out.add(String(row.symbol).toUpperCase());
+      continue;
+    }
+    if (!book?.sectorHoldings?.length) continue;
     if (!capped.has(sector)) {
       capped.set(sector, sectorIsCapped(book.sectorHoldings, sector, book.equityUsd));
     }

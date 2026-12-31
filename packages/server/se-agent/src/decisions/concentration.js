@@ -13,6 +13,21 @@ const THEME_RULES = Object.freeze([
 ]);
 
 /**
+ * EODHD labels a listing it has not classified "Other", mostly second listings of a company whose
+ * main one has a sector (RHM.HA is Other, RHM.XETRA Industrials). That is no known sector.
+ */
+const UNCLASSIFIED_SECTOR = "Other";
+
+/**
+ * @param {unknown} value
+ * @returns {string} the sector, or "" when it is not known
+ */
+export function knownSector(value) {
+  const sector = String(value || "").trim();
+  return sector === UNCLASSIFIED_SECTOR ? "" : sector;
+}
+
+/**
  * @param {unknown} value
  * @returns {string}
  */
@@ -55,7 +70,7 @@ function weightPct(usd, equity) {
 export function evaluateConcentration(input = {}) {
   const equity = Number(input.accountEquityUsd);
   const notional = Number(input.notionalUsd) || 0;
-  const candidateSector = input.candidateSector ? String(input.candidateSector).trim() : "";
+  const candidateSector = knownSector(input.candidateSector);
   const candidateCountry = input.candidateCountry ? String(input.candidateCountry).trim() : "";
   const maxSector = Number(input.maxSectorWeightPct) || ENTRY_DEFAULTS.maxSectorWeightPct;
   const maxCountry = Number(input.maxCountryWeightPct) || ENTRY_DEFAULTS.maxCountryWeightPct;
