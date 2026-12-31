@@ -150,7 +150,13 @@ test("health answers 200 on loopback and a public bind is refused", async () => 
 test("the owner trace server serves the same page without client controls", async () => {
   const logDir = fs.mkdtempSync(path.join(os.tmpdir(), "buydy-owner-ui-"));
   fs.writeFileSync(path.join(logDir, "trace.html"), "<main data-controls hidden></main>");
-  const server = await listenAgentServer({ port: 0, controls: false, logDir, env: { AGENT_PROFILE: "live" }, buydyConnected: () => true });
+  const server = await listenAgentServer({
+    port: 0,
+    controls: false,
+    logDir,
+    env: { AGENT_PROFILE: "live" },
+    buydyConnected: () => true,
+  });
   const port = server.address().port;
   try {
     assert.equal((await fetch(`http://127.0.0.1:${port}/`)).status, 200);

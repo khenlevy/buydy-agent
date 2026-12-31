@@ -156,7 +156,13 @@ export function createAgentServer(options = {}) {
       }
       // The menu-bar icon reads the menu in every mode: the owner's trader shows it too.
       if (url.pathname === "/api/menu" && req.method === "GET") {
-        const state = await menuState({ env, port: req.socket.localPort, read, health, buydyConnected });
+        const state = await menuState({
+          env,
+          port: req.socket.localPort,
+          read,
+          health,
+          buydyConnected,
+        });
         json(res, 200, { items: state.items });
         return;
       }

@@ -63,16 +63,34 @@ test("coherent live and paper envs pass", () => {
 });
 
 test("live profile refuses a paper account, paper profile refuses a live account", () => {
-  refusal(() => assertAgentProfile({ ...LIVE_ENV, IBKR_ACCOUNT_ID: "DU1" }), "live_profile_paper_account");
-  refusal(() => assertAgentProfile({ ...PAPER_ENV, IBKR_ACCOUNT_ID: "U1" }), "paper_profile_live_account");
+  refusal(
+    () => assertAgentProfile({ ...LIVE_ENV, IBKR_ACCOUNT_ID: "DU1" }),
+    "live_profile_paper_account"
+  );
+  refusal(
+    () => assertAgentProfile({ ...PAPER_ENV, IBKR_ACCOUNT_ID: "U1" }),
+    "paper_profile_live_account"
+  );
   refusal(() => assertAgentProfile({ ...LIVE_ENV, IBKR_ACCOUNT_ID: "" }), "ibkr_account_missing");
 });
 
 test("a dev profile cannot be started with a live broker mode or trading mode", () => {
-  refusal(() => assertAgentProfile({ ...PAPER_ENV, AGENT_BROKER_MODE: "ibkr-live" }), "broker_mode_mismatch");
-  refusal(() => assertAgentProfile({ ...PAPER_ENV, IBKR_TRADING_MODE: "live" }), "ibkr_trading_mode_mismatch");
-  refusal(() => assertAgentProfile({ ...LIVE_ENV, AGENT_ENV_PROFILE: "dev" }), "env_profile_mismatch");
-  refusal(() => assertAgentProfile({ AGENT_PROFILE: "sim", AGENT_BROKER_MODE: "ibkr-paper" }), "broker_mode_mismatch");
+  refusal(
+    () => assertAgentProfile({ ...PAPER_ENV, AGENT_BROKER_MODE: "ibkr-live" }),
+    "broker_mode_mismatch"
+  );
+  refusal(
+    () => assertAgentProfile({ ...PAPER_ENV, IBKR_TRADING_MODE: "live" }),
+    "ibkr_trading_mode_mismatch"
+  );
+  refusal(
+    () => assertAgentProfile({ ...LIVE_ENV, AGENT_ENV_PROFILE: "dev" }),
+    "env_profile_mismatch"
+  );
+  refusal(
+    () => assertAgentProfile({ AGENT_PROFILE: "sim", AGENT_BROKER_MODE: "ibkr-paper" }),
+    "broker_mode_mismatch"
+  );
 });
 
 test("all conflicts are reported, not only the first", () => {
@@ -91,9 +109,15 @@ test("runtime env points every derived key at the profile's own storage and scop
   const env = agentProfileRuntimeEnv(AGENT_PROFILES.paper, "/repo");
   assert.equal(env.AGENT_AUDIT_LOG_DIR, path.join("/repo", "logs", "agent-trader", "paper"));
   assert.equal(env.IBKR_SELF_HEAL_LOG_DIR, env.AGENT_AUDIT_LOG_DIR);
-  assert.equal(env.AGENT_PAPER_LEDGER_FILE, path.join(env.AGENT_AUDIT_LOG_DIR, "paper-ledger.json"));
+  assert.equal(
+    env.AGENT_PAPER_LEDGER_FILE,
+    path.join(env.AGENT_AUDIT_LOG_DIR, "paper-ledger.json")
+  );
   assert.equal(env.AGENT_ENV_PROFILE, "dev");
-  assert.equal(agentProfileRuntimeEnv(AGENT_PROFILES.live, "/repo").AGENT_ENV_PROFILE, "production");
+  assert.equal(
+    agentProfileRuntimeEnv(AGENT_PROFILES.live, "/repo").AGENT_ENV_PROFILE,
+    "production"
+  );
 });
 
 function tmpRepo() {
@@ -101,7 +125,10 @@ function tmpRepo() {
   const legacy = path.join(repo, "logs", "agent-trader");
   fs.mkdirSync(legacy, { recursive: true });
   const write = (name, value) =>
-    fs.writeFileSync(path.join(legacy, name), typeof value === "string" ? value : JSON.stringify(value));
+    fs.writeFileSync(
+      path.join(legacy, name),
+      typeof value === "string" ? value : JSON.stringify(value)
+    );
   return { repo, legacy, write };
 }
 
@@ -127,7 +154,10 @@ test("split copies the live account's state and leaves paper-era rows behind", (
     { at: "2026-12-10T07:00:00.000Z", symbol: "Y", accountId: "DU7654321" },
   ]);
   write("sale-cooldowns.json", {
-    entries: { "2343.HK": { soldAt: "2026-12-08T03:00:13.468Z" }, "ALD.AU": { soldAt: "2026-12-10T06:00:00.000Z" } },
+    entries: {
+      "2343.HK": { soldAt: "2026-12-08T03:00:13.468Z" },
+      "ALD.AU": { soldAt: "2026-12-10T06:00:00.000Z" },
+    },
   });
   write("paper-ledger.json", [{ buydySymbol: "ALK.AU" }]);
   write("ollama.stdout.log", "x");
@@ -135,7 +165,12 @@ test("split copies the live account's state and leaves paper-era rows behind", (
   write("agent-trader-2026-12-10.log", "new");
   write("picks.json", { picks: [] });
 
-  const plan = planAgentStorageSplit({ profile: AGENT_PROFILES.live, repoRoot: repo, accountId: "U1234567", since });
+  const plan = planAgentStorageSplit({
+    profile: AGENT_PROFILES.live,
+    repoRoot: repo,
+    accountId: "U1234567",
+    since,
+  });
   const by = Object.fromEntries(plan.items.map((i) => [i.name, i]));
   assert.equal(by["paper-ledger.json"].action, "skip");
   assert.equal(by["ollama.stdout.log"].action, "skip");
@@ -173,7 +208,13 @@ test("readers open live once split, the legacy root before, and a named profile'
 test("split needs a cutover time", () => {
   const { repo } = tmpRepo();
   refusal(
-    () => planAgentStorageSplit({ profile: AGENT_PROFILES.live, repoRoot: repo, accountId: "U1", since: "" }),
+    () =>
+      planAgentStorageSplit({
+        profile: AGENT_PROFILES.live,
+        repoRoot: repo,
+        accountId: "U1",
+        since: "",
+      }),
     "split_since_required"
   );
 });
@@ -183,7 +224,10 @@ test("agent home is the repo from source and BUYDY_AGENT_HOME when set", async (
   assert.equal(runningFromSource(), true);
   assert.ok(fs.existsSync(path.join(agentHome({}), "packages", "server", "se-agent-profile")));
   assert.equal(agentHome({ BUYDY_AGENT_HOME: "/opt/agent" }), "/opt/agent");
-  assert.equal(agentEnvFilePath(".env.production", { BUYDY_AGENT_HOME: "/opt/agent" }), "/opt/agent/.env.production");
+  assert.equal(
+    agentEnvFilePath(".env.production", { BUYDY_AGENT_HOME: "/opt/agent" }),
+    "/opt/agent/.env.production"
+  );
 });
 
 test("trading settings keep today's values for every profile", async () => {

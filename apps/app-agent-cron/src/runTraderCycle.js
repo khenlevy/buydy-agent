@@ -39,6 +39,7 @@ import {
   liveShockRow,
   policyRow,
 } from "./cycle/cycleAuditRows.js";
+import { restoreDataPath } from "./cycle/dataPathCheck.js";
 import { bookSource } from "./accountSource.js";
 import { buildTraderUserMessage } from "./cycle/cyclePrompt.js";
 import { createCycleState, memoryBlocksBuys } from "./cycle/cycleState.js";
@@ -143,6 +144,7 @@ function delayAfterPass(result, state) {
 async function setupCycle(options, env) {
   const securityPosture = verifyZeroInboundPosture(env);
   const sshTunnel = ensureCycleTransport(options, env);
+  if (sshTunnel?.enabled) await restoreDataPath(env);
   await ensureLocalModel(options, env, securityPosture);
   const dataProvider = createCycleDataProvider(options, env, sshTunnel);
   // Shadow writers inside the research store read the market through this provider too.
