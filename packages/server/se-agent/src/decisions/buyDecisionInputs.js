@@ -28,6 +28,8 @@ function text(value) {
 /**
  * The only facts the buy rule reads for identity and liquidity.
  * ISIN is `company.isin` (fundamentals.General.ISIN), else `listing.isin` (exchange_symbols.Isin).
+ * EODHD sends no ISIN for most US stocks since December 2026; `identity` (name, FIGI, LEI, CIK)
+ * is what the broker then checks the contract against.
  * Dollar cap is the stored USD cap, otherwise the local cap times a real rate.
  * A rate of 1 on a foreign listing leaves `marketCapUsd` null.
  *
@@ -62,6 +64,12 @@ export function resolveBuyDecisionInputs(company) {
   return {
     isin,
     isinSource,
+    identity: {
+      name: text(profile.name) || text(company?.listing?.name),
+      figi: text(company?.corporate?.openFigi),
+      lei: text(company?.corporate?.lei),
+      cik: text(company?.corporate?.cik),
+    },
     marketCapUsd: listedCap != null ? listedCap : converted,
     marketCapSource:
       listedCap != null
@@ -78,6 +86,11 @@ export function resolveBuyDecisionInputs(company) {
   };
 }
 
+/** An ISIN, or a FIGI with a name: enough for the broker to confirm which company this is. */
+export function hasShareIdentity(inputs) {
+  return Boolean(inputs?.isin || (inputs?.identity?.figi && inputs.identity.name));
+}
+
 /**
  * Gaps visible on the decision inputs before an order is sized.
  * Liquidity is unknown when dollar volume is missing, whatever the company's size.
@@ -87,7 +100,7 @@ export function resolveBuyDecisionInputs(company) {
  */
 export function buyInputGaps(inputs) {
   const gaps = [];
-  if (!inputs?.isin) gaps.push("isin_unresolved");
+  if (!hasShareIdentity(inputs)) gaps.push("isin_unresolved");
   const adv = Number(inputs?.averageDailyDollarVolume20Usd);
   if (!(adv > 0)) gaps.push("liquidity_unknown");
   if (inputs?.atr14 !== undefined && !(Number(inputs.atr14) > 0)) gaps.push("missing_atr");

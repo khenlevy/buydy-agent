@@ -285,6 +285,7 @@ async function sizeBuy(input, { symbol, stored, book, refuse, now, decisionInput
   const lot = await floorToBrokerLot(input.broker, symbol, sized.sizing.recommendedQuantity, {
     currency: price.priceCurrency,
     ...(isin ? { isin } : {}),
+    ...(decisionInputs?.identity ? { identity: decisionInputs.identity } : {}),
   });
   const requestedShares = sized.sizing.recommendedQuantity;
   recordContractNoMatch({ symbol, cause: lot.cause, now });

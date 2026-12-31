@@ -40,6 +40,25 @@ export function mergeIssuerListings(searchListings, listingRole) {
   ];
 }
 
+/**
+ * Holdings that are the candidate's company under another listing, by the company IDs that every
+ * listing shares (LEI, CIK). Finds them without an ISIN.
+ *
+ * @param {object|null} candidate deep-dive company
+ * @param {object[]} companies deep-dive companies of the book
+ */
+export function sameCompanyListings(candidate, companies) {
+  const { lei, cik } = candidate?.corporate || {};
+  if (!lei && !cik) return [];
+  return (Array.isArray(companies) ? companies : [])
+    .filter((row) => {
+      const ids = row?.corporate || {};
+      return (lei && ids.lei === lei) || (cik && ids.cik === cik);
+    })
+    .map((row) => upperText(row.symbol || row.company?.symbol))
+    .filter((symbol) => symbol.includes("."));
+}
+
 /** Last ten filings; a load failure is kept as `error` so the filing check can block on it. */
 export async function loadDisclosures(provider, symbol) {
   if (typeof provider.getCompanyDisclosures !== "function") return { items: [], error: null };

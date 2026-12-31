@@ -1,7 +1,14 @@
+import logger from "@buydy/se-logger";
 import { BUYDY_TO_IBKR_EXCHANGE_MAP } from "../config.js";
 import { normalizeCurrencyPairMatch } from "../safety/currencyUnits.js";
 import { ibkrError } from "../shared/ibkrError.js";
 import { upperTrim } from "../shared/text.js";
+import {
+  bestContract,
+  comparableTicker,
+  rowCompanyName,
+  scoreContract,
+} from "./instrumentMatch.js";
 
 /** `"BRK.B.US"` → `{ ticker: "BRK.B", exchange: "US" }`; no dot → empty exchange. */
 export function splitBuydySymbol(buydySymbol) {
@@ -91,21 +98,19 @@ function candidateVenues(item) {
   );
 }
 
-function comparableTicker(text) {
-  return upperTrim(text)
-    .replace(/[^A-Z0-9]/g, "")
-    .replace(/^0+(?=\d)/, "");
-}
-
 /**
  * A ticker search also returns other companies whose name starts with the ticker. Only the row
  * with this exact ticker counts: BBVA's `BOY` once resolved to Boyd Group, and `ET` to Eaton.
  */
 function carriesTicker(item, ticker) {
-  const symbol = upperTrim(item?.symbol);
-  // `6121 STK@TPEX` rows put the ticker in the header and `STK` in `symbol`.
-  const shown = symbol === "STK" ? String(item?.companyHeader || "").split(" ")[0] : symbol;
+  const shown = rowTicker(item);
   return !shown || comparableTicker(shown) === comparableTicker(ticker);
+}
+
+/** `6121 STK@TPEX` rows put the ticker in the header and `STK` in `symbol`. */
+function rowTicker(item) {
+  const symbol = upperTrim(item?.symbol);
+  return symbol === "STK" ? String(item?.companyHeader || "").split(" ")[0] : symbol;
 }
 
 function equityRows(results) {
@@ -151,19 +156,24 @@ function isNoContractsFoundPayload(results) {
  * A contract pinned to another Buydy symbol is not resolved again under a second one: Frankfurt's
  * `FSE.F` is the same IBKR contract as a held `TFI.PA`, and the pin names the holding.
  *
- * @param {{ requestIbkr: Function, rememberConidSymbol: Function, conidToSymbol?: Map<number, string> }} deps
+ * A buy also passes `identity` (name, FIGI). When the ISIN did not find the contract, the best
+ * match of `instrumentMatch.js` must confirm it: a ticker alone is not enough to spend money on.
+ * Sells and reads pass no `identity` and keep the ticker match.
+ *
+ * @param {{ requestIbkr: Function, rememberConidSymbol: Function, conidToSymbol?: Map<number, string>, lookupFigi?: Function }} deps
  */
 export function createInstrumentResolver({
   requestIbkr,
   rememberConidSymbol,
   conidToSymbol = new Map(),
+  lookupFigi = async () => null,
 }) {
   /** @type {Map<string, object>} */
   const conidCache = new Map();
 
-  async function searchRows(term) {
+  async function searchRows(term, byName = false) {
     const results = await requestIbkr(
-      `/iserver/secdef/search?symbol=${encodeURIComponent(term)}&secType=STK&name=false`
+      `/iserver/secdef/search?symbol=${encodeURIComponent(term)}&secType=STK&name=${byName}`
     );
     if (isNoContractsFoundPayload(results)) return [];
     if (!Array.isArray(results)) {
@@ -193,6 +203,76 @@ export function createInstrumentResolver({
       }
     }
     return null;
+  }
+
+  /** Rows on the wanted exchange with the wanted ticker: by ticker, class spelling, then name. */
+  async function buyCandidates(ticker, exchange, name) {
+    const venues = BUYDY_TO_IBKR_EXCHANGE_MAP[exchange] || [];
+    const searches = [
+      ...buildSecdefSearchTerms(ticker).map((term) => [term, false]),
+      ...(/[-.]/.test(ticker) ? [[ticker.replace(/[-.]/g, " "), false]] : []),
+      ...(name ? [[name, true]] : []),
+    ];
+    for (const [term, byName] of searches) {
+      const byConid = new Map();
+      for (const row of equityRows(await searchRows(term, byName))) {
+        const conid = parseIbkrConid(row.conid);
+        if (!conid || !rowTicker(row) || !carriesTicker(row, ticker)) continue;
+        if (namesExchange(candidateVenues(row), venues)) byConid.set(conid, row);
+      }
+      if (byConid.size) return byConid;
+    }
+    return new Map();
+  }
+
+  /** Best match for a buy the ISIN did not settle: every fact both sides hold is compared. */
+  async function searchVerified(ticker, exchange, { isin, currency, identity }) {
+    const wanted = { ticker, name: identity.name, currency, hasIsin: Boolean(isin) };
+    const rows = await buyCandidates(ticker, exchange, identity.name);
+    if (!rows.size) return { matched: null, reason: "no_match", conflicts: [] };
+    const figiRecord = identity.figi ? await lookupFigi(identity.figi) : null;
+    const scored = [];
+    for (const [conid, row] of rows) {
+      const info = await requestIbkr(`/iserver/contract/${conid}/info`);
+      const contract = {
+        ticker: rowTicker(row),
+        name: info?.company_name || rowCompanyName(row),
+        currency: info?.currency || null,
+        type: info?.instrument_type || null,
+      };
+      scored.push({ conid, row, ...scoreContract(wanted, contract, figiRecord) });
+    }
+    const { match, reason, conflicts } = bestContract(scored);
+    if (!match) {
+      logger.warn("[ibkr] no contract is certain to be this company; buy refused", {
+        action: "matchInstrument",
+        reason: `ibkr_identity_${reason}`,
+        symbol: `${ticker}.${exchange}`,
+        figi: identity.figi || null,
+        conflicts,
+        conids: scored.map((row) => row.conid),
+      });
+    }
+    return { matched: match?.row || null, score: match?.score ?? null, reason, conflicts };
+  }
+
+  async function searchByIsin(exchange, { isin, currency }) {
+    const rows = await searchRows(isin);
+    const matched =
+      pickSecdefCandidate(rows, exchange) || (await matchByValidExchange(rows, exchange, currency));
+    const known = equityRows(rows).some((row) => parseIbkrConid(row.conid));
+    return { matched: matched && parseIbkrConid(matched.conid) ? matched : null, known };
+  }
+
+  async function searchForBuy(ticker, exchange, extras) {
+    const isin = String(extras.isin || "").trim();
+    if (isin) {
+      const { matched, known } = await searchByIsin(exchange, { ...extras, isin });
+      if (matched) return { matched };
+      // IBKR knows this ISIN, not on this exchange: the same ticker there is another company.
+      if (known) return { matched: null, reason: "no_match", conflicts: [] };
+    }
+    return searchVerified(ticker, exchange, extras);
   }
 
   async function searchConid(ticker, exchange, { isin, currency }) {
@@ -225,10 +305,15 @@ export function createInstrumentResolver({
     }
     const cached = conidCache.get(normalized);
     // A contract found by ticker alone is checked again once the ISIN is known.
-    if (cached && (cached.isin || !extras.isin)) return cached;
+    // A buy also re-checks a contract that only its ticker found.
+    const settled = cached?.isin || cached?.verified;
+    if (cached && (settled || (!extras.isin && !extras.identity))) return cached;
 
     const { ticker, exchange } = splitBuydySymbol(normalized);
-    const matched = await searchConid(ticker, exchange, extras);
+    const found = extras.identity
+      ? await searchForBuy(ticker, exchange, extras)
+      : { matched: await searchConid(ticker, exchange, extras) };
+    const { matched } = found;
     const identity = {
       buydySymbol: normalized,
       isin: extras.isin || null,
@@ -237,7 +322,12 @@ export function createInstrumentResolver({
     };
     const parsedConid = parseIbkrConid(matched?.conid);
     if (!matched || !parsedConid) {
-      return { ...identity, conid: null, status: "unresolved" };
+      return {
+        ...identity,
+        conid: null,
+        status: "unresolved",
+        ...(found.reason ? { matchReason: found.reason, conflicts: found.conflicts } : {}),
+      };
     }
     const pinnedTo = contractOwner(parsedConid, normalized, matched);
     if (pinnedTo) {
@@ -249,6 +339,7 @@ export function createInstrumentResolver({
       conid: parsedConid,
       companyName: matched.companyName || matched.companyHeader || null,
       status: "resolved",
+      ...(extras.identity ? { verified: true, matchScore: found.score ?? null } : {}),
     };
     conidCache.set(normalized, resolved);
     rememberConidSymbol(resolved.conid, normalized);

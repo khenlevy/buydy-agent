@@ -19,6 +19,7 @@ import { readContractLot } from "./adapter/contractLot.js";
 import { createFxRateBook } from "./adapter/fxRateBook.js";
 import { createGatewayHttp } from "./adapter/gatewayHttp.js";
 import { createInstrumentResolver } from "./adapter/instrumentSearch.js";
+import { createFigiLookup } from "./adapter/openFigi.js";
 import { createMarketDataReader } from "./adapter/marketData.js";
 import { createOrderOps } from "./adapter/orderOps.js";
 import { createPortfolioReads } from "./adapter/portfolioReads.js";
@@ -178,6 +179,7 @@ export function createIbkrBrokerAdapter(options = {}) {
       requestIbkr: ctx.http.requestIbkr,
       rememberConidSymbol: ctx.rememberConidSymbol,
       conidToSymbol: ctx.conidToSymbol,
+      lookupFigi: createFigiLookup(),
     }),
 
     /**

@@ -56,7 +56,7 @@ export function evaluateBookCheck(input = {}) {
   const openOrders = Array.isArray(input.openOrders) ? input.openOrders : [];
   const reasons = [];
 
-  if (!candidateIsin) {
+  if (!candidateIsin && input.identityKnown !== true) {
     reasons.push("isin_unresolved");
   }
 

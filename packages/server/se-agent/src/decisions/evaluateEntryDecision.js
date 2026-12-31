@@ -18,6 +18,7 @@ import {
   loadDisclosures,
   loadIssuerListings,
   mergeIssuerListings,
+  sameCompanyListings,
   loadOpenThesis,
   loadPolicyMemory,
 } from "./evaluateEntryDecision/entryLoaders.js";
@@ -50,7 +51,10 @@ async function loadEntryFacts(input, candidateSymbol) {
     input.decisionInputs !== undefined ? input.decisionInputs : resolveBuyDecisionInputs(candidate);
   const listingRole = candidateListingRole(candidate);
   const issuerListings = mergeIssuerListings(
-    await loadIssuerListings(input.provider, inputs.isin),
+    [
+      ...(await loadIssuerListings(input.provider, inputs.isin)),
+      ...sameCompanyListings(candidate, companies),
+    ],
     listingRole
   );
   const disclosures = await loadDisclosures(input.provider, candidateSymbol);

@@ -188,6 +188,7 @@ export function buildBuyOrder({ stored, book, sizing, decisionInputs }) {
     ...baseOrder,
     quantity: sizing.quantity,
     isin: decisionInputs.isin,
+    ...(decisionInputs.identity ? { identity: decisionInputs.identity } : {}),
     priceCurrency: price.priceCurrency || "USD",
     nativeLimitPrice: price.nativeLimitPrice,
     nativeStopLossPrice,

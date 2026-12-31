@@ -1,5 +1,6 @@
 // The five entry checks (book, filing, liquidity, concentration, thesis) and their merged reasons.
 import { evaluateBookCheck, positionIdentity } from "../bookCheck.js";
+import { hasShareIdentity } from "../buyDecisionInputs.js";
 import { evaluateConcentration } from "../concentration.js";
 import { evaluateFilingWindow } from "../filingWindow.js";
 import { evaluateLiquidity } from "../liquidity.js";
@@ -41,6 +42,7 @@ export function runEntryChecks(facts) {
     book: evaluateBookCheck({
       candidateSymbol: facts.candidateSymbol,
       candidateIsin: inputs.isin,
+      identityKnown: hasShareIdentity(inputs),
       issuerListings: facts.issuerListings,
       listingRole: facts.listingRole,
       positions: facts.positions,

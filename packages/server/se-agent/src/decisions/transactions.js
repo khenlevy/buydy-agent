@@ -14,6 +14,8 @@ const PHRASES = {
   ibkr_order_warning_refused: "Outside 3% band",
   ibkr_conid_unresolved: "Symbol unresolved",
   ibkr_contract_no_match: "No IBKR contract",
+  ibkr_identity_mismatch: "Company not confirmed",
+  ibkr_identity_ambiguous: "Several IBKR matches",
   ibkr_contract_lookup_error: "Contract lookup error",
   ibkr_lot_rules_unavailable: "Lot rules unavailable",
   lot_size_unknown: "Lot size unknown",
@@ -44,6 +46,9 @@ const NOTES = {
   ibkr_order_warning_refused:
     "IBKR's precaution stopped the order, usually because the limit was more than 3% from its reference price. The agent does not click through that warning.",
   ibkr_conid_unresolved: "The symbol never resolved to an IBKR contract id.",
+  ibkr_identity_mismatch:
+    "IBKR's contract does not clearly belong to this company, so it was not bought.",
+  ibkr_identity_ambiguous: "Two IBKR contracts fit this company equally well, so none was bought.",
   ibkr_contract_no_match:
     "IBKR search returned no stock on the exchange this symbol uses. Other venues for the same company do not count. This is not a permission or regulatory block — those come back as their own reasons.",
   ibkr_contract_lookup_error:

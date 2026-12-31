@@ -75,6 +75,7 @@ export function createOrderOps(ctx) {
       const resolved = await adapter.resolveInstrumentConid(symUpper, {
         isin: order.isin,
         currency: order.priceCurrency || order.currency,
+        ...(order.identity ? { identity: order.identity } : {}),
       });
       conid = Number(resolved.conid);
     } else if (symUpper) {
