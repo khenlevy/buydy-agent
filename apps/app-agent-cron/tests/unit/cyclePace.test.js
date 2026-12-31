@@ -27,3 +27,8 @@ test("nextCycleDelayMs bursts only while the buy slot is still open", () => {
   assert.equal(BURST_CYCLE_DELAY_MS, 250);
   assert.equal(IDLE_CYCLE_DELAY_MS, 5000);
 });
+
+test("a pass that ran out of candidates waits two minutes, unless a case is open", () => {
+  assert.equal(nextCycleDelayMs({ queueExhausted: true, marketOpen: true }), 120_000);
+  assert.equal(nextCycleDelayMs({ queueExhausted: true, marketOpen: true, caseOpen: true }), 250);
+});

@@ -14,6 +14,7 @@ import {
 } from "./modelTurn.js";
 import { fingerprint, hasOpenStockExchange } from "../research/researchCase.js";
 import { fullSectorSymbols, onFullExchange } from "../research/controller/screenCursor.js";
+import { unbuyableNow } from "../research/case/walk/screenWalk.js";
 import { isClosedForResearch, optionalCall } from "../research/controller/storeOps.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
 import { passSlotExclusions, researchTarget } from "../agent/gateway/gatewayRules.js";
@@ -64,11 +65,6 @@ async function checkQuotas(run, blockCount) {
 
 /** A reply with no tool call: count a CALL_TOOL stall, keep a run-until-stop open, else finish. */
 async function handleNoToolReply(run, response, decision, machine = null) {
-  if (machine?.queueExhausted && decision?.ok && decision.action === "CALL_TOOL") {
-    run.finalText = "All current candidates across bootstrap views are in cooldown.";
-    run.stopReason = "end_turn";
-    return TURN.STOP;
-  }
   if (callToolStalled(run, decision, response.text, false)) {
     await reportCallToolMaskStall(run);
     return TURN.STOP;
@@ -141,6 +137,7 @@ async function nextFreshWalkFallback(run, visitedSet, now) {
     return null;
   }
   const fullSectors = fullSectorSymbols(screen?.triageRows, run.pass);
+  const unbuyable = unbuyableNow(now);
   const slotSet = new Set(
     passSlotExclusions(run.pass)
       .map((item) => String(item || "").toUpperCase())
@@ -150,6 +147,7 @@ async function nextFreshWalkFallback(run, visitedSet, now) {
   for (const raw of candidates) {
     const sym = String(raw || "").toUpperCase();
     if (!sym || visitedSet.has(sym) || slotSet.has(sym)) continue;
+    if (unbuyable(sym)) continue;
     if (fullSectors.has(sym) || onFullExchange(sym, run.pass?.fullExchanges, now)) continue;
     if (
       run.pass?.delivered?.has(fingerprint("get_company_deep_dive", { symbols: [raw] })) ||
@@ -258,6 +256,13 @@ export async function runIteration(run) {
   }
   const replyBudget = planReplyBudget(run);
   const machine = await resolveMachine(run);
+  // Every view is walked and nothing is left: a model call could only end the run.
+  if (machine?.queueExhausted) {
+    run.finalText = "All current candidates across bootstrap views are in cooldown.";
+    run.stopReason = "end_turn";
+    run.queueExhausted = true;
+    return TURN.STOP;
+  }
   const autoStep = planAutoStep(run, machine);
   if (autoStep) return runAutoStep(run, autoStep);
   const llmStarted = Date.now();

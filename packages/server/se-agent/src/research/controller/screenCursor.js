@@ -1,8 +1,34 @@
 import { sectorIsCapped } from "@buydy/se-agent-gateway";
 import { screenWalkSymbols } from "../case/walk/screenWalk.js";
 import { symbolIsOpen } from "../case/symbols.js";
+import { openExchangesByClose } from "@buydy/iso-opening-hours";
+import { RESEARCH_BUDGET } from "../case/researchConstants.js";
 import { symbolExchangeSession } from "../../sessions/exchangeSessions.js";
 import { isClosedForResearch, isCoolingDown, optionalCall, upperList } from "./storeOps.js";
+
+const SCREEN_FLOOR_STEP_MS = 5 * 60 * 1000;
+
+function openMarkets(at) {
+  return new Set(openExchangesByClose(at).map((venue) => venue.exchange));
+}
+
+/**
+ * Oldest screen a new pass may reuse: up to 30 minutes back, and never from before the last market
+ * opened (a screen adds names from the markets open when it ran). Every pass used to
+ * start from new screens: 164 of 390 minutes on 2026-12-31 went to downloading the same four.
+ */
+export function screenReuseFloor(now = new Date()) {
+  const current = [...openMarkets(now)];
+  const oldest = now.getTime() - RESEARCH_BUDGET.screenReuseMs;
+  let floor = now.getTime();
+  while (floor > oldest) {
+    const earlier = Math.max(oldest, floor - SCREEN_FLOOR_STEP_MS);
+    const before = openMarkets(new Date(earlier));
+    if (current.some((exchange) => !before.has(exchange))) break;
+    floor = earlier;
+  }
+  return new Date(floor);
+}
 
 /** Walk options the pass forwards to the screen walk. */
 export function walkOptionsFrom(options) {

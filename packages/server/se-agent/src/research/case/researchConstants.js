@@ -18,4 +18,6 @@ export const RESEARCH_BUDGET = Object.freeze({
   openScanMs: 6 * 60 * 1000,
   cooldownMs: 24 * 60 * 60 * 1000,
   screenFreshMs: 6 * 60 * 60 * 1000,
+  /** A new pass reuses a screen this young unless a market opened since. */
+  screenReuseMs: 30 * 60 * 1000,
 });

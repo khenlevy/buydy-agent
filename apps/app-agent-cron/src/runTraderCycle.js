@@ -128,6 +128,7 @@ function auditPolicy(audit, { persist, traderPolicy, durationMs, outcome }) {
 function delayAfterPass(result, state) {
   const openCase = result?.openCase;
   return nextCycleDelayMs({
+    queueExhausted: result?.queueExhausted === true,
     marketOpen: hasOpenStockExchange(new Date()),
     caseOpen: Boolean(openCase?.symbol && (!openCase.status || openCase.status === "OPEN")),
     caseExchange: openCase?.symbol ? symbolExchangeSession(openCase.symbol).exchange : null,

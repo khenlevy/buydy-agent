@@ -111,12 +111,24 @@ function triageWalkSymbols(rows, now, options) {
   return matched ? symbols : null;
 }
 
-export function stratifiedWalkSymbols(screen, now, options = {}) {
-  const cooled = saleCooldownSymbols(now);
+/**
+ * Test for names no order can be placed on now: a venue that refuses, a contract IBKR does not
+ * have, or a line it does not list.
+ *
+ * @returns {(symbol: string) => boolean}
+ */
+export function unbuyableNow(now = new Date()) {
   const venues = venueCooldownExchanges(now);
   const unlisted = contractCooldownSymbols(now);
-  const unbuyable = (symbol) =>
-    isVenueCooled(symbol, venues) || unlisted.has(String(symbol || "").toUpperCase());
+  return (symbol) =>
+    isIbkrUnlistedLine(symbol) ||
+    isVenueCooled(symbol, venues) ||
+    unlisted.has(String(symbol || "").toUpperCase());
+}
+
+export function stratifiedWalkSymbols(screen, now, options = {}) {
+  const cooled = saleCooldownSymbols(now);
+  const unbuyable = unbuyableNow(now);
   const indexDocs = (Array.isArray(screen?.indexDocs) ? screen.indexDocs : []).filter(
     (doc) => !cooled.has(String(doc?.symbol || "").toUpperCase()) && !unbuyable(doc?.symbol)
   );

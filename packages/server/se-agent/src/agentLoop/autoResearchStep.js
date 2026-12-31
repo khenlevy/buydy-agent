@@ -84,6 +84,36 @@ export function storedBarQualify(run, machine) {
   };
 }
 
+/**
+ * DEFERRED close for a stock whose deep dive came back without a reading the buy bar needs. The
+ * close gate refuses to qualify it, so filings and a model call cannot change the outcome: 92 of
+ * 158 deep dives on 2026-12-31. Funds, readiness passes and a price-shock check stay with the model.
+ *
+ * @returns {{ tool: string, input: object, reason: string }|null}
+ */
+export function storedBarMissing(run, machine) {
+  if (!machine?.symbol || !machine.step || machine.step === "deep_dive") return null;
+  const findings = machine.findings || {};
+  if (run.pass?.readinessSymbol || findings.etf || !findings.dcf) return null;
+  const gate = buyCaseGate(machine.symbol, findings);
+  if (!gate.refuse || gate.newsShock) return null;
+  let missing = "its stored price or cash readings are too old";
+  if (!gate.withheld) {
+    const check = inspectBuyQualityBar(gate.row);
+    if (check.clears || check.failsStored === true) return null;
+    missing = (check.blockers || []).join("; ");
+  }
+  return {
+    tool: "close_research_case",
+    input: {
+      outcome: "DEFERRED",
+      reason: `${machine.symbol} cannot be judged against the buy bar yet: ${missing}.`,
+      symbol: machine.symbol,
+    },
+    reason: "stored_bar_missing",
+  };
+}
+
 /** Same auto call twice in a row: hand the step back to the model instead of looping. */
 function repeatsLastAutoStep(run, step) {
   const fp = fingerprint(step.tool, step.input || {});
@@ -94,7 +124,8 @@ function repeatsLastAutoStep(run, step) {
 
 /**
  * The step code runs itself this iteration, or null when the model must answer.
- * A close step goes to the model, except a stored buy-bar reject and a stored clear with no filing to read.
+ * A close step goes to the model, except a stored buy-bar
+ * reject, a missing buy-bar reading, and a stored clear with no filing to read.
  *
  * @returns {{ tool: string, input: object, reason: string }|null}
  */
@@ -102,7 +133,7 @@ export function planAutoStep(run, machine) {
   if (run.opts?.traderMachine !== true || !machine || !leanLoopEnabled(run.env)) return null;
   // The last code step produced nothing: the model takes the next one.
   if (run.autoPaused) return null;
-  const reject = storedBarReject(run, machine);
+  const reject = storedBarReject(run, machine) || storedBarMissing(run, machine);
   if (reject) return repeatsLastAutoStep(run, reject) ? null : reject;
   if (machine.step === "close") {
     const qualify = storedBarQualify(run, machine);

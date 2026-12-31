@@ -10,6 +10,7 @@ import { buyDiscoveryClosed } from "../case/walk/screenWalk.js";
 import {
   firstOpenUnfinished,
   fullSectorSymbols,
+  screenReuseFloor,
   suggestedSymbol,
   walkOptionsFrom,
 } from "./screenCursor.js";
@@ -165,7 +166,7 @@ async function claimFreshCase(store, open, now, marketOpen, options) {
   const continuing = open && caseWasResearched(open);
   if (!continuing) {
     await optionalCall(store, "setCursor", {
-      screenValidAfter: now.toISOString(),
+      screenValidAfter: screenReuseFloor(now).toISOString(),
       nextSymbol: null,
     });
   }

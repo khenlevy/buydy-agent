@@ -95,6 +95,7 @@ export async function finishRun(run) {
   return {
     answer: run.finalText,
     stopReason: run.stopReason,
+    queueExhausted: run.queueExhausted === true,
     researchClose,
     openCase,
     passEnd: run.repeatedEvidence
