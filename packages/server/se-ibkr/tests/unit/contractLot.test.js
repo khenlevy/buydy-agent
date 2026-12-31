@@ -174,4 +174,3 @@ test("resolves Taipei Exchange (.TWO) TPEX contracts across GET and @TPEX ISIN s
     true
   );
 });
-

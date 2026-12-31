@@ -74,7 +74,12 @@ export function createInstrumentResolver({
     const unresolved = { ...asked, conid: null, status: "unresolved" };
     if (!row) {
       return reason
-        ? { ...unresolved, matchReason: reason, conflicts: conflicts || [], candidates: candidates || [] }
+        ? {
+            ...unresolved,
+            matchReason: reason,
+            conflicts: conflicts || [],
+            candidates: candidates || [],
+          }
         : unresolved;
     }
     const conid = parseIbkrConid(row.conid);

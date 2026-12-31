@@ -1,10 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  bestContract,
-  figiAgrees,
-  scoreContract,
-} from "../../src/instruments/contractMatch.js";
+import { bestContract, figiAgrees, scoreContract } from "../../src/instruments/contractMatch.js";
 import { nameSimilarity } from "../../src/instruments/companyName.js";
 import { nameTerm, shareClassTerms } from "../../src/instruments/searchTerms.js";
 import { createInstrumentResolver } from "../../src/instruments/createInstrumentResolver.js";
@@ -109,7 +105,10 @@ test("the best contract wins, and a tie is refused", () => {
   assert.equal(bestContract([at(1, 80), at(2, 100)]).match.conid, 2);
   assert.equal(bestContract([at(1, 100, false), at(2, 80)]).match.conid, 2);
   assert.equal(bestContract([at(1, 100), at(2, 100)]).reason, "ibkr_identity_ambiguous");
-  assert.equal(bestContract([{ ...at(1, 100, false), conflicts: ["name"] }]).reason, "ibkr_identity_mismatch");
+  assert.equal(
+    bestContract([{ ...at(1, 100, false), conflicts: ["name"] }]).reason,
+    "ibkr_identity_mismatch"
+  );
   assert.equal(bestContract([]).reason, "ibkr_contract_no_match");
 });
 

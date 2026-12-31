@@ -52,7 +52,9 @@ function shareIdConflict(wanted, figi) {
 }
 
 function isDerivedProduct(wanted, contract) {
-  return DERIVED_WORDS.test(plainName(contract.name)) && !DERIVED_WORDS.test(plainName(wanted.name));
+  return (
+    DERIVED_WORDS.test(plainName(contract.name)) && !DERIVED_WORDS.test(plainName(wanted.name))
+  );
 }
 
 /**
