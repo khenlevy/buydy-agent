@@ -11,6 +11,7 @@ import {
   customerInstallHome,
   customerReleaseDir,
   loadCustomerEnv,
+  isMainModule,
 } from "@buydy/se-agent-profile";
 import {
   checkForUpdate,
@@ -302,7 +303,7 @@ export async function runLauncher(options = {}) {
   return { port, tray, boot, shutdown, pollUpdates, applyRelease, uninstall };
 }
 
-const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked = isMainModule(import.meta.url);
 if (invoked) {
   runLauncher().catch((err) => {
     process.stderr.write(`${err?.message || err}\n`);

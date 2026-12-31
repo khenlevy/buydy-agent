@@ -26,12 +26,16 @@ say "Installing Node.js 24 and Ollama"
 ADDED=""
 for formula in node@24 ollama; do
   if ! brew list --formula "$formula" >/dev/null 2>&1; then
-    brew install "$formula"
+    # brew also exits non-zero when it installed the tool but could not link it, because another
+    # copy of npm or ollama is already there. The agent uses the unlinked path, so only a missing
+    # formula is a failure.
+    brew install "$formula" </dev/null || brew list --formula "$formula" >/dev/null 2>&1 \
+      || fail "Homebrew could not install $formula."
     ADDED="$ADDED $formula"
   fi
 done
 NODE="$(brew --prefix node@24)/bin/node"
-brew services start ollama >/dev/null
+brew services start ollama </dev/null >/dev/null
 
 say "Downloading the Buydy agent"
 WORK="$(mktemp -d)"
@@ -55,3 +59,6 @@ say "Installing the agent and the local model (the model is a few GB the first t
 INPUT=/dev/null
 if (: </dev/tty) 2>/dev/null; then INPUT=/dev/tty; fi
 BUYDY_ADDED_TOOLS="brew:${ADDED# }" "$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js" <"$INPUT"
+# installAgent.js once exited 0 without installing (it did not see it was started directly).
+INSTALL_HOME="${BUYDY_AGENT_INSTALL:-$HOME/.buydy-agent}"
+[ -e "$INSTALL_HOME/current" ] || fail "the agent was not installed ($INSTALL_HOME/current is missing)."

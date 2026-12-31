@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { agentTracePort, loadCustomerEnv } from "@buydy/se-agent-profile";
+import { agentTracePort, loadCustomerEnv, isMainModule } from "@buydy/se-agent-profile";
 import { localMacDeployConfig } from "../../deployConfig.js";
 import { bootstrapCustomerInstall } from "../customerBootstrap.js";
 import { recordAddedTools } from "./addedTools.js";
@@ -44,7 +44,7 @@ export function installAgent(options = {}) {
   return { ...boot, login };
 }
 
-const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked = isMainModule(import.meta.url);
 if (invoked) {
   const guided = canAskInTerminal();
   try {

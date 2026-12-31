@@ -2,7 +2,6 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import {
   AGENT_MENU_ITEM,
   agentMenuItems,
@@ -13,7 +12,12 @@ import {
   readCustomerHealth,
   resumeAgent,
 } from "@buydy/se-agent";
-import { agentTracePort, loadCustomerEnv, resolveAgentProfile } from "@buydy/se-agent-profile";
+import {
+  agentTracePort,
+  loadCustomerEnv,
+  resolveAgentProfile,
+  isMainModule,
+} from "@buydy/se-agent-profile";
 import { buildIbkrGatewayLoginUrl } from "@buydy/se-ibkr";
 import { readUpdateStatus } from "@buydy/se-agent-update";
 import { readMachineStatus } from "./machineStatus.js";
@@ -331,7 +335,7 @@ export function listenAgentServer(options = {}) {
   });
 }
 
-const invoked = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const invoked = isMainModule(import.meta.url);
 if (invoked) {
   loadCustomerEnv(process.env);
   // A client install: this process serves the page and keeps it rendered from the trader's logs.

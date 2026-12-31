@@ -58,3 +58,4 @@ export {
   agentTradingSettings,
   customerSizing,
 } from "./agentTradingSettings.js";
+export { isMainModule } from "./isMainModule.js";

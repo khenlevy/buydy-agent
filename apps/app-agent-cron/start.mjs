@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   evaluateLiveTradingGate,
   markSetupNeeded,
@@ -15,6 +14,7 @@ import {
   agentTracePort,
   customerCodeRoot,
   resolveAgentProfile,
+  isMainModule,
 } from "@buydy/se-agent-profile";
 import { assertCustomerPreflight } from "./src/customerPreflight.js";
 import { bootCustomerProcess, hydrateCustomerEnv } from "./src/customerEnv.js";
@@ -166,7 +166,7 @@ export async function runSupervisor(options = {}) {
   return { port, web, trader, shutdown };
 }
 
-const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked = isMainModule(import.meta.url);
 if (invoked) {
   runSupervisor().catch((err) => {
     process.stderr.write(`${err?.message || err}\n`);
