@@ -3,12 +3,11 @@
  * Do not add more imports from that app here.
  */
 export { readBook, readPicks } from "../../../apps/app-agent-cron/src/picksFile.js";
+export { readPortfolio } from "../../../apps/app-agent-cron/src/portfolioFile.js";
 export {
   NAV_RANGES,
   pointsInRange,
   readNavPoints,
-  seriesPoints,
-  windowChange,
 } from "../../../apps/app-agent-cron/src/navSeries.js";
 export {
   ensureSeeded,

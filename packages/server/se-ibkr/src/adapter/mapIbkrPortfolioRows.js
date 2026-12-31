@@ -1,5 +1,5 @@
 import { mapIbkrContractToBuydySymbol } from "../config.js";
-import { fxFromBaseAndLocal, localAmountToUsd } from "../currencyUsd.js";
+import { fxFromBaseAndLocal, localAmountToUsd, signedLocalAmountToUsd } from "../currencyUsd.js";
 import { upperTrim } from "../shared/text.js";
 
 /** Open-order statuses that are no longer working at IBKR. */
@@ -101,23 +101,12 @@ export function mapIbkrPositionRow(pos, { conidToSymbol, fx }) {
     pairFx: fxFromBaseAndLocal(pos.mktPrice, pos.baseMktPrice),
     fallbackFx: rate,
   });
-  const unrealizedPnl = usdField({
-    curr,
-    base: pos.baseUnrealizedPnl,
-    local: pos.unrealizedPnl,
-    pairFx: fxFromBaseAndLocal(pos.unrealizedPnl, pos.baseUnrealizedPnl),
-    fallbackFx: rate,
-  });
-  const realizedPnl =
-    pos.baseRealizedPnl == null && pos.realizedPnl == null
-      ? null
-      : usdField({
-          curr,
-          base: pos.baseRealizedPnl,
-          local: pos.realizedPnl,
-          pairFx: fxFromBaseAndLocal(pos.realizedPnl, pos.baseRealizedPnl),
-          fallbackFx: rate,
-        });
+  const pnlUsd = (local, base) =>
+    isUsdOrBlank(curr)
+      ? signedLocalAmountToUsd(base ?? local, "USD")
+      : signedLocalAmountToUsd(local, curr, rate);
+  const unrealizedPnl = pnlUsd(pos.unrealizedPnl, pos.baseUnrealizedPnl);
+  const realizedPnl = pnlUsd(pos.realizedPnl, pos.baseRealizedPnl);
   return {
     conid: pos.conid,
     buydySymbol: sym,
@@ -132,7 +121,7 @@ export function mapIbkrPositionRow(pos, { conidToSymbol, fx }) {
     marketValueUsd,
     fxToUsd,
     unrealizedPnl,
-    realizedPnl: Number.isFinite(realizedPnl) ? realizedPnl : null,
+    realizedPnl,
     currency: curr,
     mappedBy: pinned ? "conid" : "ticker",
   };

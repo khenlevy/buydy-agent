@@ -40,7 +40,7 @@ export {
   listIbkrSelfHealSteps,
   pruneIbkrSelfHealLogs,
 } from "./ibkrSelfHealLog.js";
-export { localAmountToUsd, fxFromBaseAndLocal } from "./currencyUsd.js";
+export { localAmountToUsd, signedLocalAmountToUsd, fxFromBaseAndLocal } from "./currencyUsd.js";
 export { listingExchangeCurrency, mapIbkrTradeToFill } from "./mapIbkrTradeFill.js";
 export {
   SSO_RENEW_BEFORE_MS,

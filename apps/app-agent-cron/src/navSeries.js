@@ -62,6 +62,11 @@ export function seriesPoints(points, book) {
   return [...rows, { at, value }];
 }
 
+/** The last reading of each day, so a full file loses detail and never its first days. */
+function lastPerDay(points) {
+  return points.filter((row, index) => row.at.slice(0, 10) !== points[index + 1]?.at.slice(0, 10));
+}
+
 /**
  * Append today's account value. The same value on the same day is kept once.
  *
@@ -75,7 +80,8 @@ export function rememberNav(dir, account, at) {
   const points = readNavPoints(dir);
   const last = points[points.length - 1];
   if (last && last.at.slice(0, 10) === at.slice(0, 10) && last.value === value) return points;
-  const next = [...points, { at, value }].slice(-MAX_POINTS);
+  const all = [...points, { at, value }];
+  const next = all.length > MAX_POINTS ? lastPerDay(all).slice(-MAX_POINTS) : all;
   writeJsonAtomic(navPath(dir), { points: next });
   return next;
 }

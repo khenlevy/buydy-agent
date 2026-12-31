@@ -14,7 +14,7 @@ export {
   resolvePositionValueUsd,
 } from "./portfolio/positionReadings.js";
 export { holdingRow } from "./portfolio/holdingRow.js";
-export { dailyBook, filledOrders, realizedPnl } from "./portfolio/portfolioCalc.js";
+export { filledOrders, realizedPnl } from "./portfolio/portfolioCalc.js";
 export { extractStoredCompanyPrice } from "./portfolio/storedCompanyPrice.js";
 export { computePortfolioBudget } from "./portfolio/portfolioBudget.js";
 export { priceFactorFromSplit, splitPriceFactor } from "./portfolio/splitAdjust.js";

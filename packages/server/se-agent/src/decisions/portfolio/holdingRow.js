@@ -7,8 +7,7 @@ function finite(value) {
 }
 
 /**
- * One held name for the portfolio table. Every column is read from the broker row the
- * book already stores. A missing figure stays null.
+ * One held name for the portfolio table. Every column is read from the broker row. A missing figure stays null.
  *
  * @param {object} [row]
  * @param {number|null} [netLiquidationUsd]
@@ -35,7 +34,6 @@ export function holdingRow(row, netLiquidationUsd = null) {
     avgPrice: avg,
     last,
     dividendYieldPct: finite(row?.dividendYieldPct),
-    dividendSince: row?.dividendSince || null,
     dividendAmount: finite(row?.dividendAmount),
     netLiqPct: marketValue != null && net ? marketValue / net : null,
   };

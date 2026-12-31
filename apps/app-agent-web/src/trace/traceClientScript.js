@@ -54,6 +54,7 @@ export const TRACE_CLIENT_SCRIPT = `function localClockLabel() {
         const res = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return;
         const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        refreshPortfolio(doc);
         const next = doc.querySelector('.talk');
         if (!next || talkKeys(talk) === talkKeys(next)) return;
         const open = new Set();
@@ -180,24 +181,6 @@ export const TRACE_CLIENT_SCRIPT = `function localClockLabel() {
     }
     document.querySelectorAll('.view-bar [data-view]').forEach((btn) => {
       btn.addEventListener('click', () => showView(btn.dataset.view));
-    });
-    function showPerf() {
-      const mode = document.querySelector('.view-bar[data-bar="perf"] .on');
-      const span = document.querySelector('.view-bar[data-bar="span"] .on');
-      document.querySelectorAll('.perf-frame').forEach((frame) => {
-        frame.hidden = frame.dataset.mode !== mode?.dataset.choice || frame.dataset.span !== span?.dataset.choice;
-      });
-    }
-    document.querySelectorAll('.view-bar[data-bar="perf"] [data-choice], .view-bar[data-bar="span"] [data-choice]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const bar = btn.closest('.view-bar');
-        bar.querySelectorAll('[data-choice]').forEach((item) => {
-          const on = item === btn;
-          item.classList.toggle('on', on);
-          item.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        showPerf();
-      });
     });
     applyStamps();
     tickElapsed();

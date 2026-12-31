@@ -41,6 +41,7 @@ import {
 } from "./cycle/cycleAuditRows.js";
 import { restoreDataPath } from "./cycle/dataPathCheck.js";
 import { bookSource } from "./accountSource.js";
+import { refreshPortfolio } from "./portfolioFile.js";
 import { buildTraderUserMessage } from "./cycle/cyclePrompt.js";
 import { createCycleState, memoryBlocksBuys } from "./cycle/cycleState.js";
 import { loadLiveBook } from "./cycle/liveBook.js";
@@ -110,6 +111,19 @@ async function persistPass(input, audit) {
     logger.business("[app-agent-cron] persist-warn", { error });
     audit({ kind: "persist", error });
     return null;
+  }
+}
+
+/** The page's own figures, read after the pass so they never delay an order. */
+async function refreshPortfolioPage({ broker, dataProvider }) {
+  try {
+    await refreshPortfolio({ broker, dataProvider });
+  } catch (err) {
+    logger.warn("portfolio page file not written", {
+      action: "portfolioWriteFailed",
+      reason: "local_write_failed",
+      error: errorText(err),
+    });
   }
 }
 
@@ -335,6 +349,7 @@ async function finishCycle(setup, prepared, run, result) {
   );
   // Shadow only: scores past rotation / trailing-exit calls and real sales; never trades.
   await run.holdingShadow?.settle();
+  if (canTrade) await refreshPortfolioPage(setup);
   auditPolicy(run.audit, {
     persist,
     traderPolicy: state.traderPolicy,

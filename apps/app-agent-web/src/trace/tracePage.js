@@ -5,9 +5,8 @@ import { renderBoard } from "./boardView.js";
 import { renderConversation } from "./conversation.js";
 import { CONTROLS_CLIENT_SCRIPT, renderControlsSlot } from "./controlsView.js";
 import { renderExchangeTimeline } from "./exchangeTimeline.js";
-import { renderHoldings } from "./holdingsView.js";
-import { renderPerformance } from "./performanceView.js";
-import { readTransactions } from "../traderFiles.js";
+import { PORTFOLIO_CLIENT_SCRIPT } from "./portfolioClientScript.js";
+import { renderPortfolio } from "./portfolioView.js";
 import { renderRunIndicator } from "./runIndicator.js";
 import { TRACE_CLIENT_SCRIPT } from "./traceClientScript.js";
 import { findLiveCard } from "./traceRecords.js";
@@ -56,8 +55,7 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
       </div>
     </div>
     <div data-panel="portfolio" hidden>
-      ${renderPerformance(logDir, book)}
-      ${renderHoldings(book, readTransactions(logDir))}
+      ${renderPortfolio(logDir, book)}
     </div>
     <div data-panel="status" hidden>
       ${renderControlsSlot()}
@@ -65,6 +63,7 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
   </main>
   <script>
     ${TRACE_CLIENT_SCRIPT}
+    ${PORTFOLIO_CLIENT_SCRIPT}
     ${CONTROLS_CLIENT_SCRIPT}
   </script>
 </body>

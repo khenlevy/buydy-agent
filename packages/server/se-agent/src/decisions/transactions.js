@@ -364,6 +364,41 @@ export function advanceTransaction(row, snap = {}) {
 }
 
 /**
+ * What the broker really filled. An order row holds the size and limit that were asked for. When
+ * a holding came from exactly one filled buy and nothing was sold, the holding itself is that
+ * fill, so its shares and average cost are written on the row once. Same array when nothing is new.
+ *
+ * @param {object[]} rows
+ * @param {{ positions?: object[], openOrders?: object[] }} [snap]
+ */
+export function withConfirmedFills(rows, snap = {}) {
+  const upper = (row) =>
+    String(row?.symbol || row?.buydySymbol || "")
+      .trim()
+      .toUpperCase();
+  const open = new Set((snap.openOrders || []).map(upper));
+  const filled = new Map();
+  for (const row of rows) {
+    if (row.status !== "filled") continue;
+    filled.set(upper(row), [...(filled.get(upper(row)) || []), row]);
+  }
+  let changed = false;
+  const next = rows.map((row) => {
+    const symbol = upper(row);
+    const sole = filled.get(symbol)?.length === 1 && row.status === "filled" && row.side === "BUY";
+    if (!sole || row.filledQty != null || open.has(symbol)) return row;
+    const held = (snap.positions || []).filter((position) => upper(position) === symbol);
+    const qty = finiteOrNull(held[0]?.qty);
+    const avg = finiteOrNull(held[0]?.avg);
+    // More shares than were ordered means some of them were not bought here.
+    if (held.length !== 1 || !(qty > 0) || !(avg > 0) || !(qty <= Number(row.qty))) return row;
+    changed = true;
+    return { ...row, filledQty: qty, filledPrice: avg };
+  });
+  return changed ? next : rows;
+}
+
+/**
  * One short line for the page.
  *
  * @param {string|null|undefined} reason

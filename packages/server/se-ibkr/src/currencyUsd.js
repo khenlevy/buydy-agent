@@ -11,6 +11,22 @@
 export function localAmountToUsd(amount, currency, fxToUsd) {
   const n = Number(amount);
   if (!Number.isFinite(n) || n <= 0) return null;
+  return signedLocalAmountToUsd(n, currency, fxToUsd);
+}
+
+/**
+ * The same conversion for a figure that can be zero or a loss, such as P&L.
+ * A missing amount stays null: it is not a zero.
+ *
+ * @param {number|null|undefined} amount
+ * @param {string} [currency]
+ * @param {number|null} [fxToUsd] USD per 1 unit of `currency`
+ * @returns {number|null}
+ */
+export function signedLocalAmountToUsd(amount, currency, fxToUsd) {
+  if (amount == null || amount === "") return null;
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return null;
   const curr = String(currency || "USD")
     .trim()
     .toUpperCase();

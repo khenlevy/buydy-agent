@@ -67,6 +67,7 @@ export {
 } from "./decisions/buyDecisionInputs.js";
 export {
   advanceTransaction,
+  withConfirmedFills,
   transactionDecision,
   transactionOutcomeNote,
   transactionPhrase,
@@ -144,7 +145,6 @@ export {
   resolvePositionSymbol,
   resolvePositionValueUsd,
   holdingRow,
-  dailyBook,
   filledOrders,
   realizedPnl,
 } from "./decisions/portfolioManager.js";

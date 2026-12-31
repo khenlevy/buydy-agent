@@ -19,14 +19,15 @@ function classAttr(column, row, index) {
   return name ? ` class="${esc(name)}"` : '';
 }
 
-function rowHtml(columns, row, index) {
+function rowHtml(columns, row, index, rowClass) {
   const cells = columns
     .map(
       (column) =>
         `<td${classAttr(column, row, index)}>${column.html(row, index)}</td>`,
     )
     .join('\n    ');
-  return `<tr>\n    ${cells}\n  </tr>`;
+  const name = rowClass ? rowClass(row, index) : '';
+  return `<tr${name ? ` class="${esc(name)}"` : ''}>\n    ${cells}\n  </tr>`;
 }
 
 /**
@@ -34,15 +35,21 @@ function rowHtml(columns, row, index) {
  *   columns: Array<{ label: string, className?: string | ((row: object, index: number) => string), html: (row: object, index: number) => string }>,
  *   rows?: object[],
  *   empty?: string,
+ *   rowClass?: (row: object, index: number) => string,
  * }} table
  *   `html` returns cell markup. The caller escapes text.
  */
-export function renderDataTable({ columns, rows = [], empty = 'None yet.' }) {
+export function renderDataTable({
+  columns,
+  rows = [],
+  empty = 'None yet.',
+  rowClass,
+}) {
   const head = columns
     .map((column) => `<th>${esc(column.label)}</th>`)
     .join('');
   const body = rows.length
-    ? rows.map((row, index) => rowHtml(columns, row, index)).join('')
+    ? rows.map((row, index) => rowHtml(columns, row, index, rowClass)).join('')
     : `<tr class="empty"><td colspan="${columns.length}">${esc(empty)}</td></tr>`;
   return `<table>
       <thead><tr>${head}</tr></thead>

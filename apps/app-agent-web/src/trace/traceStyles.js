@@ -2,8 +2,7 @@ import { statusPillStyles } from "@buydy/cl-status-pill";
 import { transactionsStyles } from "../renderTransactions.js";
 import { viewBarStyles } from "../viewBar.js";
 import { controlsStyles } from "./controlsView.js";
-import { holdingsStyles } from "./holdingsView.js";
-import { performanceStyles } from "./performanceView.js";
+import { portfolioStyles } from "./portfolioView.js";
 
 /**
  * The trace page stylesheet, indented to sit inside `<style>` at four spaces.
@@ -218,8 +217,7 @@ ${statusPillStyles()}${controlsStyles()}    h1 { font-size: 18px; font-weight: 6
     .panel-head p { margin: 0; color: #8b98aa; font-size: 12px; }
     .clock-line { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
     ${transactionsStyles()}
-    ${holdingsStyles()}
-    ${performanceStyles()}
+    ${portfolioStyles()}
     @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .talk { position: static; max-height: none; }

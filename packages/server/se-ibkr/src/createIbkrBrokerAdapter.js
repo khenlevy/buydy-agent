@@ -23,6 +23,7 @@ import { createFigiLookup } from "./instruments/figiLookup.js";
 import { createMarketDataReader } from "./adapter/marketData.js";
 import { createOrderOps } from "./adapter/orderOps.js";
 import { createPortfolioReads } from "./adapter/portfolioReads.js";
+import { createPortfolioReport } from "./adapter/portfolioReport.js";
 import { createReadCache } from "./adapter/readCache.js";
 import { createSessionOps } from "./adapter/sessionOps.js";
 import { createUnauthorizedNotifier } from "./adapter/unauthorizedNotifier.js";
@@ -128,6 +129,7 @@ export function createIbkrBrokerAdapter(options = {}) {
     logger,
   });
   const portfolioReads = createPortfolioReads(ctx);
+  const portfolioReport = createPortfolioReport(ctx);
   const orderOps = createOrderOps(ctx);
 
   return {
@@ -148,6 +150,8 @@ export function createIbkrBrokerAdapter(options = {}) {
     listOpenOrders: portfolioReads.listOpenOrders,
     getPositions: portfolioReads.getPositions,
     listFills: portfolioReads.listFills,
+    getPerformanceHistory: portfolioReport.getPerformanceHistory,
+    getHoldingReadings: portfolioReport.getHoldingReadings,
 
     rememberInstrument(conid, symbol) {
       ctx.rememberConidSymbol(conid, symbol);

@@ -681,8 +681,7 @@
           "avg": 70,
           "buys": null,
           "last": 70,
-          "marketValue": 70,
-          "unrealizedPnl": 0
+          "marketValue": 70
         }
       ],
       "orders": [],

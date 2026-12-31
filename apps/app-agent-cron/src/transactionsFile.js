@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   advanceTransaction,
   transactionRecord,
+  withConfirmedFills,
   agentTraderLogDir,
   readJsonState,
   writeJsonAtomic,
@@ -11,7 +12,9 @@ import logger from "@buydy/se-logger";
 import { bookSource } from "./accountSource.js";
 
 const FILE_NAME = "transactions.json";
-const CAP = 400;
+/** Attempts that never became an order. They are many, so they never push a real order out. */
+const REFUSED_CAP = 400;
+const ORDER_CAP = 5000;
 
 const resolveLogDir = agentTraderLogDir;
 
@@ -27,6 +30,14 @@ function filePath(dir) {
  */
 function asRows(value) {
   return Array.isArray(value) ? value.filter((row) => row && row.id) : [];
+}
+
+function capRows(rows) {
+  let refused = 0;
+  let orders = 0;
+  return rows.filter((row) =>
+    row.status === "refused" ? (refused += 1) <= REFUSED_CAP : (orders += 1) <= ORDER_CAP
+  );
 }
 
 /**
@@ -75,13 +86,13 @@ function writeAll(rows, dir) {
     });
     return [];
   }
-  const next = asRows(rows).slice(0, CAP);
+  const next = capRows(asRows(rows));
   writeJsonAtomic(path.join(folder, FILE_NAME), next, { keepPrev: true });
   return next;
 }
 
 /**
- * Insert or replace by id. Newest first. Cap 400.
+ * Insert or replace by id. Newest first. Refused attempts and real orders have their own caps.
  *
  * @param {object|null|undefined} row
  * @param {string} [dir]
@@ -120,7 +131,7 @@ export function advanceStoredTransactions(snap = {}) {
   ensureSeeded(snap.dir);
   const rows = readTransactions(snap.dir);
   let changed = false;
-  const next = rows.map((row) => {
+  const moved = rows.map((row) => {
     const advanced = advanceTransaction(row, {
       openOrders: snap.openOrders,
       positions: snap.positions,
@@ -129,6 +140,8 @@ export function advanceStoredTransactions(snap = {}) {
     if (advanced !== row && advanced?.status !== row.status) changed = true;
     return advanced;
   });
+  const next = withConfirmedFills(moved, snap);
+  if (next !== moved) changed = true;
   if (changed) writeAll(next, snap.dir);
   return next;
 }
@@ -230,7 +243,7 @@ function readAuditSeedRows(dir) {
 export function ensureSeeded(dir) {
   const target = filePath(dir);
   if (fs.existsSync(target)) return readTransactions(dir);
-  const seeded = readAuditSeedRows(dir).slice(0, CAP);
+  const seeded = capRows(readAuditSeedRows(dir));
   writeAll(seeded, dir);
   return seeded;
 }

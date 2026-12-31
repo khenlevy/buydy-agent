@@ -56,10 +56,12 @@ export function createGatewayHttp(deps) {
       });
       const text = await resp.text();
       const body = parseGatewayBody(text);
-      circuit.recordHttpResult(path, resp.status, body);
+      // A report this account may not read is not a lost session: it must not halt trading.
+      const reportRefused = flags.isReportRead === true && isAuthRejection(resp.status);
+      if (!reportRefused) circuit.recordHttpResult(path, resp.status, body);
 
       if (!resp.ok) {
-        if (isAuthRejection(resp.status)) {
+        if (isAuthRejection(resp.status) && !reportRefused) {
           onAuthRejected();
           unauthorizedNotifier.notify();
         }
