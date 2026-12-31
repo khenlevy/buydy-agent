@@ -34,6 +34,10 @@ async function main() {
     if (!res.ok) process.exit(1);
     return;
   }
+  if (args.has("--pause")) {
+    process.stderr.write("--pause works on the live agent only; stop a dev trader instead.\n");
+    process.exit(1);
+  }
   process.env.NODE_ENV = profile.nodeEnv;
   process.env.AGENT_ENV_PROFILE = profile.agentEnvProfile;
   process.env.AGENT_PROFILE = profile.agentProfile;

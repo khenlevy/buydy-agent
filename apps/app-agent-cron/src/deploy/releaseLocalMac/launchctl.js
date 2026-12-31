@@ -25,6 +25,25 @@ export function isLaunchAgentLoaded(label) {
   return tryLaunchctl(["print", `${domain}/${label}`]);
 }
 
+/**
+ * True while the job has a process. A job stays loaded after a clean exit (Quit in the menu bar),
+ * so loaded does not mean running.
+ */
+export function isLaunchAgentRunning(label) {
+  const domain = launchAgentGuiDomain();
+  if (!domain) return false;
+  try {
+    const text = execFileSync("launchctl", ["print", `${domain}/${label}`], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return /^\s*pid = \d+$/m.test(text);
+  } catch {
+    // Not loaded.
+    return false;
+  }
+}
+
 /** `bootout` from the GUI domain, then legacy `unload`; both ignore "not loaded". */
 export function unloadLaunchAgent(plistPath) {
   const domain = launchAgentGuiDomain();

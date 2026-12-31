@@ -26,6 +26,7 @@ import { bootstrapCustomerInstall } from "./src/customerBootstrap.js";
 import { customerSetupMissing } from "./src/customerEnv.js";
 import { ensureCustomerNode, ensureCustomerRuntime } from "./src/customerRuntime.js";
 import { confirmUninstall } from "./src/install/confirmUninstall.js";
+import { acquireLauncherLock } from "./src/install/launcherLock.js";
 import { terminalSetupActive } from "./src/install/setupMarker.js";
 import { uninstallAgent } from "./src/install/uninstallAgent.js";
 import { keepTray, openCustomerUrl, readTrayMenu } from "./src/trayAdapter.mjs";
@@ -102,8 +103,19 @@ function workerEnv(dataHome, codeRoot) {
   };
 }
 
+/**
+ * Run the agent. When it already runs, this returns `{ alreadyRunning: true }` and changes nothing,
+ * so a second start never puts two traders on one account.
+ */
 export async function runLauncher(options = {}) {
   if (options.ensureNode !== false) ensureCustomerNode();
+  const lock = await (options.acquireLock || acquireLauncherLock)();
+  if (!lock.held) {
+    process.stderr.write(
+      `The Buydy agent is already running (process ${lock.pid ?? "unknown"}).\n`
+    );
+    return { alreadyRunning: true, pid: lock.pid };
+  }
   const cloneRoot =
     options.cloneRoot || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const publicClone = fs.existsSync(path.join(cloneRoot, ".buydy-source-sha"));
@@ -266,10 +278,12 @@ export async function runLauncher(options = {}) {
   async function shutdown(reason) {
     if (stopping) return;
     stopping = true;
+    lock.stopping();
     process.stderr.write(`Stopping (${reason}).\n`);
     clearInterval(pollTimer);
     await stopWorker();
     tray.stop();
+    await lock.release();
   }
 
   pollTimer = setInterval(() => {

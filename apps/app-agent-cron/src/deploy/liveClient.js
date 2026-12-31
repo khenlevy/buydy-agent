@@ -2,7 +2,7 @@
 // runs (`~/.buydy-agent`, login item `co.buydy.agent`). The repo never runs the live profile: a push
 // to main publishes, and the install updates itself. sim and paper stay repo-run dev tools.
 import fs from "node:fs";
-import { readControl } from "@buydy/se-agent";
+import { pauseAgent, readControl, resumeAgent } from "@buydy/se-agent";
 import { AGENT_PROFILES, customerCurrentPath, resolveReadStorage } from "@buydy/se-agent-profile";
 import { checkForUpdate, readUpdateStatus } from "@buydy/se-agent-update";
 import {
@@ -10,7 +10,8 @@ import {
   registerLoginItem,
   unregisterLoginItem,
 } from "../install/loginItem.js";
-import { isLaunchAgentLoaded } from "./releaseLocalMac/launchctl.js";
+import { LAUNCHER_STATE, probeLauncher } from "../install/launcherLock.js";
+import { isLaunchAgentLoaded, isLaunchAgentRunning } from "./releaseLocalMac/launchctl.js";
 import { agentHomeDir } from "./releaseLocalMac/localMacPaths.js";
 
 /** The Node the one-line installer puts in place; the repo's own Node may be older. */
@@ -54,7 +55,7 @@ export async function readLiveClientStatus(deps = {}) {
     (deps.checkForUpdate || checkForUpdate)().catch((err) => ({ error: err?.message })),
     pageHealth(AGENT_PROFILES.live.tracePort, deps.fetchFn || fetch),
   ]);
-  const timersRunning = isLoaded(CLIENT_LOGIN_LABEL);
+  const timersRunning = await isClientRunning(deps);
   const otherTraders = blockingLabels(isLoaded);
   const upToDate = update.error ? null : update.updateAvailable === false;
   return {
@@ -79,7 +80,28 @@ export async function readLiveClientStatus(deps = {}) {
   };
 }
 
-export function startLiveClient(deps = {}) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The launcher runs, from its login item or started by hand. */
+async function isClientRunning(deps) {
+  if ((deps.isRunning || isLaunchAgentRunning)(CLIENT_LOGIN_LABEL)) return true;
+  return (await (deps.probe || probeLauncher)()).state === LAUNCHER_STATE.running;
+}
+
+/** The page answers within `tries` looks; a launcher that just started needs a few seconds. */
+async function pageAnswers(deps, tries = 6) {
+  for (let i = 0; i < tries; i += 1) {
+    if (i) await (deps.sleep || sleep)(5_000);
+    if (await pageHealth(AGENT_PROFILES.live.tracePort, deps.fetchFn || fetch)) return true;
+  }
+  return false;
+}
+
+/**
+ * Start, safe to repeat. A healthy agent is left alone, a paused one resumes, and one that is
+ * stopped or broken (its trader exited, or its page is gone) is started again.
+ */
+export async function startLiveClient(deps = {}) {
   const exists = deps.exists || fs.existsSync;
   if (!exists(customerCurrentPath()) || !exists(CLIENT_NODE)) {
     return refusal("client_not_installed", INSTALL_HINT);
@@ -91,19 +113,54 @@ export function startLiveClient(deps = {}) {
       blocking,
     };
   }
+  const { dir } = resolveReadStorage(agentHomeDir, "live");
+  const control = (deps.readControl || readControl)(dir);
+  if (control.paused) (deps.resume || resumeAgent)(dir);
+  const done = {
+    ok: true,
+    target: "live-client",
+    label: CLIENT_LOGIN_LABEL,
+    resumed: control.paused,
+  };
+  const running = await isClientRunning(deps);
+  if (running) {
+    const updating = (deps.readUpdateStatus || readUpdateStatus)()?.state === "updating";
+    const healthy = updating || (control.status !== "error" && (await pageAnswers(deps)));
+    if (healthy) return { ...done, action: "already_running" };
+  }
   (deps.register || registerLoginItem)({ nodePath: CLIENT_NODE });
-  return { ok: true, target: "live-client", action: "start", label: CLIENT_LOGIN_LABEL };
+  return { ...done, action: running ? "restarted" : "started" };
 }
 
-/** Stop until `yarn agent:start:prod`: the login item goes too, so a restart does not revive it. */
-export function stopLiveClient(deps = {}) {
+/** Pause before the next cycle. The agent, its page and its menu stay up; start resumes it. */
+export function pauseLiveClient(deps = {}) {
+  if (!(deps.exists || fs.existsSync)(customerCurrentPath())) {
+    return refusal("client_not_installed", INSTALL_HINT);
+  }
+  const { dir } = resolveReadStorage(agentHomeDir, "live");
+  (deps.pause || pauseAgent)(dir);
+  return { ok: true, target: "live-client", action: "paused", label: CLIENT_LOGIN_LABEL };
+}
+
+/**
+ * Stop until `yarn agent:start:prod`: the login item goes too, so a restart does not revive it.
+ * Ok only once no launcher runs: one started by hand is not ended by removing the login item.
+ */
+export async function stopLiveClient(deps = {}) {
   (deps.unregister || unregisterLoginItem)();
-  return { ok: true, target: "live-client", action: "stop", label: CLIENT_LOGIN_LABEL };
+  for (let i = 0; i < 20; i += 1) {
+    if (i) await (deps.sleep || sleep)(1_000);
+    if (!(await isClientRunning(deps))) {
+      return { ok: true, target: "live-client", action: "stopped", label: CLIENT_LOGIN_LABEL };
+    }
+  }
+  return refusal("client_still_running", "Quit it from the Buydy menu, then check again.");
 }
 
-/** The live half of `release.js`: start, stop, or (for a release and a verify) the status. */
+/** The live half of `release.js`: start, pause, stop, or (release and verify) the status. */
 export function runLiveClientCommand(args, deps = {}) {
   if (args.has("--start-timers") || args.has("--start")) return startLiveClient(deps);
+  if (args.has("--pause")) return pauseLiveClient(deps);
   if (args.has("--stop-timers") || args.has("--stop")) return stopLiveClient(deps);
   return readLiveClientStatus(deps);
 }
