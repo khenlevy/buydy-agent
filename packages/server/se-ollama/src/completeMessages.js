@@ -1,4 +1,8 @@
-import { assertLoopbackOrAllowedHost, OLLAMA_DEFAULT_BASE_URL } from "./config.js";
+import {
+  assertLoopbackOrAllowedHost,
+  OLLAMA_DEFAULT_BASE_URL,
+} from "./config.js";
+import { chatPost } from "./completion/chatPost.js";
 import {
   bearerHeaders,
   FALLBACK_NUM_CTX,
@@ -6,10 +10,19 @@ import {
   unloadIfContextDiffers,
 } from "./completion/modelContext.js";
 import { readNativeChatResponse } from "./completion/nativeStream.js";
-import { parseNativeChatResult, parseOpenAiChatResult } from "./completion/parseResponse.js";
-import { buildChatRequest, normalizeOllamaBaseUrl } from "./completion/requestBody.js";
+import {
+  parseNativeChatResult,
+  parseOpenAiChatResult,
+} from "./completion/parseResponse.js";
+import {
+  buildChatRequest,
+  normalizeOllamaBaseUrl,
+} from "./completion/requestBody.js";
 
-export { toOpenAiMessages, toOpenAiToolDefinitions } from "./completion/messageTransforms.js";
+export {
+  toOpenAiMessages,
+  toOpenAiToolDefinitions,
+} from "./completion/messageTransforms.js";
 export {
   extractInlineToolCalls,
   splitThinkBlocks,
@@ -22,7 +35,11 @@ export {
  */
 function linkAbort(signal, timeoutMs) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
   const onStop = () => controller.abort();
   if (signal) {
     if (signal.aborted) controller.abort();
@@ -30,11 +47,22 @@ function linkAbort(signal, timeoutMs) {
   }
   return {
     signal: controller.signal,
+    timedOut: () => timedOut,
     dispose() {
       clearTimeout(timer);
       signal?.removeEventListener?.("abort", onStop);
     },
   };
+}
+
+/** Our own deadline, named: a bare "aborted" does not say the model was too slow. */
+function modelTimeoutError(timeoutMs, cause) {
+  const err = new Error(
+    `model_timeout: the local model gave no full answer in ${Math.round(timeoutMs / 1000)}s`,
+  );
+  err.reason = "model_timeout";
+  err.cause = cause;
+  return err;
 }
 
 function assertCompletionInput({ model, messages }) {
@@ -63,7 +91,7 @@ function assertCompletionInput({ model, messages }) {
  * @param {boolean} [opts.allowRemoteHost=false]
  * @param {Array<string>} [opts.allowedHosts]
  * @param {number} [opts.numCtx] When set, call native `/api/chat` so `options.num_ctx` is honored. `/v1/chat/completions` cannot set it.
- * @param {typeof fetch} [opts.fetchFn=fetch]
+ * @param {typeof fetch} [opts.fetchFn] Test seam. The chat call itself defaults to {@link chatPost}.
  * @param {AbortSignal} [opts.signal] Cancels the call when the trader is stopped.
  */
 export async function completeOllamaMessages(opts) {
@@ -81,7 +109,7 @@ export async function completeOllamaMessages(opts) {
     think = false,
     numCtx = null,
     responseFormat = null,
-    fetchFn = fetch,
+    fetchFn = null,
     signal = null,
   } = opts;
   assertCompletionInput({ model, messages });
@@ -108,13 +136,13 @@ export async function completeOllamaMessages(opts) {
       model: trimmedModel,
       numCtx,
       apiKey,
-      fetchFn,
+      fetchFn: fetchFn || fetch,
     });
   }
 
   const abort = linkAbort(signal, timeoutMs);
   try {
-    const resp = await fetchFn(endpoint, {
+    const resp = await (fetchFn || chatPost)(endpoint, {
       method: "POST",
       headers: bearerHeaders(apiKey, { "content-type": "application/json" }),
       body: JSON.stringify(body),
@@ -133,12 +161,17 @@ export async function completeOllamaMessages(opts) {
       ) {
         return completeOllamaMessages({ ...opts, numCtx: FALLBACK_NUM_CTX });
       }
-      throw new Error(`Ollama API error ${resp.status}: ${errText.slice(0, 400)}`);
+      throw new Error(
+        `Ollama API error ${resp.status}: ${errText.slice(0, 400)}`,
+      );
     }
 
     return useNative
       ? parseNativeChatResult(await readNativeChatResponse(resp), trimmedModel)
       : parseOpenAiChatResult(await resp.json(), trimmedModel);
+  } catch (error) {
+    if (abort.timedOut()) throw modelTimeoutError(timeoutMs, error);
+    throw error;
   } finally {
     abort.dispose();
   }

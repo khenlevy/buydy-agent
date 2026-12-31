@@ -1,8 +1,8 @@
 /**
  * Accumulate native `/api/chat` NDJSON stream chunks (or a single non-streamed JSON object
  * from unit-test stubs) into the exact same native response shape.
- * Streaming causes Ollama to send HTTP 200 headers immediately, preventing Node 22 Undici's
- * 300s `headersTimeout` from dropping slow Metal prefill + reasoning turns before 480s.
+ * The headers come with the first chunk, after the model is loaded and the prompt is read;
+ * `chatPost.js` is what waits for them past fetch's 300 s limit.
  */
 
 function createNdjsonAccumulator() {

@@ -46,6 +46,8 @@ export function classifyCycleFailure(message) {
   if (/fetch failed|ECONNREFUSED|ECONNRESET|EAI_AGAIN|socket hang up/i.test(text)) {
     return "ollama_unreachable";
   }
+  // Not retried in place: the next cycle checks the holdings' stops first.
+  if (/^model_timeout\b/.test(text)) return "model_timeout";
   if (/aborted/i.test(text)) return "aborted";
   // Undici's exact message when the response body is cancelled mid-read (prod 2026-12-16).
   if (text === "terminated") return "connection_terminated";

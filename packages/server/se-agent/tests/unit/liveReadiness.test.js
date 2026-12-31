@@ -584,6 +584,10 @@ describe("cycle failure names the dependency that is down", async () => {
       "ollama_unreachable",
     );
     assert.equal(classifyCycleFailure("fetch failed"), "ollama_unreachable");
+    assert.equal(
+      classifyCycleFailure("model_timeout: the local model gave no full answer in 480s"),
+      "model_timeout"
+    );
     assert.equal(classifyCycleFailure("This operation was aborted"), "aborted");
     assert.equal(classifyCycleFailure("terminated"), "connection_terminated");
     assert.equal(classifyCycleFailure("something terminated later"), null);
