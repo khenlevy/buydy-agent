@@ -129,7 +129,16 @@ export function renderSetup({ menu, settings }) {
  * The Status view a client install shows: the agent's state and actions (the tray's menu), its
  * connections, what it costs this machine (RAM, CPU, the loaded model), and its settings.
  */
-export function renderControls({ menu, health, paused, startable = paused, updateStatus, settings, machine, release }) {
+export function renderControls({
+  menu,
+  health,
+  paused,
+  startable = paused,
+  updateStatus,
+  settings,
+  machine,
+  release,
+}) {
   const buydy = menu.find((item) => item.id === AGENT_MENU_ITEM.buydyLogin);
   const buttons = menu
     .filter((item) => !PAGE_HIDDEN.has(item.id))
