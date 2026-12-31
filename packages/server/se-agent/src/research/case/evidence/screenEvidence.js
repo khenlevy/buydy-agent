@@ -18,17 +18,6 @@ function triageMeta(result) {
   };
 }
 
-/**
- * Sector of each screened stock. The research walk reads it to skip a sector the book has filled.
- * The full triage rows stay out of the saved screen: they would also reorder the walk.
- */
-function sectorRowsOf(result) {
-  return (Array.isArray(result?.triageRows) ? result.triageRows : [])
-    .filter((row) => row?.symbol && row.sector && row.type !== "etf")
-    .slice(0, MAX_TRIAGE_ROWS)
-    .map((row) => ({ symbol: row.symbol, sector: row.sector }));
-}
-
 export function evidenceFromScreen(result) {
   const ranks = cursorRanks(result);
   const symbols = ranks.map((row) => row.symbol);
@@ -52,7 +41,7 @@ export function evidenceFromScreen(result) {
   };
   const sessionLine = screenSessionLine(screenShape, new Date(), earningsReportDates);
   const coverage = screenCoverage(result);
-  const sectorRows = sectorRowsOf(result);
+  const bySector = result?.symbolsBySector;
   return {
     state: "OBSERVED",
     operation: "screen",
@@ -62,7 +51,7 @@ export function evidenceFromScreen(result) {
     metricGaps: coverage.gaps,
     metricPresent: coverage.present,
     ...triage,
-    ...(sectorRows.length ? { sectorRows } : {}),
+    ...(bySector && Object.keys(bySector).length ? { symbolsBySector: bySector } : {}),
     summary: order
       ? `Screen matched ${matched}. Percentile order: ${order}. ${sessionLine}`
       : `Screen matched ${matched}. ${sessionLine}`,

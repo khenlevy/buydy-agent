@@ -29,6 +29,24 @@ function triageReadings(company) {
   return { raw, sector, industry };
 }
 
+/**
+ * Every listed stock by sector, for the walk to skip a sector the book has filled. Not capped like
+ * the triage rows: a whole-market screen lists about 6,500 names, and one without a sector here
+ * would be researched and then refused.
+ *
+ * @returns {Record<string, string[]>}
+ */
+export function symbolsBySector(companies) {
+  const out = {};
+  for (const company of Array.isArray(companies) ? companies : []) {
+    const symbol = String(company?.symbol || "").toUpperCase();
+    const sector = String(company?.sector || "").trim();
+    if (!symbol || !sector || company.type === "etf") continue;
+    (out[sector] ||= []).push(symbol);
+  }
+  return out;
+}
+
 /** Compact rows the research store keeps for triage (at most 2000). */
 export function slimTriageRows(companies) {
   const rows = [];

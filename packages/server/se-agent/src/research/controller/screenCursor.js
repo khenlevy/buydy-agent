@@ -84,9 +84,12 @@ export async function firstOpenUnfinished(store, symbols, { skip = [], now = new
   return null;
 }
 
-/** Rows of a saved screen that name a sector: `sectorRows`, and triage rows where a store kept them. */
+/** A saved screen's stocks with their sector, from `symbolsBySector` and any triage rows kept. */
 export function screenSectorRows(screen) {
-  return [...(screen?.triageRows || []), ...(screen?.sectorRows || [])];
+  const listed = Object.entries(screen?.symbolsBySector || {}).flatMap(([sector, symbols]) =>
+    (symbols || []).map((symbol) => ({ symbol, sector }))
+  );
+  return [...(screen?.triageRows || []), ...listed];
 }
 
 /**

@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fullSectorSymbols, nextFreshSymbol } from "../../src/research/controller/screenCursor.js";
+import {
+  fullSectorSymbols,
+  nextFreshSymbol,
+} from "../../src/research/controller/screenCursor.js";
 import { evidenceFromScreen } from "../../src/research/case/evidence/screenEvidence.js";
+import { symbolsBySector } from "../../src/tools/stockScreen/triageRows.js";
 import { nextFreshWalkFallback } from "../../src/agentLoop/runIteration.js";
 
 const NOW = new Date("2026-12-31T05:20:00Z"); // Shanghai trades.
 const held = (sector, n) =>
-  Array.from({ length: n }, (_, i) => ({ symbol: `H${i}.US`, sector, marketValueUsd: 100 }));
+  Array.from({ length: n }, (_, i) => ({
+    symbol: `H${i}.US`,
+    sector,
+    marketValueUsd: 100,
+  }));
 const triageRows = [
   { symbol: "600104.SHG", sector: "Industrials" },
   { symbol: "600028.SHG", sector: "Energy" },
@@ -36,11 +44,21 @@ test("a full sector is skipped on the walk and among unfinished seats", async ()
   assert.equal(await nextFreshSymbol(store, { now: NOW }), "600104.SHG");
   const withRows = {
     ...store,
-    latestFreshScreen: async () => ({ readySymbols: [], unreadableSymbols: [], triageRows }),
+    latestFreshScreen: async () => ({
+      readySymbols: [],
+      unreadableSymbols: [],
+      triageRows,
+    }),
   };
   const provisional = ["600104.SHG", "600028.SHG"];
-  assert.equal(await nextFreshSymbol(withRows, { provisional, now: NOW }), "600104.SHG");
-  assert.equal(await nextFreshSymbol(withRows, { provisional, book, now: NOW }), "600028.SHG");
+  assert.equal(
+    await nextFreshSymbol(withRows, { provisional, now: NOW }),
+    "600104.SHG",
+  );
+  assert.equal(
+    await nextFreshSymbol(withRows, { provisional, book, now: NOW }),
+    "600028.SHG",
+  );
 });
 
 test("a lead that only the market walk lists is skipped when its sector is full", async () => {
@@ -54,7 +72,11 @@ test("a lead that only the market walk lists is skipped when its sector is full"
         ],
       },
     },
-    pass: { untilStop: true, sectorHoldings: held("Energy", 3), equityUsd: 8000 },
+    pass: {
+      untilStop: true,
+      sectorHoldings: held("Energy", 3),
+      equityUsd: 8000,
+    },
     researchStore: {
       latestFreshScreen: async () => ({ triageRows: [] }),
       cooldownMap: async () => new Map(),
@@ -71,12 +93,15 @@ test("a saved screen keeps the sectors, so a full sector is skipped after it is 
     companies: [],
     readySymbols: ["600104.SHG", "600028.SHG"],
     unreadableSymbols: [],
-    triageRows: [...triageRows, { symbol: "510300.SHG", sector: "Energy", type: "etf" }],
+    symbolsBySector: symbolsBySector([
+      ...triageRows,
+      { symbol: "510300.SHG", sector: "Energy", type: "etf" },
+    ]),
   });
-  assert.deepEqual(saved.sectorRows, [
-    { symbol: "600104.SHG", sector: "Industrials" },
-    { symbol: "600028.SHG", sector: "Energy" },
-  ]);
+  assert.deepEqual(saved.symbolsBySector, {
+    Industrials: ["600104.SHG"],
+    Energy: ["600028.SHG"],
+  });
   const store = {
     latestFreshScreen: async () => JSON.parse(JSON.stringify(saved)),
     cooldownMap: async () => new Map(),
@@ -91,14 +116,27 @@ test("a name from this run's own screen is skipped when the saved one does not l
     stockScreens: [
       {
         symbols: ["600104.SHG", "600028.SHG"],
-        sectorRows: [{ symbol: "600104.SHG", sector: "Industrials" }],
+        symbolsBySector: { Industrials: ["600104.SHG"] },
       },
     ],
-    pass: { untilStop: true, sectorHoldings: held("Industrials", 3), equityUsd: 8000 },
+    pass: {
+      untilStop: true,
+      sectorHoldings: held("Industrials", 3),
+      equityUsd: 8000,
+    },
     researchStore: {
-      latestFreshScreen: async () => ({ sectorRows: [] }),
+      latestFreshScreen: async () => ({}),
       cooldownMap: async () => new Map(),
     },
   };
   assert.equal(await nextFreshWalkFallback(run, new Set(), NOW), "600028.SHG");
+});
+
+test("a whole-market screen keeps every stock's sector", () => {
+  // 2026-12-31: the live screen listed 6,574 stocks, over three times the triage row cap.
+  const companies = Array.from({ length: 6574 }, (_, i) => ({
+    symbol: `S${i}.US`,
+    sector: "Energy",
+  }));
+  assert.equal(symbolsBySector(companies).Energy.length, 6574);
 });

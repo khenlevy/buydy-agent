@@ -13,7 +13,7 @@ import {
   orderCompaniesForLiveDisplay,
   rankOrderRows,
 } from "./stockScreen/screenOrdering.js";
-import { slimTriageRows } from "./stockScreen/triageRows.js";
+import { slimTriageRows, symbolsBySector } from "./stockScreen/triageRows.js";
 import { SCREEN_STOCKS_HEATMAP_INPUT_SCHEMA } from "./stockScreen/screenInputSchema.js";
 
 /**
@@ -85,6 +85,7 @@ export function createScreenStocksHeatmapTool(provider, options = {}) {
         ...shaped,
         ...triage,
         triageRows: slimTriageRows(listed),
+        symbolsBySector: symbolsBySector(listed),
         earningsReportDates,
         viewIdPinned: context?.traderPolicy?.pinHeatmapView === true,
         skippedAvoid,
