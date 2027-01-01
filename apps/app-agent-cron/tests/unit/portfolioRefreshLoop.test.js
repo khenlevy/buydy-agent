@@ -17,7 +17,11 @@ function deps({ token = "", ready = true, refresh } = {}) {
       refresh ||
       (async (input) => {
         seen.refreshed = input;
+        return { performance: { points: [], updatedAt: "t1" } };
       }),
+    reportResults: async (performance) => {
+      seen.reported = performance;
+    },
   };
 }
 
@@ -28,10 +32,17 @@ test("without Buydy Login the IBKR figures still refresh; dividends wait for the
   assert.equal(d.seen.brokerProvider, null);
 });
 
-test("with a token, dividends are read too", async () => {
+test("with a token, dividends are read too and the daily series goes to Buydy", async () => {
   const d = deps({ token: "t" });
   await refreshPortfolioOnce(d);
   assert.equal(typeof d.seen.refreshed.dataProvider.getCompanyDeepDive, "function");
+  assert.deepEqual(d.seen.reported, { points: [], updatedAt: "t1" });
+});
+
+test("without a token nothing is sent to Buydy", async () => {
+  const d = deps();
+  await refreshPortfolioOnce(d);
+  assert.equal(d.seen.reported, undefined);
 });
 
 test("a broker that is not signed in writes nothing", async () => {

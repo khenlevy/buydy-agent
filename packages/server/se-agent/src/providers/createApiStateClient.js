@@ -137,6 +137,10 @@ export function createApiStateClient(options) {
       const body = await send("PUT", `${STATE_PATH}/memory`, rest);
       return body?.memory;
     },
+    /** The account's daily value and growth from IBKR, for the customer's results on Buydy. */
+    async reportAccountDaily(daily) {
+      return send("PUT", `${STATE_PATH}/results`, { daily });
+    },
     createResearchStore() {
       return {
         getOpenCase: () => callCase("getOpenCase"),

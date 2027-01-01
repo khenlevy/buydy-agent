@@ -1,36 +1,8 @@
 import { renderViewBar } from "../viewBar.js";
+import { moneyPutIn } from "@buydy/iso-business-types/agentPlans";
 import { NAV_RANGES, pointsInRange } from "../traderFiles.js";
 
-/**
- * Money put in, less money taken out, up to each day. IBKR's daily series gives the account value
- * and the time-weighted growth; the part of a day's value change that the day's return does not
- * explain is money moved in or out: flow = nav - previousNav * growth / previousGrowth. The first
- * day's value counts as put in. Any missing reading makes that day and every later one null.
- *
- * @param {Array<{ nav: number|null, growth: number|null }>} daily
- * @returns {Array<number|null>}
- */
-export function moneyPutIn(daily) {
-  const out = [];
-  let total = 0;
-  let broken = false;
-  daily.forEach((row, i) => {
-    const nav = row?.nav == null ? NaN : Number(row.nav);
-    const growth = row?.growth == null ? NaN : Number(row.growth);
-    if (broken || !Number.isFinite(nav) || !(growth > 0)) {
-      broken = true;
-      out.push(null);
-      return;
-    }
-    if (i === 0) total = nav;
-    else {
-      const prev = daily[i - 1];
-      total += nav - Number(prev.nav) * (growth / Number(prev.growth));
-    }
-    out.push(total);
-  });
-  return out;
-}
+export { moneyPutIn };
 
 function localDay(now) {
   const d = now instanceof Date ? now : new Date();

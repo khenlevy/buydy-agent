@@ -5,6 +5,9 @@ import logger from "@buydy/se-logger";
 import { openBrokerSession } from "./brokerSession.js";
 import { createCycleBroker, createCycleDataProvider } from "./cycle/cycleBroker.js";
 import { refreshPortfolio } from "./portfolioFile.js";
+import { createAccountResultsReporter } from "./reportAccountResults.js";
+
+const reportToBuydy = createAccountResultsReporter();
 
 /** Each part keeps its own spacing in `refreshPortfolio`; this only wakes it up. */
 const TICK_MS = 60 * 1000;
@@ -42,10 +45,12 @@ export async function refreshPortfolioOnce(deps = {}) {
     });
     return { ok: false, reason: session.reason || "broker_not_ready" };
   }
-  await (deps.refresh || refreshPortfolio)({
+  const portfolio = await (deps.refresh || refreshPortfolio)({
     broker,
     dataProvider: token ? dataProvider : undefined,
   });
+  // The daily account series also goes to Buydy, for the customer's results and plan prices.
+  if (token) await (deps.reportResults || reportToBuydy)(portfolio?.performance);
   return { ok: true };
 }
 

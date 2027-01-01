@@ -18,7 +18,8 @@
     "./indexEtfProxies": "./src/indexEtfProxies.js",
     "./indexQuotesMetadata": "./src/indexQuotesMetadata.json",
     "./cycleWorkflow": "./src/cycleWorkflow.js",
-    "./appSeoRoutes": "./src/appSeoRoutes.js"
+    "./appSeoRoutes": "./src/appSeoRoutes.js",
+    "./agentPlans": "./src/agentPlans/index.js"
   },
   "files": [
     "src/"
