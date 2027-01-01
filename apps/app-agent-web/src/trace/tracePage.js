@@ -11,6 +11,7 @@ import { renderConversation } from "./conversation.js";
 import { CONTROLS_CLIENT_SCRIPT, renderControlsSlot } from "./controlsView.js";
 import { renderExchangeTimeline } from "./exchangeTimeline.js";
 import { PORTFOLIO_CLIENT_SCRIPT } from "./portfolioClientScript.js";
+import { PLAN_CLIENT_SCRIPT, planStyles } from "./planView.js";
 import { renderPortfolio } from "./portfolioView.js";
 import { renderRunIndicator } from "./runIndicator.js";
 import { TRACE_CLIENT_SCRIPT } from "./traceClientScript.js";
@@ -33,6 +34,7 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
   <style>
     ${traceStyles()}
     ${accessNoticeStyles()}
+    ${planStyles()}
   </style>
 </head>
 <body>
@@ -43,6 +45,8 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
         [
           { id: "agent", label: "Agent" },
           { id: "portfolio", label: "Portfolio" },
+          // Shown once the page's server answers `/api/plan`.
+          { id: "plan", label: "Plan", hidden: true },
           // A client install's server fills the Status view and the page script shows this tab.
           { id: "status", label: "Status", hidden: true },
         ],
@@ -64,6 +68,9 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
     <div data-panel="portfolio" hidden>
       ${renderPortfolio(logDir, book)}
     </div>
+    <div data-panel="plan" hidden>
+      <div data-plan></div>
+    </div>
     <div data-panel="status" hidden>
       ${renderControlsSlot()}
     </div>
@@ -73,6 +80,7 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
     ${PORTFOLIO_CLIENT_SCRIPT}
     ${CONTROLS_CLIENT_SCRIPT}
     ${ACCESS_NOTICE_CLIENT_SCRIPT}
+    ${PLAN_CLIENT_SCRIPT}
   </script>
 </body>
 </html>`;

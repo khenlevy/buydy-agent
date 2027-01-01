@@ -14,6 +14,12 @@
  * Stripe prices for these plans do not exist yet: checkout still uses the single existing price.
  */
 
+/**
+ * The plans show to customers once each has its Stripe price. Until then checkout charges the one
+ * existing price, so only admins (payment screen) and the owner's own agent page see the plans.
+ */
+export const AGENT_PLANS_LIVE = false;
+
 export const AGENT_PLAN_IDS = Object.freeze({
   PROFIT_SHARE: 'profit_share',
   FIXED: 'fixed',

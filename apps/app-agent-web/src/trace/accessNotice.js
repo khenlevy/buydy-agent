@@ -9,7 +9,9 @@ export function accessNoticeStyles() {
     .access-notice[hidden] { display: none; }
     .access-notice h2 { margin: 0 0 4px; font-size: 16px; color: #fff3d6; }
     .access-notice p { margin: 4px 0; }
-    .access-notice a { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 8px; background: #2f6bff; color: #fff; font-weight: 650; text-decoration: none; }
+    .access-notice a, .access-notice button { display: inline-block; margin: 8px 8px 0 0; padding: 8px 14px; border: 0; border-radius: 8px; background: #2f6bff; color: #fff; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+    .access-notice button { background: #3a3120; color: #fff3d6; }
+    .access-notice button[hidden] { display: none; }
   `;
 }
 
@@ -20,6 +22,7 @@ export function renderAccessNotice() {
       <p>Your 3 free months of Buydy Agent have ended. The agent places no new orders until you pay.</p>
       <p>Everything here stays as it is: your portfolio, positions, orders and history. While it is frozen, the agent does not watch or sell your open positions. You can still manage them yourself in Interactive Brokers.</p>
       <a data-access-pay href="https://app.buydy.co/agent-token" target="_blank" rel="noopener noreferrer">Pay to resume the agent</a>
+      <button type="button" data-access-plan hidden>See your results and plans</button>
     </section>`;
 }
 
@@ -39,4 +42,10 @@ export const ACCESS_NOTICE_CLIENT_SCRIPT = `async function refreshAccessNotice()
       } catch (e) {}
     }
     refreshAccessNotice();
-    setInterval(refreshAccessNotice, 60000);`;
+    setInterval(refreshAccessNotice, 60000);
+    // Opens the Plan tab (real results and the plan prices); the plan script shows the button.
+    document.body.addEventListener('click', (event) => {
+      if (!(event.target.closest && event.target.closest('[data-access-plan]'))) return;
+      const planTab = document.querySelector('.view-bar [data-view="plan"]');
+      if (planTab) planTab.click();
+    });`;

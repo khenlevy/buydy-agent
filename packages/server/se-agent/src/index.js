@@ -195,6 +195,11 @@ export {
   createBuydyTokenCheck,
 } from "./buydyTokenCheck.js";
 export {
+  createBuydyAgentAccessReader,
+  parseBuydyAgentAccess,
+  readBuydyAgentAccess,
+} from "./buydyAgentAccess.js";
+export {
   HEARTBEAT_STALE_MS,
   readTraderHeartbeat,
   writeTraderHeartbeat,

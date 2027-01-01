@@ -14,6 +14,7 @@ import {
   buydyLoginNeeded,
   checkBuydyToken,
   createHealthMonitor,
+  readBuydyAgentAccess,
   readCustomerHealth,
   readTraderHeartbeat,
   resumeAgent,
@@ -29,6 +30,9 @@ import { readUpdateStatus } from "@buydy/se-agent-update";
 import { readMachineStatus } from "./machineStatus.js";
 import { renderAgentTrace } from "./renderAgentTrace.js";
 import { renderControls } from "./trace/controlsView.js";
+import { planModel, renderPlan } from "./trace/planView.js";
+import { readPortfolio } from "./traderFiles.js";
+import { AGENT_PLANS_LIVE } from "@buydy/iso-business-types/agentPlans";
 import { startTraceRenderer } from "./traceRenderer.js";
 import {
   maskedSettings,
@@ -150,6 +154,7 @@ export function createAgentServer(options = {}) {
   const logDir = options.logDir || agentTraderLogDir();
   const connectState = options.agentConnectState || newAgentConnectState();
   const { buydyConnected } = options;
+  const readAccess = options.readAgentAccess || readBuydyAgentAccess;
   // A saved token that Buydy refuses needs a new sign-in as much as a missing one.
   const loginNeeded = async () =>
     buydyLoginNeeded(await (options.checkToken || checkBuydyToken)(env));
@@ -191,6 +196,19 @@ export function createAgentServer(options = {}) {
           ended: token === BUYDY_TOKEN.expired,
           payUrl: buydyAgentAccessUrl(env.STOCKS_WEB_URL),
         });
+        return;
+      }
+      // The Plan tab: real results from this computer's IBKR figures, the free months' dates from
+      // Buydy, and the plan prices. Customers see the plans once they are live in Stripe; the
+      // owner's own page (no controls) always does.
+      if (url.pathname === "/api/plan" && req.method === "GET") {
+        const access = await readAccess(env);
+        const model = planModel({
+          portfolio: readPortfolio(logDir),
+          access,
+          showPlans: AGENT_PLANS_LIVE || !controls,
+        });
+        json(res, 200, { html: renderPlan(model, buydyAgentAccessUrl(env.STOCKS_WEB_URL)) });
         return;
       }
       if (!controls && url.pathname === "/connect" && req.method === "GET") {
