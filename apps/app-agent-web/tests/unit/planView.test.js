@@ -6,7 +6,7 @@ import test from "node:test";
 import { listenAgentServer } from "../../src/agentServer.js";
 import { planModel, planStartDay, renderPlan } from "../../src/trace/planView.js";
 
-const PAY_URL = "https://app.buydy.co/agent-token";
+const PAY_URL = "https://app.buydy.co/agent-token?from=agent";
 
 /**
  * IBKR's daily series as `portfolio.json` keeps it: an account of $40,000 from Jan 2 that grows
@@ -87,8 +87,8 @@ test("frozen: each plan links to the payment page with that plan", () => {
     PAY_URL
   );
   assert.match(html, /Frozen/);
-  assert.match(html, /agent-token\?plan=profit_share/);
-  assert.match(html, /agent-token\?plan=fixed/);
+  assert.match(html, /agent-token\?from=agent&amp;plan=profit_share/);
+  assert.match(html, /agent-token\?from=agent&amp;plan=fixed/);
   assert.match(html, /Best for you/);
 });
 

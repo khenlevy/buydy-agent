@@ -260,10 +260,10 @@ test("once the free months end, the page shows the frozen notice and Buydy Login
     assert.deepEqual(access, {
       ended: true,
       state: null,
-      payUrl: "https://app.buydy.co/agent-token",
+      payUrl: "https://app.buydy.co/agent-token?from=agent",
     });
     const connect = await fetch(`${base}/connect`, { redirect: "manual" });
-    assert.equal(connect.headers.get("location"), "https://app.buydy.co/agent-token");
+    assert.equal(connect.headers.get("location"), "https://app.buydy.co/agent-token?from=agent");
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
