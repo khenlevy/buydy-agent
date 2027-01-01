@@ -19,7 +19,12 @@ import { recordCloseBenchmarks } from "./transactionsFile.js";
 import { recordDecisionProblems } from "./decisionProblemsFile.js";
 import { passDecisionFacts } from "./passDecisionFacts.js";
 import { equityMarks, loadFills, loadPersistBook, mapOpenOrders } from "./persist/brokerBook.js";
-import { pricedCloses, readCloseContext } from "./persist/closedOutcomes.js";
+import {
+  closeBaselineVerifiedAfter,
+  closeDetectionGate,
+  pricedCloses,
+  readCloseContext,
+} from "./persist/closedOutcomes.js";
 import { settleClosedTheses } from "./persist/closeTheses.js";
 import { recordBookIntegrity } from "./bookIntegrity.js";
 import {
@@ -125,6 +130,7 @@ function memoryPatchFields(s) {
     playbookId: s.playbookId,
     brokerKind: s.bookKind,
     positionsVerified: !book.skipLiveBrokerSnapshot && !marks.bookChanged,
+    closeBaselineVerified: closeBaselineVerifiedAfter({ prev, book, marks }),
     updatedAt: new Date().toISOString(),
     ibkr: {
       accountId: book.account?.accountId || prev.ibkr?.accountId || null,
@@ -211,12 +217,11 @@ async function journalTrades(s, ctx) {
   await journalRecommendations(extracted.recommendations, journalOpts);
   await journalOrders(extracted.orders, toolCalls, journalOpts);
   const fills = await loadFills(ctx.broker, book.skipLiveBrokerSnapshot);
-  // A broker switch (ibkr-paper → paper-local, or back) is not a sale.
-  // The first live snapshot after that switch only replaces the book.
-  // Closes count on the following cycle, once positionsVerified is true.
+  // A broker switch (ibkr-paper → paper-local, or back) is not a sale: the first live snapshot
+  // after it only replaces the book. An unreadable broker keeps the stored book, so the next
+  // readable pass still compares against the last verified list.
   const closed = pricedCloses({
-    canDetectCloses:
-      !book.skipLiveBrokerSnapshot && !marks.bookChanged && prev.positionsVerified === true,
+    canDetectCloses: closeDetectionGate({ prev, book, marks }).canDetectCloses,
     prevPositions: prev.openPositions,
     mappedPositions: book.mappedPositions,
     fills,

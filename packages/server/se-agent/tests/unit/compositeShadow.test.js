@@ -43,6 +43,7 @@ test("reads the newest snapshot composite per symbol, null without one", async (
       date: "2026-12-18",
       composite: { score: 61.2, set: "general", groups: { value: 0.7 }, reason: null },
       dcf: { upside: 1.49 },
+      pick: { score: 0.12, coverage: 0.9, version: "backtest-2027-01-v1" },
     },
     { symbol: "FME.XETRA", date: "2026-12-17", composite: { score: 40 } },
   ]);
@@ -55,6 +56,7 @@ test("reads the newest snapshot composite per symbol, null without one", async (
     groups: { value: 0.7 },
     reason: null,
     dcfUpside: 1.49,
+    pick: { score: 0.12, coverage: 0.9, version: "backtest-2027-01-v1" },
   });
   assert.equal(out.get("DNO.OL"), null);
 });

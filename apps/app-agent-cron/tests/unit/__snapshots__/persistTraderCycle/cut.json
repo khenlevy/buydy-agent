@@ -65,7 +65,8 @@
         "nextViewId": "top-triage-6m"
       },
       "brokerKind": null,
-      "positionsVerified": true
+      "positionsVerified": true,
+      "closeBaselineVerified": true
     },
     "halt": {
       "active": false,
@@ -141,7 +142,8 @@
         "nextViewId": "top-triage-6m"
       },
       "brokerKind": null,
-      "positionsVerified": true
+      "positionsVerified": true,
+      "closeBaselineVerified": true
     }
   ],
   "journal": [

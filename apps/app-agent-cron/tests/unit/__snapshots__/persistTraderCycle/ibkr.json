@@ -85,7 +85,8 @@
         "nextViewId": "top-triage-6m"
       },
       "brokerKind": "ibkr-paper",
-      "positionsVerified": false
+      "positionsVerified": false,
+      "closeBaselineVerified": true
     },
     "halt": {
       "active": true,
@@ -181,7 +182,8 @@
         "sectorStats": {},
         "industryStats": {},
         "nextViewId": "top-triage-6m"
-      }
+      },
+      "closeBaselineVerified": true
     }
   ],
   "journal": [

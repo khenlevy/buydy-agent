@@ -87,6 +87,46 @@ export function renamedHolding(prev, nextPositions, prevKeys) {
   return candidates.length === 1 ? candidates[0] : null;
 }
 
+/** Whether the stored book was last written from a verified read (legacy memory: its flag). */
+function prevBaselineVerified(prev) {
+  if (typeof prev?.closeBaselineVerified === "boolean") return prev.closeBaselineVerified;
+  return prev?.positionsVerified === true;
+}
+
+/**
+ * Whether this pass may compare the stored book with the live one to find sales.
+ * A pass that cannot read the broker keeps the stored book unchanged, so the last verified
+ * list stays a valid baseline across any run of unreadable passes. Only a broker switch, or a
+ * book never verified since, blocks detection. A blocked check is logged with its reason.
+ *
+ * @param {{ prev: object, book: { skipLiveBrokerSnapshot: boolean }, marks: { bookChanged: boolean } }} input
+ * @returns {{ canDetectCloses: boolean, reason: string|null }}
+ */
+export function closeDetectionGate({ prev, book, marks }) {
+  let reason = null;
+  if (book.skipLiveBrokerSnapshot) reason = "broker_unreadable";
+  else if (marks.bookChanged) reason = "broker_switched";
+  else if (!prevBaselineVerified(prev)) reason = "no_verified_baseline";
+  if (reason && reason !== "broker_unreadable") {
+    logger.info("sale detection skipped this pass; the live book only replaces the stored one", {
+      action: "closeDetectionSkipped",
+      reason,
+      storedPositions: Array.isArray(prev?.openPositions) ? prev.openPositions.length : 0,
+    });
+  }
+  return { canDetectCloses: reason == null, reason };
+}
+
+/**
+ * Stored after this pass: true when the stored book is the last verified read. A pass that
+ * could not read the broker keeps the stored book, so it keeps the previous value.
+ */
+export function closeBaselineVerifiedAfter({ prev, book, marks }) {
+  if (marks.bookChanged) return false;
+  if (book.skipLiveBrokerSnapshot) return prevBaselineVerified(prev);
+  return true;
+}
+
 /** Stored positions missing from the new book, with P&L left null until a fill verifies it. */
 function detectClosedOutcomes(prevPositions, nextPositions) {
   const nextKeys = new Set(nextPositions.map((p) => p.symbol));

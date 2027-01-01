@@ -116,6 +116,16 @@ export {
 } from './metricsSnapshotIds.js';
 
 export {
+  PICK_SCORE_MIN_ADV_USD,
+  PICK_SCORE_MIN_COVERAGE,
+  PICK_SCORE_SIGNALS,
+  PICK_SCORE_VERSION,
+  computePickScore,
+  pickScoreRankPaths,
+  weightedRankScore,
+} from './pickScore.js';
+
+export {
   PERCENTILE_INVERT_CATEGORIES,
   MIXED_DIRECTION_RANK_IDS,
   shouldInvertPercentileCategory,

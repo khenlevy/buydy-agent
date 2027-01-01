@@ -159,7 +159,8 @@
         "nextViewId": "top-triage-6m"
       },
       "brokerKind": "paper-local",
-      "positionsVerified": false
+      "positionsVerified": false,
+      "closeBaselineVerified": false
     },
     "halt": {
       "active": false,
@@ -329,7 +330,8 @@
         "nextViewId": "top-triage-6m"
       },
       "brokerKind": "paper-local",
-      "positionsVerified": false
+      "positionsVerified": false,
+      "closeBaselineVerified": false
     }
   ],
   "journal": [

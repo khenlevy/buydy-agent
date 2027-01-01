@@ -213,7 +213,8 @@
         "nextViewId": "top-triage-6m"
       },
       "brokerKind": "paper-local",
-      "positionsVerified": true
+      "positionsVerified": true,
+      "closeBaselineVerified": true
     },
     "halt": {
       "active": false,
@@ -446,7 +447,8 @@
           "ok": true
         }
       ],
-      "droppedOpportunity": null
+      "droppedOpportunity": null,
+      "closeBaselineVerified": true
     }
   ],
   "journal": [
