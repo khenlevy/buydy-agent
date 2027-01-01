@@ -1,18 +1,10 @@
 #!/usr/bin/env node
 import logger from "@buydy/se-logger";
-import {
-  WAITING_FOR_BUYDY_STATUS,
-  buydyLoginNeeded,
-  checkBuydyToken,
-  installHttpAgentState,
-} from "@buydy/se-agent";
+import { installHttpAgentState } from "@buydy/se-agent";
 import { agentApiHeaders } from "./security/agentApiHeaders.js";
 import { agentHome, resolveAgentDeployMode } from "@buydy/se-agent-profile";
-import {
-  assertCustomerBrokerProfile,
-  bootCustomerProcess,
-  reloadCustomerAgentToken,
-} from "./customerEnv.js";
+import { assertCustomerBrokerProfile, bootCustomerProcess } from "./customerEnv.js";
+import { createCustomerBlockedStatus } from "./customerTradingGate.js";
 import { bootAgentProfile } from "./security/agentLaunchProfile.js";
 import { startAgentTraderScheduler } from "./startAgentTraderScheduler.js";
 import { startPortfolioRefreshLoop } from "./portfolioRefreshLoop.js";
@@ -29,12 +21,7 @@ installHttpAgentState({
 });
 
 const gate = createTraderPauseGate({
-  async blockedStatus() {
-    reloadCustomerAgentToken(process.env);
-    // Every market read needs a Buydy agent token that Buydy accepts. Without one a cycle would
-    // only fail, so the trader waits until Buydy Login saves a new one.
-    return buydyLoginNeeded(await checkBuydyToken(process.env)) ? WAITING_FOR_BUYDY_STATUS : null;
-  },
+  blockedStatus: createCustomerBlockedStatus({ env: process.env }),
 });
 const scheduler = startAgentTraderScheduler({
   beforeTick: gate.beforeTick,
