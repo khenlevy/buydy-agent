@@ -1,6 +1,7 @@
 // Entry decision for a BUY: preflight, load book and facts, run the five entry checks, then the buy gate.
 import { policyEntryReasons } from "../policy/updateTraderPolicy.js";
 import { positionIdentity } from "./bookCheck.js";
+import { isSoldOut } from "./portfolio/positionReadings.js";
 import { ENTRY_DEFAULTS } from "./entryDefaults.js";
 import { resolveBuyDecisionInputs } from "./buyDecisionInputs.js";
 import {
@@ -45,7 +46,10 @@ async function loadCandidate(provider, candidateSymbol, positions) {
 
 /** Book, deep dive, issuer listings, filings, and thesis, loaded in this order. */
 async function loadEntryFacts(input, candidateSymbol) {
-  const { account, positions, openOrders } = await loadBrokerPortfolioSnapshot(input.broker);
+  const snapshot = await loadBrokerPortfolioSnapshot(input.broker);
+  const { account, openOrders } = snapshot;
+  // A sold stock is not a holding: 600909.SHG, sold on 2026-12-31, still filled a sector place.
+  const positions = snapshot.positions.filter((row) => !isSoldOut(row));
   const { companies, candidate } = await loadCandidate(input.provider, candidateSymbol, positions);
   const inputs =
     input.decisionInputs !== undefined ? input.decisionInputs : resolveBuyDecisionInputs(candidate);

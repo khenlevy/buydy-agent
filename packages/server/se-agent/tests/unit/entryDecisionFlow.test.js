@@ -76,6 +76,26 @@ describe("evaluateEntryDecision flow", () => {
     assert.equal(result.inputs.isin, "US0000000001");
   });
 
+  it("does not count a sold stock the broker still lists at quantity 0", async () => {
+    const rows = ["H1.US", "H2.US", "H3.US"];
+    const reasonsWith = async (quantities) => {
+      const { provider, broker } = harness({
+        provider: {
+          getCompanyDeepDive: async () => ({
+            companies: ["AAA.US", ...rows].map((symbol) => deepDiveCompany(symbol, "Tech")),
+          }),
+        },
+      });
+      broker.getPositions = async () =>
+        rows.map((buydySymbol, i) => ({ buydySymbol, quantity: quantities[i], marketValue: 100 }));
+      const input = { order, provider, broker, now: NOW, ...memory };
+      return (await evaluateEntryDecision(input)).reasons;
+    };
+    assert.ok((await reasonsWith([5, 5, 5])).includes("sector_concentration"));
+    assert.ok(!(await reasonsWith([5, 5, 0])).includes("sector_concentration"));
+    assert.ok((await reasonsWith([5, 5, undefined])).includes("sector_concentration"));
+  });
+
   it("fails closed when the deep dive throws and keeps going when the side loaders throw", async () => {
     const boom = async () => {
       throw new Error("down");

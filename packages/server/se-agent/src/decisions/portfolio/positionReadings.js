@@ -16,6 +16,15 @@ export function resolvePositionQuantity(row) {
   return finitePositive(row?.quantity ?? row?.qty) || 0;
 }
 
+/**
+ * True for a row the broker still lists at quantity 0. IBKR keeps a sold stock in its position
+ * list for days. A row with no quantity is not known to be sold.
+ */
+export function isSoldOut(row) {
+  const quantity = row?.quantity ?? row?.qty;
+  return quantity != null && quantity !== "" && Number(quantity) === 0;
+}
+
 /** Per-share USD price fields in the order a broker row is trusted. */
 function usdPerSharePrice(row) {
   return (
