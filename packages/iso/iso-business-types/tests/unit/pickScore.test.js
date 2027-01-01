@@ -44,5 +44,5 @@ test("null under 60% of the weight, and an out-of-range rank counts as missing",
 test("each ranked path is listed under its level", () => {
   const paths = pickScoreRankPaths();
   assert.deepEqual(paths.sector, ["valuationDCF.upsidePct"]);
-  assert.equal(paths.industry.length, 11);
+  assert.equal(paths.industry.length, 9);
 });

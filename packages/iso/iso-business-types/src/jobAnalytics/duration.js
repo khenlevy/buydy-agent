@@ -2,6 +2,8 @@
  * Job run duration helpers (pure, no I/O).
  */
 
+import { utcDayKey } from '@buydy/iso-js';
+
 /**
  * @param {unknown} value
  * @returns {Date|null}
@@ -47,7 +49,7 @@ export function isValidRunForDailyChart(run) {
  */
 export function utcDayKeyFromDate(date) {
   if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return null;
-  return date.toISOString().slice(0, 10);
+  return utcDayKey(date) || null;
 }
 
 /**

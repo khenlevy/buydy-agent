@@ -52,6 +52,16 @@ export function clampDateMsToRange(utcMs, minMs, maxMs) {
   return t;
 }
 
+/**
+ * UTC calendar day as `YYYY-MM-DD`, or empty when the input is not a valid date.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function utcDayKey(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : '';
+}
+
 /** UTC calendar year, or null when the input is not a valid date. */
 export function utcYear(value) {
   const date = value instanceof Date ? value : new Date(value);
