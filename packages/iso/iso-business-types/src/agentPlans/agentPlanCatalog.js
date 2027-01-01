@@ -1,12 +1,11 @@
 /**
- * Buydy Agent paid plans, after the 3 free months. Every plan has the same agent; they differ
+ * Buydy Agent paid plans, after the 3 free months. Both plans have the same agent; they differ
  * only in how the price follows the customer's results:
  *
  * - Profit share: a share of new profit each month and nothing in a month without it. The
  *   customer carries no cost in a bad month.
- * - Balanced: a small fixed fee plus a smaller share of new profit.
- * - Fixed: a flat monthly price by account size, whatever the results. Cheapest in good years,
- *   and the only plan that costs money in a losing month.
+ * - Fixed: a flat monthly price by account size, whatever the results. Cheaper in good years,
+ *   and it costs money in a losing month.
  *
  * "New profit" is profit above the best level the account has reached since the agent started,
  * after money added or taken out (a high-water mark), so a customer never pays twice for the same
@@ -17,7 +16,6 @@
 
 export const AGENT_PLAN_IDS = Object.freeze({
   PROFIT_SHARE: 'profit_share',
-  BALANCED: 'balanced',
   FIXED: 'fixed',
 });
 
@@ -27,7 +25,7 @@ export const AGENT_PLAN_MIN_CHARGE_USD = 5;
 /**
  * Fixed plan: monthly price by the account value at the start of the month. Set near 10 to 12% of
  * a 16% year's profit, below Profit share's 15%, because the customer also pays in losing months.
- * The top band matches the profit plans' $300 monthly cap.
+ * The top band matches Profit share's $300 monthly cap.
  */
 export const AGENT_FIXED_PRICE_BANDS = Object.freeze([
   Object.freeze({ upToUsd: 10_000, monthlyUsd: 9 }),
@@ -43,12 +41,6 @@ export const AGENT_PLANS = Object.freeze([
     id: AGENT_PLAN_IDS.PROFIT_SHARE,
     baseMonthlyUsd: 0,
     profitShare: 0.15,
-    monthlyCapUsd: 300,
-  }),
-  Object.freeze({
-    id: AGENT_PLAN_IDS.BALANCED,
-    baseMonthlyUsd: 9,
-    profitShare: 0.08,
     monthlyCapUsd: 300,
   }),
   Object.freeze({

@@ -14,16 +14,12 @@ import {
 } from '../../src/agentPlans/index.js';
 
 const share = agentPlanById(AGENT_PLAN_IDS.PROFIT_SHARE);
-const balanced = agentPlanById(AGENT_PLAN_IDS.BALANCED);
 const fixed = agentPlanById(AGENT_PLAN_IDS.FIXED);
 
-test('plan ids are the three plans', () => {
-  assert.deepEqual(Object.values(AGENT_PLAN_IDS), [
-    'profit_share',
-    'balanced',
-    'fixed',
-  ]);
-  assert.equal(isAgentPlanId('balanced'), true);
+test('plan ids are the two plans', () => {
+  assert.deepEqual(Object.values(AGENT_PLAN_IDS), ['profit_share', 'fixed']);
+  assert.equal(isAgentPlanId('fixed'), true);
+  assert.equal(isAgentPlanId('balanced'), false);
   assert.equal(isAgentPlanId('gold'), false);
 });
 
@@ -83,12 +79,6 @@ test('profit share charges 15% of new profit, nothing under $5, at most $300', (
   assert.equal(agentPlanMonthFeeUsd(share, { newProfitUsd: 50_000 }), 300);
 });
 
-test('balanced charges $9 plus 8% of new profit, at most $300', () => {
-  assert.equal(agentPlanMonthFeeUsd(balanced, { newProfitUsd: 0 }), 9);
-  assert.equal(agentPlanMonthFeeUsd(balanced, { newProfitUsd: 600 }), 57);
-  assert.equal(agentPlanMonthFeeUsd(balanced, { newProfitUsd: 50_000 }), 300);
-});
-
 test('fixed price follows the account value at the start of the month', () => {
   assert.equal(fixedMonthlyPriceUsd(5_000), 9);
   assert.equal(fixedMonthlyPriceUsd(10_000), 9);
@@ -127,7 +117,7 @@ test('without results the offer suggests profit share and shows bad-month costs'
   const losing = Object.fromEntries(
     offer.plans.map((p) => [p.id, p.losingMonthUsd]),
   );
-  assert.deepEqual(losing, { profit_share: 0, balanced: 9, fixed: null });
+  assert.deepEqual(losing, { profit_share: 0, fixed: null });
 });
 
 test('an account down since the start gets profit share', () => {
@@ -149,8 +139,10 @@ test('suggestion follows account size and results', () => {
     ).recommendedId;
   assert.equal(pick(3_000, 16), 'profit_share');
   assert.equal(pick(10_000, 16), 'profit_share');
-  assert.equal(pick(25_000, 16), 'balanced');
-  assert.equal(pick(60_000, 16), 'balanced');
+  assert.equal(pick(25_000, 16), 'profit_share');
+  assert.equal(pick(25_000, 30), 'fixed');
+  assert.equal(pick(60_000, 30), 'fixed');
+  assert.equal(pick(60_000, -15), 'profit_share');
 });
 
 test('at a 16% year profit share keeps Buydy near 15 to 17% of the profit', () => {
