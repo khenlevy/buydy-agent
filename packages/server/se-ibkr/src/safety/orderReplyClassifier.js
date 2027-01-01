@@ -1,7 +1,8 @@
 /**
  * Message IDs from IBKR's Suppressible MessageIds list that indicate abnormal risk,
  * missing market data, size/value/price-percentage fat-finger breaches, wrong/omnibus
- * accounts, or unsupported order types — NEVER auto-confirmed under any mode.
+ * accounts, or unsupported order types — never auto-confirmed. One exception: o163 on a buy
+ * whose limit was just matched to IBKR's real-time price (`limitMatchesLiveQuote`).
  */
 export const IBKR_BLOCKED_WARNING_IDS = Object.freeze(
   new Set([
@@ -38,6 +39,8 @@ export const IBKR_SAFE_BRACKET_WARNING_IDS = Object.freeze(
   ])
 );
 
+/** IBKR's 3% price-percentage prompt. */
+const PRICE_BAND_ID = "o163";
 /** IBKR's share-count Size Limit prompt. */
 const SHARE_COUNT_SIZE_LIMIT_ID = "o383";
 /** IBKR's "order without market data" prompt. */
@@ -95,6 +98,13 @@ function textMatchesAny(text, patterns) {
 const VERDICT_RULES = [
   ({ options }) =>
     options.autoConfirmOrderWarnings === false ? [false, "auto_confirm_disabled"] : null,
+  // o163 alone, on a buy whose limit was just matched to IBKR's real-time price.
+  ({ ids, options }) =>
+    options.limitMatchesLiveQuote === true &&
+    ids.length > 0 &&
+    ids.every((id) => id === PRICE_BAND_ID)
+      ? [true, "limit_matches_live_quote"]
+      : null,
   ({ ids }) => {
     const blocked = ids.find((id) => IBKR_BLOCKED_WARNING_IDS.has(id));
     return blocked ? [false, `blocked_message_id:${blocked}`] : null;
@@ -132,6 +142,12 @@ const VERDICT_RULES = [
   },
 ];
 
+/** True when a refused warning was the 3% price prompt and nothing else. */
+export function isPriceBandWarningOnly(verdict) {
+  const ids = verdict?.messageIds || [];
+  return ids.length > 0 && ids.every((id) => id === PRICE_BAND_ID);
+}
+
 /**
  * Classifies an IBKR `/orders` precautionary warning reply item (`{ id, messageIds, message }`)
  * to prevent blind force-confirmation of dangerous margin, market-data, fat-finger, or account warnings.
@@ -141,7 +157,7 @@ const VERDICT_RULES = [
  * Buydy already validated the limit price.
  *
  * @param {object} replyItem
- * @param {{ autoConfirmOrderWarnings?: boolean, priceValidatedByBuydy?: boolean }} [options]
+ * @param {{ autoConfirmOrderWarnings?: boolean, priceValidatedByBuydy?: boolean, limitMatchesLiveQuote?: boolean }} [options]
  * @returns {{ confirmAllowed: boolean, reasonCode: string, messageIds: string[], messages: string[] }}
  */
 export function classifyIbkrOrderReply(replyItem = {}, options = {}) {

@@ -20,6 +20,7 @@ function isPendingReply(current) {
  *   logContext: { accountId: string, tradingMode: string },
  *   autoConfirmOrderWarnings: boolean,
  *   priceValidatedByBuydy?: boolean,
+ *   limitMatchesLiveQuote?: boolean,
  *   maxReplies?: number,
  *   logger: { business: Function },
  * }} params
@@ -31,6 +32,7 @@ export async function confirmOrderRepliesExclusive({
   logContext,
   autoConfirmOrderWarnings,
   priceValidatedByBuydy = false,
+  limitMatchesLiveQuote = false,
   maxReplies = DEFAULT_MAX_REPLIES,
   logger,
 }) {
@@ -42,6 +44,7 @@ export async function confirmOrderRepliesExclusive({
     const verdict = classifyIbkrOrderReply(replyItem, {
       autoConfirmOrderWarnings,
       priceValidatedByBuydy,
+      limitMatchesLiveQuote,
     });
     const verdictLog = {
       ...logContext,

@@ -134,6 +134,7 @@ export function createIbkrOrderSubmissionGuard(options = {}) {
 
   return {
     validateOrderShape,
+    assertUnderHourlyCap: () => assertUnderHourlyCap(nowFn()),
     assertCanSubmitOrder,
     recordOrderAttempt,
   };

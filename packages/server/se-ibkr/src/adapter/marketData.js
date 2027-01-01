@@ -1,11 +1,18 @@
 import { sleepMs } from "../shared/sleepMs.js";
 import {
   SNAPSHOT_FIELD_ASK,
+  SNAPSHOT_FIELD_AVAILABILITY,
   SNAPSHOT_FIELD_BID,
   SNAPSHOT_FIELD_LAST,
   parseIbkrSnapshotField,
 } from "../safety/marketSnapshot.js";
 
+const SNAPSHOT_FIELDS = [
+  SNAPSHOT_FIELD_LAST,
+  SNAPSHOT_FIELD_BID,
+  SNAPSHOT_FIELD_ASK,
+  SNAPSHOT_FIELD_AVAILABILITY,
+].join(",");
 const SNAPSHOT_CACHE_TTL_MS = 15_000;
 const SNAPSHOT_ATTEMPTS = 3;
 const SNAPSHOT_RETRY_DELAY_MS = 1_800;
@@ -79,14 +86,14 @@ export function createMarketDataReader({ requestIbkr, usingCustomFetch, nowMs })
 
   /**
    * Warms IBKR's `/iserver/marketdata/snapshot` quote stream for `conid` (which returns
-   * empty fields on the initial subscription call and populates delayed/live fields ~1.5–3s later).
+   * empty fields on the initial subscription call and populates delayed/live fields ~1.5–3s later). `fresh` skips the 15-second cache.
    */
-  async function warmMarketSnapshot(conid, { isOrderAction = true } = {}) {
+  async function warmMarketSnapshot(conid, { isOrderAction = true, fresh = false } = {}) {
     const numConid = positiveConid(conid);
     if (numConid == null || usingCustomFetch) return null;
-    const cachedRow = cachedUsableSnapshot(numConid);
+    const cachedRow = fresh ? null : cachedUsableSnapshot(numConid);
     if (cachedRow) return cachedRow;
-    const snapPath = `/iserver/marketdata/snapshot?conids=${encodeURIComponent(String(numConid))}&fields=31,84,86`;
+    const snapPath = `/iserver/marketdata/snapshot?conids=${encodeURIComponent(String(numConid))}&fields=${SNAPSHOT_FIELDS}`;
     let latestRow = null;
     for (let attempt = 0; attempt < SNAPSHOT_ATTEMPTS; attempt += 1) {
       if (attempt > 0) {

@@ -2,7 +2,12 @@ import { ibkrError } from "../shared/ibkrError.js";
 import { upperTrim } from "../shared/text.js";
 import { alignOrderToContractRules } from "../safety/alignOrderToContractRules.js";
 import { contractQuoteCurrency, contractUnitFactor } from "../safety/currencyUnits.js";
-import { reconcileOrderWithMarketSnapshot } from "../safety/marketSnapshot.js";
+import {
+  SNAPSHOT_FIELD_AVAILABILITY,
+  limitMatchesLiveQuote,
+  reconcileOrderWithMarketSnapshot,
+} from "../safety/marketSnapshot.js";
+import { isPriceBandWarningOnly } from "../safety/orderReplyClassifier.js";
 import { asWhatIfPermissionError, assertWhatIfEligibleForOrder } from "../safety/whatIfErrors.js";
 import {
   asVenueRefusalError,
@@ -213,7 +218,7 @@ export function createOrderOps(ctx) {
   }
 
   /** `POST /orders` and every reply confirmation inside one exclusive pacer lock. */
-  function submitOrderExclusive(payload, order) {
+  function submitOrderExclusive(payload, order, replyOptions = {}) {
     return pacer.runExclusive(async (pacedStep) => {
       await primer.ensureIserverAccountsPrimed(pacedStep);
       const initialResponse = await pacedStep(ordersPath, "POST", () =>
@@ -230,9 +235,61 @@ export function createOrderOps(ctx) {
         logContext: { accountId, tradingMode },
         autoConfirmOrderWarnings,
         priceValidatedByBuydy: order.priceValidatedByBuydy === true,
+        ...replyOptions,
         logger,
       });
     });
+  }
+
+  /**
+   * IBKR stopped a buy on its 3% price prompt (o163) and nothing was placed. Read a fresh quote,
+   * send once more at that price, and accept a second o163 only when the limit is within 1% of
+   * IBKR's own real-time price. Without a real-time quote the refusal stands. The quote is read
+   * between the two sends, never inside the reply lock, where another request cancels the order.
+   */
+  async function resubmitAtLiveQuote({
+    refusal,
+    order,
+    symUpper,
+    conid,
+    baseAligned,
+    contractInfo,
+  }) {
+    const row = await marketData.warmMarketSnapshot(conid, { fresh: true });
+    const aligned = reconcileOrderWithMarketSnapshot(baseAligned, row, contractInfo, {
+      side: order.side,
+      maxSharesPerOrder,
+    });
+    const matches = limitMatchesLiveQuote(aligned.limitPrice, row);
+    logger.business("[ibkr] price-band-retry", {
+      action: "priceBandRetry",
+      reason: matches ? "limit_matches_live_quote" : "no_matching_live_quote",
+      buydySymbol: symUpper,
+      conid,
+      nativeLimitPrice: aligned.limitPrice,
+      snapshotQuote: aligned.snapshotQuote,
+      availability: row?.[SNAPSHOT_FIELD_AVAILABILITY] ?? null,
+    });
+    if (!matches) throw refusal;
+    orderGuard.assertUnderHourlyCap();
+    orderGuard.recordOrderAttempt(order, conid);
+    const clientOrderId = `buydy_${conid}_${Date.now().toString(36)}_r`;
+    const payload = buildAlignedPayload({ accountId, conid, order, aligned, clientOrderId });
+    const response = await submitOrderExclusive(payload, order, { limitMatchesLiveQuote: true });
+    return { response, aligned };
+  }
+
+  /** Send the order; a buy stopped only by the 3% price prompt gets one retry at a fresh quote. */
+  async function sendOrder(input) {
+    const { order, conid, aligned } = input;
+    try {
+      const payload = buildAlignedPayload({ accountId, conid, order, aligned });
+      return { response: await submitOrderExclusive(payload, order), aligned };
+    } catch (error) {
+      const isBuy = upperTrim(order.side) === "BUY";
+      if (!isBuy || !isPriceBandWarningOnly(error?.warningVerdict)) throw error;
+      return resubmitAtLiveQuote({ ...input, refusal: error });
+    }
   }
 
   function shapeOrderReceipt({ order, response, symUpper, conid, aligned }) {
@@ -276,14 +333,13 @@ export function createOrderOps(ctx) {
 
     const { contractInfo, baseAligned } = await alignToContract(order, conid);
     recordUsdReference(order, conid, contractInfo, baseAligned);
-    const aligned = await anchorToLiveQuote(order, conid, baseAligned, contractInfo);
+    let aligned = await anchorToLiveQuote(order, conid, baseAligned, contractInfo);
     try {
       await preflightWhatIf(order, conid, aligned, symUpper);
     } catch (error) {
       throw asVenueRefusalError(error, symUpper);
     }
 
-    const payload = buildAlignedPayload({ accountId, conid, order, aligned });
     logPlacingOrder({ order, symUpper, conid, aligned, baseAligned });
 
     // Record before HTTP dispatch so an uncertain network timeout is NEVER retried by force.
@@ -291,7 +347,14 @@ export function createOrderOps(ctx) {
     readCache.invalidateAll();
     let response;
     try {
-      response = await submitOrderExclusive(payload, order);
+      ({ response, aligned } = await sendOrder({
+        order,
+        symUpper,
+        conid,
+        aligned,
+        baseAligned,
+        contractInfo,
+      }));
       assertOrderResponseAccepted(response, symUpper);
     } catch (error) {
       const failure = asVenueRefusalError(error, symUpper);

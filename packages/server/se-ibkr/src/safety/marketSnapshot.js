@@ -7,6 +7,8 @@ import { roundToIbkrTick } from "./tickRounding.js";
 export const SNAPSHOT_FIELD_LAST = "31";
 export const SNAPSHOT_FIELD_BID = "84";
 export const SNAPSHOT_FIELD_ASK = "86";
+/** Market data availability. Its first letter is the timeline: R real time, D delayed, Z/Y frozen. */
+export const SNAPSHOT_FIELD_AVAILABILITY = "6509";
 
 /** A live/EOD ratio outside this band looks like a split or corporate action. */
 const SPLIT_MISMATCH_MIN_RATIO = 0.45;
@@ -18,6 +20,8 @@ const MIN_LIVE_UPSIDE = 0.5;
 const ASK_CROSS_RATIO = 1.005;
 /** IBKR precaution o163: limit more than 3% from the reference price is refused. */
 const IBKR_PRICE_BAND = 1.03;
+/** o163 is accepted on a buy only this close to IBKR's own real-time price (Khen, 2026-12-31). */
+const LIVE_PRICE_TOLERANCE = 0.01;
 
 /**
  * Parses an IBKR `/iserver/marketdata/snapshot` price field (`31` last, `84` bid, `86` ask),
@@ -53,6 +57,29 @@ function quoteOf(fields) {
     bid: fields.bid.price,
     ask: fields.ask.price,
   };
+}
+
+/** True when IBKR marks the quote as real time, not delayed, frozen or missing. */
+export function isRealTimeSnapshot(snapshotRow) {
+  return String(snapshotRow?.[SNAPSHOT_FIELD_AVAILABILITY] ?? "").startsWith("R");
+}
+
+/**
+ * True when a limit is within 1% of IBKR's real-time last trade and ask (whichever it sent, at
+ * least one). A delayed, frozen, halted or missing quote proves nothing: false.
+ *
+ * @param {number} limitPrice
+ * @param {object|null} snapshotRow
+ */
+export function limitMatchesLiveQuote(limitPrice, snapshotRow) {
+  if (!isRealTimeSnapshot(snapshotRow) || !(limitPrice > 0)) return false;
+  const { last, bid, ask } = readSnapshotFields(snapshotRow);
+  if (last.halted || bid.halted || ask.halted) return false;
+  const prices = [last.price, ask.price].filter((price) => price > 0);
+  return (
+    prices.length > 0 &&
+    prices.every((price) => Math.abs(limitPrice / price - 1) <= LIVE_PRICE_TOLERANCE)
+  );
 }
 
 /**
