@@ -126,6 +126,20 @@ export {
 } from './pickScore.js';
 
 export {
+  TRACKED_SCORE_IDS,
+  SCORE_TOP_SIZE,
+  SCORE_TRACK_HORIZONS,
+  SCORE_MAX_CLOSE_AGE_DAYS,
+  SCORE_MIN_MEASURED_PICKS,
+  SCORE_BACKTEST_6M,
+  SCORE_RECENT_RECORDS,
+  assessScoreTrack,
+  dateDaysBefore,
+  daysBetween,
+  separateOutcomes,
+} from './scoreTracking.js';
+
+export {
   PERCENTILE_INVERT_CATEGORIES,
   MIXED_DIRECTION_RANK_IDS,
   shouldInvertPercentileCategory,

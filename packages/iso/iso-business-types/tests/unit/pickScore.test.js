@@ -19,7 +19,7 @@ test("pick score is zero at the median with full coverage", () => {
   const out = computePickScore(ranksBy(() => 0.5));
   assert.equal(out.score, 0);
   assert.equal(out.coverage, 1);
-  assert.equal(out.version, "backtest-2027-01-v1");
+  assert.equal(out.version, "backtest-2027-01-v2");
 });
 
 test("high ranks on positive weights and low ranks on negative weights score highest", () => {

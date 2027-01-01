@@ -20,6 +20,11 @@ const NOT_CALLABLE = [
   { method: "*", path: "/api/v1/eodhd-usage/*", reason: "Vendor quota. Not a research operation." },
   {
     method: "*",
+    path: "/api/v1/model-scores/*",
+    reason: "Shadow score tracking for operators. Unproven, so not research data.",
+  },
+  {
+    method: "*",
     path: "/api/v1/usage-analytics/*",
     reason: "Product analytics. Not a research operation.",
   },

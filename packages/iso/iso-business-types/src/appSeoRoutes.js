@@ -89,6 +89,7 @@ export const APP_SEO_DISALLOWED_PATHS = Object.freeze([
   '/jobs',
   '/eodhd-usage',
   '/usage',
+  '/model-scores',
   '/users',
 ]);
 

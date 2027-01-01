@@ -1431,7 +1431,7 @@
     "key": "EvToEbitdaCurrent",
     "label": "EV/EBITDA",
     "displayName": "EV/EBITDA (current)",
-    "description": "Current enterprise value divided by EBITDA. Null when the multiple is missing or not above zero. A lower multiple ranks higher.",
+    "description": "(Market cap + net debt + minority interest) divided by trailing-year EBITDA from the statements, in the statement currency, recomputed by the valuation job. Null when EBITDA is missing or not above zero, or enterprise value is not above zero. A lower multiple ranks higher.",
     "category": "valuation",
     "type": "number",
     "unit": "x",
