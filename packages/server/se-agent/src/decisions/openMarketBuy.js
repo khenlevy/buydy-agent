@@ -41,6 +41,7 @@ import {
   tradePlanInput,
 } from "./openMarket/buyOrder.js";
 import { gateBuy } from "./openMarket/buyGates.js";
+import { topUpRoomUsd } from "./openMarket/topUp.js";
 import {
   budgetFor,
   canPlaceOrders,
@@ -203,8 +204,11 @@ function withCandidateReadings(refusal, stored) {
   };
 }
 
-/** Live account, budget, and the held / working / budget blocks. */
-async function readBuyBook(input, { symbol, refuse }) {
+/**
+ * Live account, budget, and the held / working / budget blocks. A held name is bought again only
+ * as a top-up (`row.topUp`), and then only for the dollars its normal size still lacks.
+ */
+async function readBuyBook(input, { symbol, refuse, row }) {
   let portfolio;
   try {
     portfolio = await loadExecutionPortfolio(input);
@@ -218,8 +222,13 @@ async function readBuyBook(input, { symbol, refuse }) {
   }
   const budget = budgetFor(portfolio, input.riskLimits);
   if (budget.equityUsd == null) return { refusal: refuse({ reason: "account_unavailable" }) };
-  if (budget.heldSymbols.includes(symbol)) {
-    return { refusal: refuse({ reason: "already_held" }, { budget }) };
+  let topUpUsd = null;
+  if (row?.topUp === true || budget.heldSymbols.includes(symbol)) {
+    const position = portfolio.positions.find((item) => resolvePositionSymbol(item) === symbol);
+    // `budget.tranchePct` is what caps a first buy's dollars, so a top-up ends at the same size.
+    const { equityUsd, tranchePct } = budget;
+    topUpUsd = row?.topUp === true ? topUpRoomUsd(position, { equityUsd, tranchePct }) : 0;
+    if (!(topUpUsd > 0)) return { refusal: refuse({ reason: "already_held" }, { budget }) };
   }
   if (budget.workingBuySymbols.includes(symbol)) {
     return { refusal: refuse({ reason: "working_order_exists" }, { budget }) };
@@ -230,7 +239,7 @@ async function readBuyBook(input, { symbol, refuse }) {
       refusal: refuse({ reason: blockReason, reasons: [blockReason] }, { budget }),
     };
   }
-  return { portfolio, budget };
+  return { portfolio, budget, topUpUsd };
 }
 
 /** Keep a missed contract for the walk (cooldown) and for auto heal; close it once one is found. */
@@ -286,6 +295,10 @@ async function sizeBuy(input, { symbol, stored, book, refuse, now, decisionInput
     input.riskLimits || {},
     portfolio.openOrders
   );
+  if (book.topUpUsd != null) {
+    const room = Math.floor(book.topUpUsd / price.limitPrice);
+    sized.sizing.recommendedQuantity = Math.min(sized.sizing.recommendedQuantity, room);
+  }
   const isin = decisionInputs?.isin || company?.company?.isin || company?.isin || row?.isin || null;
   const seatUsd = budget?.nextTradeCapUsd;
   if (
@@ -429,16 +442,19 @@ async function submitBuy(input, ctx, { stored, book, order, closeGuard, sizing }
 
   const placement = await placeBuy(input, { ...ctx, order, budget });
   if (placement.refusal) return placement.refusal;
-  await saveBuyThesis(input, {
-    ...ctx,
-    row: stored.row,
-    company: stored.company,
-    price: stored.price,
-    sizing,
-    order,
-    limitPrice: stored.price.limitPrice,
-    fill: placement.fill,
-  });
+  // A top-up keeps the first buy's thesis: its entry date, entry upside and stop still decide exits.
+  if (book.topUpUsd == null) {
+    await saveBuyThesis(input, {
+      ...ctx,
+      row: stored.row,
+      company: stored.company,
+      price: stored.price,
+      sizing,
+      order,
+      limitPrice: stored.price.limitPrice,
+      fill: placement.fill,
+    });
+  }
   return {
     symbol,
     placed: true,
@@ -489,7 +505,7 @@ export async function executeOpenMarketBuy(input = {}) {
   if (preflight.refusal) return preflight.refusal;
   const stored = await readStoredBuy(input, ctx);
   if (stored.refusal) return stored.refusal;
-  const book = await readBuyBook(input, ctx);
+  const book = await readBuyBook(input, { ...ctx, row: stored.row });
   if (book.refusal) return withCandidateReadings(book.refusal, stored);
   const sizing = await sizeBuy(input, { ...ctx, stored, book });
   if (sizing.refusal) return sizing.refusal;

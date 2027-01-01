@@ -34,6 +34,7 @@ function sameName(identity, candidateSymbol, candidateTicker) {
 /**
  * @param {{
  *   candidateSymbol: string,
+ *   topUp?: boolean, the order fills up this holding
  *   candidateIsin?: string|null,
  *   issuerListings?: string[],
  *   listingRole?: object|null,
@@ -69,7 +70,7 @@ export function evaluateBookCheck(input = {}) {
   for (const pos of positions) {
     const id = positionIdentity(pos);
     if (sameName(id, candidateSymbol, candidateTicker)) {
-      reasons.push("already_held");
+      if (input.topUp !== true) reasons.push("already_held");
       const pnl = Number(pos.unrealizedPnl);
       if (Number.isFinite(pnl) && pnl < 0) reasons.push("adding_to_loser");
     } else if (id.symbol && issuerListings.has(id.symbol)) {

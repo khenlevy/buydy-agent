@@ -4,6 +4,7 @@ import {
   normalizeOpenMarketBuyDayState,
   selectOpenMarketBuysDue,
 } from "../decisions/screenOpenMarketBuys.js";
+import { topUpCandidates } from "../decisions/openMarket/topUp.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
 import { brokerHaltActive } from "./brokerHalt.js";
 import logger from "@buydy/se-logger";
@@ -81,7 +82,6 @@ async function reportOpenMarketCheck(run, { plan, due, screenRows, counts }) {
   });
 }
 
-/** Plan and place the open-market buys that are due now. */
 /**
  * Without the agent's theses it cannot tell its own names from the owner's, so it buys nothing
  * it could not later manage. Sells already wait the same way (`ownership_unknown`).
@@ -98,6 +98,7 @@ export async function ownershipBlocksBuys(run, heldSymbols, queue = []) {
   return true;
 }
 
+/** Plan and place the open-market buys that are due now. */
 async function buyDueNames(run, book, now) {
   const { market } = run;
   const { rows, screenRows, counts } = await collectOpenMarketBuyRows(run, {
@@ -126,6 +127,25 @@ async function buyDueNames(run, book, now) {
 }
 
 /**
+ * After new names, fill up the agent's own small winners (see `topUp.js`). One per exchange a day,
+ * through the same queue, so a top-up uses the exchange's first slot like any other buy.
+ */
+async function topUpSmallWinners(run, book, now) {
+  const { market } = run;
+  if (brokerHaltActive(market) || market.brokerHaltedThisPass) return;
+  if (market.dayState.buys.length >= MAX_OPEN_MARKET_BUYS_PER_DAY) return;
+  const scope = await loadManagedScope(run, book.heldSymbols);
+  if (scope.unknown) return;
+  const queue = topUpCandidates(market.positions, {
+    equityUsd: run.pass.equityUsd,
+    now,
+    workingSymbols: book.workingSymbols,
+    isManaged: (symbol) => book.heldSymbols.has(symbol) && (scope.all || scope.symbols.has(symbol)),
+  }).filter((item) => !market.boughtOpenMarkets.has(item.symbol));
+  if (queue.length) await placeDueBuys(run, queue, book, now);
+}
+
+/**
  * Once per step, before the model: refresh holdings and working orders, sell broken holdings
  * on open venues, then buy qualified names on open venues. Code places these orders, never the model.
  */
@@ -149,4 +169,5 @@ export async function settleOpenMarketBuys(run) {
   publishFullExchanges(run);
   if (await dailyCapReached(run)) return;
   await buyDueNames(run, book, now);
+  await topUpSmallWinners(run, book, now);
 }

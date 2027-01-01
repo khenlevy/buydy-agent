@@ -33,7 +33,7 @@ function concentrationHoldings(positions, companies) {
  *   candidateSymbol: string, candidate: object|null, inputs: object, companies: object[],
  *   issuerListings: string[], listingRole: object|null, disclosures: object, thesis: object|null,
  *   positions: object[], openOrders: object[], notionalUsd: number|null, equityUsd: number,
- *   limits: object, now: Date,
+ *   topUp?: boolean, limits: object, now: Date,
  * }} facts
  */
 export function runEntryChecks(facts) {
@@ -41,6 +41,7 @@ export function runEntryChecks(facts) {
   return {
     book: evaluateBookCheck({
       candidateSymbol: facts.candidateSymbol,
+      topUp: facts.topUp,
       candidateIsin: inputs.isin,
       identityKnown: hasShareIdentity(inputs),
       issuerListings: facts.issuerListings,
@@ -61,6 +62,8 @@ export function runEntryChecks(facts) {
       maxAdvPct: limits.maxAdvPct,
     }),
     concentration: evaluateConcentration({
+      candidateSymbol: facts.candidateSymbol,
+      topUp: facts.topUp,
       notionalUsd,
       accountEquityUsd: facts.equityUsd,
       candidateSector: readSector(candidate),

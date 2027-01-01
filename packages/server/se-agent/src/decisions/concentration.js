@@ -58,6 +58,8 @@ function weightPct(usd, equity) {
 
 /**
  * @param {{
+ *   candidateSymbol?: string,
+ *   topUp?: boolean,
  *   notionalUsd?: number|null,
  *   accountEquityUsd?: number|null,
  *   candidateSector?: string|null,
@@ -85,6 +87,9 @@ export function evaluateConcentration(input = {}) {
   if (unmapped.length > 0) reasons.push("book_sector_unmapped");
   if (!candidateSector) reasons.push("sector_unknown");
 
+  // A top-up adds dollars to a name that already has its place, so it does not need another one.
+  const takesPlace = (row) => !(input.topUp === true && row.symbol === input.candidateSymbol);
+
   let sectorUsd = notional;
   let countryUsd = notional;
   let sectorHoldings = 0;
@@ -93,7 +98,7 @@ export function evaluateConcentration(input = {}) {
     const value = resolvePositionValueUsd(row);
     if (candidateSector && row.sector && String(row.sector).trim() === candidateSector) {
       sectorUsd += value;
-      sectorHoldings += 1;
+      if (takesPlace(row)) sectorHoldings += 1;
     }
     if (candidateCountry && row.country && String(row.country).trim() === candidateCountry) {
       countryUsd += value;
@@ -117,11 +122,11 @@ export function evaluateConcentration(input = {}) {
     const value = resolvePositionValueUsd(row);
     const industry = normalizeIndustry(row.industry);
     if (industry) {
-      industryCount.set(industry, (industryCount.get(industry) || 0) + 1);
+      if (takesPlace(row)) industryCount.set(industry, (industryCount.get(industry) || 0) + 1);
       industryUsd.set(industry, (industryUsd.get(industry) || 0) + value);
     }
     for (const theme of themeTags(row.industry, row.name)) {
-      themeCount.set(theme, (themeCount.get(theme) || 0) + 1);
+      if (takesPlace(row)) themeCount.set(theme, (themeCount.get(theme) || 0) + 1);
       themeUsd.set(theme, (themeUsd.get(theme) || 0) + value);
     }
   }

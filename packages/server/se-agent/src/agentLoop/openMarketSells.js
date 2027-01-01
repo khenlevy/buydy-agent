@@ -126,6 +126,7 @@ export async function refreshHoldingsAndSell(run, heldSymbols, now) {
     const loaded = await opts.readPositions();
     if (Array.isArray(loaded)) {
       positions = loaded;
+      market.positions = loaded;
       heldSymbols.clear();
       for (const pos of positions) {
         const sym = heldPositionSymbol(pos);

@@ -18,6 +18,7 @@ export async function gateBuy(input, { order, book, decisionInputs, closeGuard, 
   );
   const entry = await evaluateEntryDecision({
     order,
+    topUp: book.topUpUsd != null,
     broker: input.broker,
     provider: input.provider,
     decisionInputs,

@@ -93,6 +93,7 @@ function gateCandidate(candidate, candidateSymbol, saleCooldown) {
  *
  * @param {{
  *   order: object,
+ *   topUp?: boolean, fill up a holding: it may be held, but never at a loss
  *   broker?: object,
  *   provider?: object,
  *   userId?: string,
@@ -114,6 +115,7 @@ export async function evaluateEntryDecision(input = {}) {
   const checks = runEntryChecks({
     ...facts,
     candidateSymbol,
+    topUp: input.topUp === true,
     notionalUsd,
     equityUsd: entryEquityUsd(account, limits),
     limits,
