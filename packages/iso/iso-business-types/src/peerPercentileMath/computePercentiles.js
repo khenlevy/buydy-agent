@@ -7,7 +7,7 @@ import {
   getPercentileMinUniqueValues,
 } from '../percentileRules.js';
 import { logPeDebug } from './peDebug.js';
-import { calculatePercentileRank } from './percentileRank.js';
+import { percentileRanker } from './percentileRank.js';
 
 const noop = () => {};
 
@@ -75,9 +75,10 @@ function validatePercentile(percentile, symbol, metricName, log) {
 
 function rankItems(items, log, metricName) {
   const sortedValues = items.map((item) => item.value).sort((a, b) => a - b);
+  const rank = percentileRanker(sortedValues);
   const result = new Map();
   items.forEach((item) => {
-    const percentile = calculatePercentileRank(item.value, sortedValues);
+    const percentile = rank(item.value);
     if (percentile === null) return;
     const validated = validatePercentile(
       percentile,

@@ -53,3 +53,40 @@ export function calculatePercentileRank(value, sortedArray) {
   }
   return (denseRankOf(value, sortedArray) - 1) / (uniqueValues.size - 1);
 }
+
+/**
+ * `calculatePercentileRank` for many values against one sorted array: the same results, with
+ * the unique values built once and each value found by binary search instead of a full scan.
+ *
+ * @param {number[]} sortedArray ascending
+ * @returns {(value: number) => number|null}
+ */
+export function percentileRanker(sortedArray) {
+  if (!Array.isArray(sortedArray) || sortedArray.length < 2) return () => null;
+  const unique = [];
+  for (const v of sortedArray)
+    if (unique.length === 0 || unique[unique.length - 1] !== v) unique.push(v);
+  // Set semantics: a NaN or an unsorted input falls back to the reference implementation.
+  const sorted = unique.every(
+    (v, i) => !Number.isNaN(v) && (i === 0 || unique[i - 1] < v),
+  );
+  if (!sorted) return (value) => calculatePercentileRank(value, sortedArray);
+  const size = unique.length;
+  return (value) => {
+    if (value === null || value === undefined || isNaN(value)) return null;
+    if (size === 1) return null;
+    if (size === 2) {
+      if (sortedArray.length < 5) return null;
+      return value === unique[0] ? 0.0 : 1.0;
+    }
+    let lo = 0;
+    let hi = size - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (unique[mid] === value) return mid / (size - 1);
+      if (unique[mid] < value) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return -1 / (size - 1);
+  };
+}

@@ -255,3 +255,39 @@ describe('peerPercentileMath', () => {
     });
   });
 });
+
+describe("percentileRanker", () => {
+  it("matches calculatePercentileRank for every value, with ties, two values and one", async () => {
+    const { calculatePercentileRank, percentileRanker } = await import(
+      "../../src/peerPercentileMath/percentileRank.js"
+    );
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const cases = [
+      [1, 1, 1],
+      [3, 3, 5, 5, 5],
+      [3, 5],
+      [-0, 0, 1, 2],
+      [4, 4, 9, 9, 9, 9],
+    ];
+    for (let n = 0; n < 40; n += 1) {
+      cases.push(
+        Array.from(
+          { length: 2 + Math.floor(rand() * 60) },
+          () => Math.round(rand() * 20) / 4 - 2,
+        ),
+      );
+    }
+    for (const values of cases) {
+      const sorted = [...values].sort((a, b) => a - b);
+      const rank = percentileRanker(sorted);
+      for (const v of [...values, 99, null, NaN]) {
+        assert.equal(
+          rank(v),
+          calculatePercentileRank(v, sorted),
+          `${v} in ${sorted}`,
+        );
+      }
+    }
+  });
+});
