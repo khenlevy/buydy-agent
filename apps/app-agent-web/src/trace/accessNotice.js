@@ -19,7 +19,7 @@ export function accessNoticeStyles() {
 export function renderAccessNotice() {
   return `<section class="access-notice" data-access-notice hidden role="status">
       <h2>Your agent is frozen</h2>
-      <p>Your 3 free months of Buydy Agent have ended. The agent places no new orders until you pay.</p>
+      <p data-access-why>Your 3 free months of Buydy Agent have ended. The agent places no new orders until you pay.</p>
       <p>Everything here stays as it is: your portfolio, positions, orders and history. While it is frozen, the agent does not watch or sell your open positions. You can still manage them yourself in Interactive Brokers.</p>
       <a data-access-pay href="https://app.buydy.co/agent-token" target="_blank" rel="noopener noreferrer">Pay to resume the agent</a>
       <button type="button" data-access-plan hidden>See your results and plans</button>
@@ -35,6 +35,11 @@ export const ACCESS_NOTICE_CLIENT_SCRIPT = `async function refreshAccessNotice()
         if (!res.ok) return;
         const access = await res.json();
         notice.hidden = access.ended !== true;
+        if (access.state === 'past_due') {
+          notice.querySelector('[data-access-why]').textContent =
+            'Your Buydy Agent payment did not go through. The agent places no new orders until it does.';
+          notice.querySelector('[data-access-pay]').textContent = 'Update your card';
+        }
         const pay = notice.querySelector('[data-access-pay]');
         if (pay && typeof access.payUrl === 'string' && access.payUrl.startsWith('https://')) {
           pay.href = access.payUrl;

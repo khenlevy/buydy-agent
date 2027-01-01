@@ -142,6 +142,9 @@ function stateLine(model) {
   if (access === "ended") {
     return `<span class="pill warn">Frozen</span><span class="plan-sub">Your free months ended on ${esc(dayText(accessEndsAt))}. Pick a plan to resume.</span>`;
   }
+  if (access === "past_due") {
+    return `<span class="pill warn">Payment failed</span><span class="plan-sub">Your last payment did not go through. Update your card to resume.</span>`;
+  }
   if (access === "active") {
     return `<span class="pill ok">Free</span><span class="plan-sub">Free until ${esc(dayText(accessEndsAt))}.</span>`;
   }
@@ -224,6 +227,14 @@ function option(plan, { best, choose, payUrl }) {
 
 function renderPlans(model, payUrl) {
   const { offer, access, accessEndsAt } = model;
+  if (access === "past_due") {
+    // Already on a plan: the card needs fixing, not a new plan.
+    return `<section class="plan-card">
+        <h2>Update your card</h2>
+        <p class="plan-sub">Your last payment did not go through. Update your card on Buydy, and the agent resumes within a minute.</p>
+        <p style="margin:12px 0 0"><a class="plan-btn" href="${esc(payUrl)}" target="_blank" rel="noopener noreferrer">Update your card</a></p>
+      </section>`;
+  }
   const ended = access === "ended";
   if (!offer) {
     if (!ended) return "";

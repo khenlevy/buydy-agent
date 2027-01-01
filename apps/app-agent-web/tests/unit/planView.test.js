@@ -126,3 +126,13 @@ test("/api/plan answers from this computer's files and Buydy's dates", async () 
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("a failed payment asks for a new card, not a new plan", () => {
+  const html = renderPlan(
+    planModel({ portfolio: null, access: { access: "past_due" }, showPlans: true }),
+    "https://app.buydy.co/agent-token"
+  );
+  assert.match(html, /Payment failed/);
+  assert.match(html, /Update your card/);
+  assert.doesNotMatch(html, /Pick one to resume/);
+});

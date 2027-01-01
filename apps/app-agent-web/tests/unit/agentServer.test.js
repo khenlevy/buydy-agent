@@ -257,7 +257,11 @@ test("once the free months end, the page shows the frozen notice and Buydy Login
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const access = await (await fetch(`${base}/api/access`)).json();
-    assert.deepEqual(access, { ended: true, payUrl: "https://app.buydy.co/agent-token" });
+    assert.deepEqual(access, {
+      ended: true,
+      state: null,
+      payUrl: "https://app.buydy.co/agent-token",
+    });
     const connect = await fetch(`${base}/connect`, { redirect: "manual" });
     assert.equal(connect.headers.get("location"), "https://app.buydy.co/agent-token");
   } finally {

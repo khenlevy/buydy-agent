@@ -192,8 +192,12 @@ export function createAgentServer(options = {}) {
       // Every tab of the page asks this to show the frozen-agent notice.
       if (url.pathname === "/api/access" && req.method === "GET") {
         const token = buydyConnected ? BUYDY_TOKEN.valid : monitor.read().buydyToken;
+        const ended = token === BUYDY_TOKEN.expired;
+        // Why it is frozen (free months over, or a failed payment), from the cached Buydy answer.
+        const state = ended ? (await readAccess(env))?.access || null : null;
         json(res, 200, {
-          ended: token === BUYDY_TOKEN.expired,
+          ended,
+          state,
           payUrl: buydyAgentAccessUrl(env.STOCKS_WEB_URL),
         });
         return;

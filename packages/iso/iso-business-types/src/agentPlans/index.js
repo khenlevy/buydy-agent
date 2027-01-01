@@ -36,3 +36,13 @@ export {
   AGENT_BILLING_STATUS,
   CHECKOUT_PURPOSE_AGENT_ACCESS,
 } from './agentBillingCodes.js';
+export {
+  AGENT_ACCESS_STATE,
+  AGENT_ACCESS_STATES,
+  AGENT_FREE_ACCESS_MONTHS,
+  addUtcMonths,
+  agentAccessEndsAt,
+  agentAccessIsOpen,
+  agentAccessNeedsPayment,
+  agentAccessState,
+} from './agentAccess.js';

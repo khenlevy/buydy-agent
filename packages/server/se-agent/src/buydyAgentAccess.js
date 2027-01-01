@@ -1,9 +1,10 @@
+import { AGENT_ACCESS_STATES } from "@buydy/iso-business-types/agentPlans";
 import { joinUrl } from "./providers/agentApiHttp.js";
 
 /** Buydy answers this even for a token whose free months ended (stocks API `/state/access`). */
 const ACCESS_PATH = "/api/v1/agent/v1/state/access";
 const REUSE_MS = 5 * 60_000;
-const ACCESS_STATES = new Set(["owner", "unlimited", "not_started", "active", "paid", "ended"]);
+const ACCESS_STATES = new Set(AGENT_ACCESS_STATES);
 
 function isoOrNull(value) {
   if (typeof value !== "string") return null;
