@@ -22,3 +22,11 @@ export {
   resultsMonthSpan,
   simulatedAgentResults,
 } from './agentPlanFees.js';
+export {
+  AGENT_BILL_END_READING_DAYS,
+  AGENT_BILL_REASONS,
+  AGENT_BILL_START_READING_DAYS,
+  agentBillCents,
+  agentBillDescription,
+  agentPeriodBill,
+} from './agentPeriodBill.js';
