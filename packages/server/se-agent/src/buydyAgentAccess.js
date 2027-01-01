@@ -1,4 +1,7 @@
-import { AGENT_ACCESS_STATES } from "@buydy/iso-business-types/agentPlans";
+import {
+  AGENT_ACCESS_STATES,
+  isAgentPlanId,
+} from "@buydy/iso-business-types/agentPlans";
 import { joinUrl } from "./providers/agentApiHttp.js";
 
 /** Buydy answers this even for a token whose free months ended (stocks API `/state/access`). */
@@ -12,11 +15,26 @@ function isoOrNull(value) {
   return Number.isNaN(time) ? null : new Date(time).toISOString();
 }
 
+function usdOrNull(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** This month's charge so far for a paying customer, or null. */
+function parseMonthSoFar(value) {
+  if (!value || !isAgentPlanId(value.planId)) return null;
+  return {
+    planId: value.planId,
+    feeUsd: usdOrNull(value.feeUsd),
+    newProfitUsd: usdOrNull(value.newProfitUsd),
+    periodEnd: isoOrNull(value.periodEnd),
+  };
+}
+
 /**
  * Keep only what the agent page shows. Anything else in the answer is dropped.
  *
  * @param {unknown} body
- * @returns {{ access: string, accessStartedAt: string|null, accessEndsAt: string|null, paidThrough: string|null }|null}
+ * @returns {{ access: string, accessStartedAt: string|null, accessEndsAt: string|null, paidThrough: string|null, monthSoFar: null|{ planId: string, feeUsd: number|null, newProfitUsd: number|null, periodEnd: string|null } }|null}
  */
 export function parseBuydyAgentAccess(body) {
   const access = body?.access;
@@ -26,6 +44,7 @@ export function parseBuydyAgentAccess(body) {
     accessStartedAt: isoOrNull(body.accessStartedAt),
     accessEndsAt: isoOrNull(body.accessEndsAt),
     paidThrough: isoOrNull(body.paidThrough),
+    monthSoFar: parseMonthSoFar(body.monthSoFar),
   };
 }
 
@@ -36,18 +55,24 @@ export function parseBuydyAgentAccess(body) {
  * @param {{ fetchFn?: typeof fetch, now?: () => number }} [deps]
  * @returns {(env?: NodeJS.ProcessEnv, timeoutMs?: number) => Promise<ReturnType<typeof parseBuydyAgentAccess>>}
  */
-export function createBuydyAgentAccessReader({ fetchFn = fetch, now = Date.now } = {}) {
+export function createBuydyAgentAccessReader({
+  fetchFn = fetch,
+  now = Date.now,
+} = {}) {
   let last = null;
   return async (env = process.env, timeoutMs = 5000) => {
     const token = String(
-      env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || ""
+      env.STOCKS_AGENT_ACCESS_TOKEN || env.STOCKS_AGENT_SERVICE_TOKEN || "",
     ).trim();
     const baseUrl = String(env.STOCKS_API_URL || "").trim();
     if (!token || !baseUrl) return null;
     if (last?.token === token && now() - last.at < REUSE_MS) return last.access;
     try {
       const res = await fetchFn(joinUrl(baseUrl, ACCESS_PATH), {
-        headers: { accept: "application/json", authorization: `Bearer ${token}` },
+        headers: {
+          accept: "application/json",
+          authorization: `Bearer ${token}`,
+        },
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!res.ok) return null;

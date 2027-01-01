@@ -30,7 +30,8 @@ export function createAccountResultsReporter(deps = {}) {
       sentFor = updatedAt;
       return { sent: true, days: daily.length };
     } catch (error) {
-      // An ended free period answers 401 until the customer pays; the next refresh tries again.
+      // A frozen agent still reports (the API accepts results from an ended token); a 401 here
+      // means the token was revoked or replaced. The next refresh tries again.
       logger.warn("account results not sent to Buydy", {
         action: "accountResultsReportFailed",
         reason: error?.statusCode === 401 ? "buydy_token_refused" : "report_failed",

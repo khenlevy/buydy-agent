@@ -12,6 +12,12 @@ export const AGENT_BILLING_STATUS = Object.freeze({
   NOTHING_TO_CHARGE: 'nothing_to_charge',
   PAID: 'paid',
   PAYMENT_FAILED: 'payment_failed',
+  /** The whole charge was refunded. A partial refund keeps `paid` and records `refundedCents`. */
+  REFUNDED: 'refunded',
+  /** The customer's bank opened a dispute (chargeback) on the charge. */
+  DISPUTED: 'disputed',
+  /** The dispute closed in the customer's favor: the money went back to them. */
+  DISPUTE_LOST: 'dispute_lost',
 });
 
 /**

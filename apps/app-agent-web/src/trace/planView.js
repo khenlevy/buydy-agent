@@ -90,7 +90,9 @@ function signedPct(value) {
 /** "Apr 15, 2027" for a `YYYY-MM-DD` day or an ISO time, read as a calendar day. */
 function dayText(value) {
   if (!value) return "";
-  const time = Date.parse(value.length === 10 ? `${value}T00:00:00.000Z` : value);
+  const time = Date.parse(
+    value.length === 10 ? `${value}T00:00:00.000Z` : value,
+  );
   if (Number.isNaN(time)) return "";
   return new Date(time).toLocaleDateString("en-US", {
     month: "short",
@@ -104,7 +106,7 @@ function fixedBandsText() {
   return AGENT_FIXED_PRICE_BANDS.map((band) =>
     band.upToUsd == null
       ? `Above that: $${band.monthlyUsd}`
-      : `Up to ${usd(band.upToUsd)}: $${band.monthlyUsd}`
+      : `Up to ${usd(band.upToUsd)}: $${band.monthlyUsd}`,
   ).join("\n");
 }
 
@@ -116,7 +118,9 @@ function fixedBandsText() {
  */
 export function planStartDay(access) {
   const started = access?.accessStartedAt;
-  return typeof started === "string" && started.length >= 10 ? started.slice(0, 10) : null;
+  return typeof started === "string" && started.length >= 10
+    ? started.slice(0, 10)
+    : null;
 }
 
 /**
@@ -126,15 +130,31 @@ export function planStartDay(access) {
  */
 export function planModel({ portfolio, access = null, showPlans = false }) {
   const startDay = planStartDay(access);
-  const results = agentResultsFromDaily(portfolio?.performance?.points || [], { startDay });
+  const results = agentResultsFromDaily(portfolio?.performance?.points || [], {
+    startDay,
+  });
   const offer = agentPlanOffer(results);
   return {
     access: access?.access || null,
     accessEndsAt: access?.accessEndsAt || null,
     paidThrough: access?.paidThrough || null,
+    monthSoFar: access?.monthSoFar || null,
     results,
     offer: showPlans ? offer : null,
   };
+}
+
+const planName = (id) =>
+  id === AGENT_PLAN_IDS.PROFIT_SHARE ? "Pay from profit" : "Fixed price";
+
+/** " This month so far: $18.60 on Pay from profit, billed Jun 15." or "". */
+function monthSoFarText(month) {
+  if (!month || month.feeUsd == null) return "";
+  const name = planName(month.planId);
+  const when = month.periodEnd
+    ? `, billed ${esc(dayText(month.periodEnd))}`
+    : "";
+  return ` This month so far: ${esc(usd(month.feeUsd, 2))} on ${esc(name)}${when}.`;
 }
 
 function stateLine(model) {
@@ -152,7 +172,7 @@ function stateLine(model) {
     return `<span class="pill ok">Free</span><span class="plan-sub">Your 3 free months start when the agent first connects.</span>`;
   }
   if (access === "paid") {
-    return `<span class="pill ok">Paid</span><span class="plan-sub">${paidThrough ? `Paid through ${esc(dayText(paidThrough))}.` : "Your plan is active."}</span>`;
+    return `<span class="pill ok">Paid</span><span class="plan-sub">${paidThrough ? `Paid through ${esc(dayText(paidThrough))}.` : "Your plan is active."}${monthSoFarText(model.monthSoFar)}</span>`;
   }
   if (access === "owner" || access === "unlimited") {
     return `<span class="pill ok">Unlimited</span><span class="plan-sub">No payment needed.</span>`;
@@ -206,7 +226,7 @@ function planUrl(payUrl, id) {
 
 function option(plan, { best, choose, payUrl }) {
   const share = plan.id === AGENT_PLAN_IDS.PROFIT_SHARE;
-  const name = share ? "Pay from profit" : "Fixed price";
+  const name = planName(plan.id);
   const price = share
     ? `${plan.profitSharePct}%<small>of new profit</small> ${hint(HINTS.newProfit)}`
     : `${esc(usd(plan.fixedMonthlyUsd))}<small>a month</small> ${hint(`Set by account size:\n${fixedBandsText()}`)}`;
@@ -250,7 +270,13 @@ function renderPlans(model, payUrl) {
       ? `You pick one when your free months end on ${dayText(accessEndsAt)}.`
       : "You pick one when your free months end.";
   const options = offer.plans
-    .map((plan) => option(plan, { best: plan.id === offer.recommendedId, choose: ended, payUrl }))
+    .map((plan) =>
+      option(plan, {
+        best: plan.id === offer.recommendedId,
+        choose: ended,
+        payUrl,
+      }),
+    )
     .join("");
   return `<section class="plan-card">
       <h2>${ended ? "Pick a plan" : "After your free months"}</h2>
