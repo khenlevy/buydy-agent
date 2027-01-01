@@ -246,6 +246,25 @@ test("Buydy Login signs in again when Buydy refuses the saved token", async () =
   }
 });
 
+test("once the free months end, the page shows the frozen notice and Buydy Login opens payment", async () => {
+  const server = await listenAgentServer({
+    port: 0,
+    env: { AGENT_PROFILE: "live", STOCKS_AGENT_ACCESS_TOKEN: "bdy_agt_old" },
+    checkToken: async () => "expired",
+    healthMonitor: { read: () => ({ buydyToken: "expired", checking: {} }), recheck() {} },
+    logDir: fs.mkdtempSync(path.join(os.tmpdir(), "buydy-expired-")),
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const access = await (await fetch(`${base}/api/access`)).json();
+    assert.deepEqual(access, { ended: true, payUrl: "https://app.buydy.co/agent-token" });
+    const connect = await fetch(`${base}/connect`, { redirect: "manual" });
+    assert.equal(connect.headers.get("location"), "https://app.buydy.co/agent-token");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test("the sign-in window counts down to its close", async () => {
   const { renderAgentConnected } = await import("../../src/agentConnect.js");
   const script = renderAgentConnected().match(/<script>([\s\S]*)<\/script>/)[1];

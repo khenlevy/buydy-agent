@@ -61,6 +61,12 @@ export function buydyRegisterUrl(webOrigin, { callback, state }) {
   return url.toString();
 }
 
+/** The Buydy page that shows the user's agent access and takes the payment that resumes it. */
+export function buydyAgentAccessUrl(webOrigin) {
+  const origin = String(webOrigin || "https://app.buydy.co").replace(/\/+$/, "");
+  return `${origin}/agent-token`;
+}
+
 /** The register page may post the token only from Buydy or a local dashboard. */
 export function agentConnectOriginAllowed(origin) {
   const value = String(origin || "");

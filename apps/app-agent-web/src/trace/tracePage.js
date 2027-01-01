@@ -1,6 +1,11 @@
 import { renderTransactions } from "../renderTransactions.js";
 import { renderViewBar } from "../viewBar.js";
 import { currentWindow } from "./accountView.js";
+import {
+  ACCESS_NOTICE_CLIENT_SCRIPT,
+  accessNoticeStyles,
+  renderAccessNotice,
+} from "./accessNotice.js";
 import { renderBoard } from "./boardView.js";
 import { renderConversation } from "./conversation.js";
 import { CONTROLS_CLIENT_SCRIPT, renderControlsSlot } from "./controlsView.js";
@@ -27,6 +32,7 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
   <title>Buydy agent</title>
   <style>
     ${traceStyles()}
+    ${accessNoticeStyles()}
   </style>
 </head>
 <body>
@@ -44,6 +50,7 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
       )}
       ${renderRunIndicator(cards[0])}
     </div>
+    ${renderAccessNotice()}
     <div data-panel="agent">
       <div class="layout">
         <div>
@@ -65,6 +72,7 @@ export function renderTracePage({ logDir, cards, picks, book, records }) {
     ${TRACE_CLIENT_SCRIPT}
     ${PORTFOLIO_CLIENT_SCRIPT}
     ${CONTROLS_CLIENT_SCRIPT}
+    ${ACCESS_NOTICE_CLIENT_SCRIPT}
   </script>
 </body>
 </html>`;

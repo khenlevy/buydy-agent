@@ -1,6 +1,6 @@
 /**
- * Shadow composite and pick scores: the latest daily snapshot's composite and backtest pick
- * score (scanner job syncMetricsSnapshots) copied next to a research decision or a seat change.
+ * Shadow scores: the latest daily snapshot's composite, backtest pick score and rank models
+ * (scanner job syncMetricsSnapshots) copied next to a research decision or a seat change.
  * Recorded only. No decision, gate, rank or size reads it.
  */
 import logger from "@buydy/se-logger";
@@ -19,6 +19,7 @@ function toShadow(row) {
     reason: row.composite?.reason ?? null,
     dcfUpside: row.dcf?.upside ?? null,
     pick: row.pick ?? null,
+    rankModels: row.rankModels ?? null,
   };
 }
 
@@ -53,7 +54,9 @@ export async function readShadowComposites(database, symbols) {
       .collection(METRICS_SNAPSHOTS)
       .find(
         { symbol: { $in: wanted } },
-        { projection: { symbol: 1, date: 1, composite: 1, pick: 1, "dcf.upside": 1 } }
+        {
+          projection: { symbol: 1, date: 1, composite: 1, pick: 1, rankModels: 1, "dcf.upside": 1 },
+        }
       )
       .sort({ date: -1 })
       .limit(wanted.length * 3)

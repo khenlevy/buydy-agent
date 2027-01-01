@@ -34,7 +34,7 @@ export const AGENT_MENU_DOT = Object.freeze({
 const NOT_CONNECTED_LABEL = Object.freeze({
   [BUYDY_TOKEN.missing]: "Not trading: Buydy is not connected",
   [BUYDY_TOKEN.refused]: "Not trading: Buydy refused the saved sign-in",
-  [BUYDY_TOKEN.expired]: "Not trading: your Buydy agent access has ended",
+  [BUYDY_TOKEN.expired]: "Frozen: your 3 free months have ended, so no new orders",
 });
 
 /** The trader process stopped reporting. Without a heartbeat to read, nothing is claimed. */
@@ -98,6 +98,11 @@ function buydyItem(input, status, item) {
     return item(id, "Checking Buydy…", status, false, AGENT_MENU_DOT.blue);
   if (input.buydyToken === BUYDY_TOKEN.valid)
     return item(id, "Buydy Logged In", status, false, agentStatusDot(input));
+  if (input.buydyToken === BUYDY_TOKEN.expired) {
+    // A new sign-in would be refused too. Payment is what reopens the same token.
+    const hint = `${status}. Pay on Buydy to resume`;
+    return item(id, "Resume Agent", hint, true, AGENT_MENU_DOT.red);
+  }
   if (buydyLoginNeeded(input.buydyToken)) {
     const hint = `${status}. Register or sign in to connect the agent`;
     return item(id, "Buydy Login", hint, true, AGENT_MENU_DOT.red);

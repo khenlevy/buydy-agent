@@ -111,7 +111,7 @@ const TOKEN_PILL = Object.freeze({
   },
   [BUYDY_TOKEN.expired]: {
     tone: "bad",
-    detail: "Your Buydy agent access has ended.",
+    detail: "Your 3 free months have ended. The agent places no new orders until you pay on Buydy.",
   },
   [BUYDY_TOKEN.missing]: {
     tone: "bad",

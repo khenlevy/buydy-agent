@@ -38,6 +38,7 @@ import {
 import {
   agentConnectCallback,
   agentConnectCors,
+  buydyAgentAccessUrl,
   buydyRegisterUrl,
   newAgentConnectState,
   renderAgentConnected,
@@ -183,6 +184,15 @@ export function createAgentServer(options = {}) {
         json(res, 200, { items: state.items });
         return;
       }
+      // Every tab of the page asks this to show the frozen-agent notice.
+      if (url.pathname === "/api/access" && req.method === "GET") {
+        const token = buydyConnected ? BUYDY_TOKEN.valid : monitor.read().buydyToken;
+        json(res, 200, {
+          ended: token === BUYDY_TOKEN.expired,
+          payUrl: buydyAgentAccessUrl(env.STOCKS_WEB_URL),
+        });
+        return;
+      }
       if (!controls && url.pathname === "/connect" && req.method === "GET") {
         // The owner's trader has its service token in the env file, so there is nothing to connect.
         res.writeHead(302, { location: String(env.STOCKS_WEB_URL || "https://app.buydy.co") });
@@ -247,14 +257,19 @@ export function createAgentServer(options = {}) {
       }
       if (url.pathname === "/connect" && req.method === "GET") {
         // Registration or sign-in that hands the agent token back to this page. With a working
-        // token already saved, it opens Buydy.
-        const needed = await loginNeeded();
-        const target = needed
-          ? buydyRegisterUrl(env.STOCKS_WEB_URL, {
-              callback: agentConnectCallback(req.socket.localPort),
-              state: connectState,
-            })
-          : String(env.STOCKS_WEB_URL || "https://app.buydy.co");
+        // token already saved, it opens Buydy. Once the free months end a new sign-in would be
+        // refused too, so it opens the page that takes the payment.
+        const token = await (options.checkToken || checkBuydyToken)(env);
+        const needed = buydyLoginNeeded(token);
+        const target =
+          token === BUYDY_TOKEN.expired
+            ? buydyAgentAccessUrl(env.STOCKS_WEB_URL)
+            : needed
+              ? buydyRegisterUrl(env.STOCKS_WEB_URL, {
+                  callback: agentConnectCallback(req.socket.localPort),
+                  state: connectState,
+                })
+              : String(env.STOCKS_WEB_URL || "https://app.buydy.co");
         res.writeHead(302, { location: target });
         res.end();
         return;

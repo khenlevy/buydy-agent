@@ -123,6 +123,12 @@ test("Running is green only while the trader lives, its cycles work and Buydy ac
     true,
     "Not trading: Buydy refused the saved sign-in",
   ]);
+  assert.deepEqual(state({ buydyToken: "expired" }), [
+    "Resume Agent",
+    "red",
+    true,
+    "Frozen: your 3 free months have ended, so no new orders",
+  ]);
   assert.equal(state({ buydyToken: "unknown" })[1], "orange");
   assert.deepEqual(
     [state({ control: { status: "starting" } })[1], state({ control: { status: "starting" } })[3]],
