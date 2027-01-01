@@ -22,6 +22,8 @@ export function createCycleState() {
     initialHeldPositions: [],
     /** Held names with their sector and USD value, for the walk's sector cap. */
     sectorHoldings: [],
+    /** False for an exchange the broker does not carry; undefined when every one is tradable. */
+    canTradeSymbol: undefined,
     traderPolicy: buildTraderCyclePolicy({}, { pinHeatmapView: false }),
     boardSymbols: [],
     heldSymbolList: [],
@@ -68,12 +70,22 @@ export function slateSeats(state = null) {
   return { stock: settings.stockSeats, etf: settings.etfSeats };
 }
 
+/** What can be bought now: held sectors, equity, and the exchanges the broker carries. */
+export function buyBook(state) {
+  return {
+    sectorHoldings: state.sectorHoldings,
+    equityUsd: state.liveAccountSummary?.netLiquidationUsd ?? null,
+    canTradeSymbol: state.canTradeSymbol,
+  };
+}
+
 /** Options every slate write in a cycle shares, so no write uses a different bank size. */
 export function slateOptions(state) {
   const settings = state?.strategySettings || {};
   return {
     seats: slateSeats(state),
     seatUsd: liveSeatUsd(state),
+    buyBook: buyBook(state),
     minSharedRounds: settings.minSharedRounds,
     benchMarginRounds: settings.benchMarginRounds,
   };

@@ -132,11 +132,13 @@ function splitIncoming(incoming, held, nowIso, bySymbol) {
  * `benched` for the market-open sprint.
  * When `options.heldSymbols` is supplied, already-held portfolio positions graduate out of the
  * discovery slate so every seat stays available for new unheld opportunities.
+ * With `options.buyBook`, names that cannot be bought today give up their seats too: on 2026-12-31
+ * they held 17 of the 24 stock seats, and most newly qualified names were cut.
  *
  * @param {Array<object>} existing
  * @param {Array<object>} incoming
  * @param {string} [nowIso]
- * @param {{ heldSymbols?: Iterable<string>, now?: Date, seatUsd?: number|null, liquidityBySymbol?: Record<string, object>, seats?: { stock?: number, etf?: number }, benchMarginRounds?: number, minSharedRounds?: number }} [options]
+ * @param {{ heldSymbols?: Iterable<string>, now?: Date, seatUsd?: number|null, buyBook?: object, liquidityBySymbol?: Record<string, object>, seats?: { stock?: number, etf?: number }, benchMarginRounds?: number, minSharedRounds?: number }} [options]
  */
 export function keepBestOpportunities(
   existing = [],
@@ -155,6 +157,7 @@ export function keepBestOpportunities(
     now,
     seats: options.seats,
     seatUsd: options.seatUsd,
+    buyBook: options.buyBook,
     minSharedRounds: options.minSharedRounds,
     benchMarginRounds: options.benchMarginRounds,
     benched,
@@ -189,6 +192,7 @@ function changedSlate(current, incoming, held, nowIso, allowEmpty, options) {
   const slate = keepBestOpportunities(current, [incoming], nowIso, {
     heldSymbols: held,
     seatUsd: options.seatUsd,
+    buyBook: options.buyBook,
     liquidityBySymbol: options.liquidityBySymbol,
     minSharedRounds: options.minSharedRounds,
     seats: options.seats,
@@ -231,7 +235,7 @@ function seatOnOpen(caseDoc, current, held, nowIso, options) {
  * @param {object|null} caseDoc
  * @param {object[]} [existing]
  * @param {string[]} [occupied]
- * @param {{ mode?: 'open'|'close', nowIso?: string, now?: Date, seatUsd?: number|null, liquidityBySymbol?: Record<string, object>, seats?: { stock?: number, etf?: number }, benchMarginRounds?: number, minSharedRounds?: number }} [options]
+ * @param {{ mode?: 'open'|'close', nowIso?: string, now?: Date, seatUsd?: number|null, buyBook?: object, liquidityBySymbol?: Record<string, object>, seats?: { stock?: number, etf?: number }, benchMarginRounds?: number, minSharedRounds?: number }} [options]
  */
 export function seatCase(caseDoc, existing = [], occupied = [], options = {}) {
   const held = Array.isArray(occupied) ? occupied : Array.from(occupied || []);

@@ -1,5 +1,4 @@
-import { knownSector } from "../../decisions/concentration.js";
-import { sectorIsCapped } from "@buydy/se-agent-gateway";
+import { unbuyableSymbols } from "../../decisions/unbuyable.js";
 import { screenWalkSymbols } from "../case/walk/screenWalk.js";
 import { symbolIsOpen } from "../case/symbols.js";
 import { openExchangesByClose } from "@buydy/iso-opening-hours";
@@ -93,33 +92,6 @@ export function screenSectorRows(screen) {
   return [...(screen?.triageRows || []), ...listed];
 }
 
-/**
- * Stocks the buy check would refuse for their sector: it is already at the book's cap, or the
- * listing is unclassified. A row that names no sector is kept, and so is every name when the held sectors are unknown.
- *
- * @param {Array<{ symbol?: string, sector?: string|null }>} rows screen triage rows or index docs
- * @param {{ sectorHoldings?: object[], equityUsd?: number|null }} [book]
- * @returns {Set<string>}
- */
-export function fullSectorSymbols(rows, book = {}) {
-  const out = new Set();
-  const capped = new Map();
-  for (const row of Array.isArray(rows) ? rows : []) {
-    const sector = String(row?.sector || "").trim();
-    if (!sector || !row.symbol || row.type === "etf") continue;
-    if (!knownSector(sector)) {
-      out.add(String(row.symbol).toUpperCase());
-      continue;
-    }
-    if (!book?.sectorHoldings?.length) continue;
-    if (!capped.has(sector)) {
-      capped.set(sector, sectorIsCapped(book.sectorHoldings, sector, book.equityUsd));
-    }
-    if (capped.get(sector)) out.add(String(row.symbol).toUpperCase());
-  }
-  return out;
-}
-
 /** True when the symbol trades on an exchange that has used all of today's buys. */
 export function onFullExchange(symbol, fullExchanges, now = new Date()) {
   if (!fullExchanges?.length) return false;
@@ -140,12 +112,12 @@ export async function nextFreshSymbol(
   } = {}
 ) {
   const screen = await optionalCall(store, "latestFreshScreen", now);
-  const fullSectors = fullSectorSymbols(screenSectorRows(screen), book || {});
-  // A name on an exchange or in a sector that is full today cannot be bought: do not research it.
+  const unbuyable = unbuyableSymbols(screenSectorRows(screen), book);
+  // Do not research a name that cannot be bought today: see unbuyableReason.
   const buyable = (symbols) =>
     (symbols || []).filter(
       (symbol) =>
-        !fullSectors.has(String(symbol || "").toUpperCase()) &&
+        !unbuyable.has(String(symbol || "").toUpperCase()) &&
         !onFullExchange(symbol, fullExchanges, now)
     );
   const unfinished = await firstOpenUnfinished(store, buyable(provisional), {

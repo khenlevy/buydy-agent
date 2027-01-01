@@ -4,6 +4,7 @@ import { buildDuelSummary, buildEtfLabelDuel } from "../../decisions/boardDuel.j
 import { clearsBuyQualityBar } from "../../decisions/buyQualityBar.js";
 import { isCashStatementStale } from "../../research/readingFreshness.js";
 import { finiteReading } from "../../shared/numbers.js";
+import { unbuyableReason } from "../../decisions/unbuyable.js";
 import { passesSeatLiquidityGate } from "../../decisions/liquidity.js";
 import { compareShared, selfGapRows, sharedCount } from "./compareShared.js";
 import { openSpotReason, reasonFor, refreshGaps } from "./seatReason.js";
@@ -119,6 +120,7 @@ class PoolBoard {
     this.pool = options.pool;
     this.size = seatLimit(options.pool, options.seats);
     this.seatUsd = options.seatUsd;
+    this.buyBook = options.buyBook;
     this.minSharedRounds = options.minSharedRounds;
     const margin = Number(options.benchMarginRounds);
     this.benchMargin = Number.isFinite(margin) && margin >= 0 ? margin : DEFAULT_BENCH_MARGIN;
@@ -136,7 +138,18 @@ class PoolBoard {
     }
   }
 
+  /** A seat is a place in the buy queue: a name that cannot be bought does not hold one. */
   blockReason(row) {
+    const unbuyable = unbuyableReason(row, this.buyBook);
+    if (unbuyable) {
+      logger.business("[agent] slateSeatRefused", {
+        action: "slateSeatRefused",
+        reason: unbuyable,
+        symbol: row.symbol,
+        sector: row.sector ?? null,
+      });
+      return unbuyable;
+    }
     const gate = passesSeatLiquidityGate(row, this.seatUsd);
     if (!gate.ok) {
       logger.business("[agent] slateLiquidityRefused", {

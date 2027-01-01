@@ -97,16 +97,25 @@ export function openMarketBuyPlan(rows, now = new Date(), options = {}) {
   );
   const preset = upperSet(options.presetSymbols);
   const zone = buyZoneOf(options);
-  const ranks = bankRanks(rows);
+  const refused = (symbol) =>
+    held.has(symbol) ||
+    working.has(symbol) ||
+    cooled.has(symbol) ||
+    isVenueCooled(symbol, venues) ||
+    unlisted.has(symbol);
+  // A name that cannot be bought now must not use up a buy-zone place.
+  const candidates = (rows || []).filter((row) => {
+    const symbol = upperText(row?.symbol);
+    return symbol && !refused(symbol);
+  });
+  const ranks = bankRanks(candidates);
   let due = [];
   const waiting = [];
   const watch = [];
   const belowZone = [];
   const unconfirmed = [];
-  for (const row of rows || []) {
-    const symbol = upperText(row?.symbol);
-    if (!symbol || held.has(symbol) || working.has(symbol) || cooled.has(symbol)) continue;
-    if (isVenueCooled(symbol, venues) || unlisted.has(symbol)) continue;
+  for (const row of candidates) {
+    const symbol = upperText(row.symbol);
     if (!passesStoredBar(row)) continue;
     const session = symbolExchangeSession(symbol, now);
     const bankRank = ranks.get(symbol) ?? null;

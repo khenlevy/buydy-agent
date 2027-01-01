@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fullSectorSymbols, nextFreshSymbol } from "../../src/research/controller/screenCursor.js";
+import { unbuyableReason, unbuyableSymbols } from "../../src/decisions/unbuyable.js";
+import { nextFreshSymbol } from "../../src/research/controller/screenCursor.js";
 import { evaluateConcentration } from "../../src/decisions/concentration.js";
 import { evidenceFromScreen } from "../../src/research/case/evidence/screenEvidence.js";
 import { symbolsBySector } from "../../src/tools/stockScreen/triageRows.js";
@@ -24,8 +25,8 @@ test("a sector at three holdings is full; an unknown sector or book filters noth
     sectorHoldings: [...held("Industrials", 3), ...held("Energy", 2)],
     equityUsd: 8000,
   };
-  assert.deepEqual([...fullSectorSymbols(triageRows, book)], ["600104.SHG"]);
-  assert.equal(fullSectorSymbols(triageRows, {}).size, 0);
+  assert.deepEqual([...unbuyableSymbols(triageRows, book)], ["600104.SHG"]);
+  assert.equal(unbuyableSymbols(triageRows, {}).size, 0);
 });
 
 test("a full sector is skipped on the walk and among unfinished seats", async () => {
@@ -136,7 +137,7 @@ test("a whole-market screen keeps every stock's sector", () => {
 test("an unclassified listing is not researched, and the buy check refuses it", () => {
   // 2026-12-31: RHM.HA (Rheinmetall) was researched as "Other" with Industrials already full.
   const rows = [{ symbol: "RHM.HA", sector: "Other" }, ...triageRows];
-  assert.deepEqual([...fullSectorSymbols(rows, {})], ["RHM.HA"]);
+  assert.deepEqual([...unbuyableSymbols(rows, {})], ["RHM.HA"]);
   const check = (candidateSector) =>
     evaluateConcentration({ accountEquityUsd: 8000, notionalUsd: 400, candidateSector });
   assert.ok(check("Other").reasons.includes("sector_unknown"));

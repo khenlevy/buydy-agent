@@ -269,6 +269,7 @@ function settleBoard(s, ctx) {
     prev,
     occupiedSymbolSet: occupied.occupiedSymbolSet,
     orderAttempts: ctx.orderAttempts,
+    buyBook: ctx.buyBook,
   });
   recordPassProblems({ ...ctx, slate, closed });
   const lastReadiness = settleReadinessFocus({

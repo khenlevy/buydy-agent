@@ -42,8 +42,9 @@ import {
 import { restoreDataPath } from "./cycle/dataPathCheck.js";
 import { bookSource } from "./accountSource.js";
 import { buildTraderUserMessage } from "./cycle/cyclePrompt.js";
-import { createCycleState, memoryBlocksBuys } from "./cycle/cycleState.js";
+import { buyBook, createCycleState, memoryBlocksBuys } from "./cycle/cycleState.js";
 import { loadLiveBook } from "./cycle/liveBook.js";
+import { tradableSymbolCheck } from "./cycle/tradableSymbols.js";
 import { createBenchSprint, createPreopenFocus } from "./cycle/benchSprint.js";
 import { createHoldingShadow } from "./holdingShadow/holdingShadow.js";
 import { loadMemoryContext } from "./cycle/memoryContext.js";
@@ -200,6 +201,7 @@ async function prepareCycle(setup) {
   const { broker, env, canTrade, dataProvider, traderTrace, session } = setup;
   const state = createCycleState();
   state.market = dataProvider;
+  state.canTradeSymbol = tradableSymbolCheck(setup.brokerKind);
   await loadLiveBook(state, { broker, canTrade });
   await loadMemoryContext(state, {
     broker,
@@ -266,6 +268,7 @@ function traderPassInput(setup, prepared, run) {
     boardSymbols: state.boardSymbols,
     heldSymbols: state.heldSymbolList,
     sectorHoldings: state.sectorHoldings,
+    canTradeSymbol: state.canTradeSymbol,
     equityUsd: state.liveAccountSummary?.netLiquidationUsd ?? null,
     workingSymbols: state.workingSymbolList,
     readinessSymbol: state.readinessSymbol,
@@ -326,6 +329,7 @@ async function finishCycle(setup, prepared, run, result) {
       ibkrReady: canTrade,
       allowOrderPlacement,
       savedPicks: state.savedPicks.opportunities,
+      buyBook: buyBook(state),
       screenLeader: outcome.nextSymbol || "",
       orderAttempts: run.orderAttempts,
       preparedEntries: state.preparedEntries,

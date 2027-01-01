@@ -247,6 +247,7 @@ async function beginPassInto(state, { researchStore, canTrade, applySeat }) {
     provisionalSymbols: provisionalSeatSymbols(state.savedPicks?.opportunities),
     holdings: state.sectorHoldings,
     equityUsd: state.liveAccountSummary?.netLiquidationUsd ?? null,
+    canTradeSymbol: state.canTradeSymbol,
     indexDocs: state.indexDocs,
     filledExchanges: state.filledExchanges,
     buysToday: state.buyDay.buys?.length || 0,

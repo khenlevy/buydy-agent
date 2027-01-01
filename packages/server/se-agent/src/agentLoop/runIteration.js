@@ -13,11 +13,8 @@ import {
   TURN,
 } from "./modelTurn.js";
 import { fingerprint, hasOpenStockExchange } from "../research/researchCase.js";
-import {
-  fullSectorSymbols,
-  onFullExchange,
-  screenSectorRows,
-} from "../research/controller/screenCursor.js";
+import { onFullExchange, screenSectorRows } from "../research/controller/screenCursor.js";
+import { unbuyableSymbols } from "../decisions/unbuyable.js";
 import { unbuyableNow } from "../research/case/walk/screenWalk.js";
 import { isClosedForResearch, optionalCall } from "../research/controller/storeOps.js";
 import { symbolExchangeSession } from "../sessions/exchangeSessions.js";
@@ -147,7 +144,7 @@ export async function nextFreshWalkFallback(run, visitedSet, now) {
     ...(run.stockScreens || []).flatMap(screenSectorRows),
     ...(run.market?.screenCache?.rows || []),
   ];
-  const fullSectors = fullSectorSymbols(sectorRows, run.pass);
+  const neverBought = unbuyableSymbols(sectorRows, run.pass);
   const unbuyable = unbuyableNow(now);
   const slotSet = new Set(
     passSlotExclusions(run.pass)
@@ -159,7 +156,7 @@ export async function nextFreshWalkFallback(run, visitedSet, now) {
     const sym = String(raw || "").toUpperCase();
     if (!sym || visitedSet.has(sym) || slotSet.has(sym)) continue;
     if (unbuyable(sym)) continue;
-    if (fullSectors.has(sym) || onFullExchange(sym, run.pass?.fullExchanges, now)) continue;
+    if (neverBought.has(sym) || onFullExchange(sym, run.pass?.fullExchanges, now)) continue;
     if (
       run.pass?.delivered?.has(fingerprint("get_company_deep_dive", { symbols: [raw] })) ||
       run.pass?.delivered?.has(fingerprint("get_company_deep_dive", { symbols: [sym] }))

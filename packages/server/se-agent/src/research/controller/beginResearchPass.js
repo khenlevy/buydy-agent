@@ -1,3 +1,4 @@
+import { unbuyableSymbols } from "../../decisions/unbuyable.js";
 import { budgetStatus, caseWasResearched, deferCase } from "../case/caseLifecycle.js";
 import { RESEARCH_BUDGET } from "../case/researchConstants.js";
 import { symbolIsOpen } from "../case/symbols.js";
@@ -9,7 +10,6 @@ import { budgetReasonText, releaseClosedVenueForLiveMarket } from "./closeResear
 import { buyDiscoveryClosed } from "../case/walk/screenWalk.js";
 import {
   firstOpenUnfinished,
-  fullSectorSymbols,
   screenReuseFloor,
   screenSectorRows,
   suggestedSymbol,
@@ -155,9 +155,13 @@ async function unfinishedSeat(store, now, options) {
   if (buyDiscoveryClosed(options)) return null;
   const screen = await optionalCall(store, "latestFreshScreen", now);
   const rows = [...screenSectorRows(screen), ...(options?.indexDocs || [])];
-  const book = { sectorHoldings: options?.holdings, equityUsd: options?.equityUsd };
+  const book = {
+    sectorHoldings: options?.holdings,
+    equityUsd: options?.equityUsd,
+    canTradeSymbol: options?.canTradeSymbol,
+  };
   return firstOpenUnfinished(store, options?.provisionalSymbols, {
-    skip: [...(options?.skipSymbols || []), ...fullSectorSymbols(rows, book)],
+    skip: [...(options?.skipSymbols || []), ...unbuyableSymbols(rows, book)],
     now,
   });
 }

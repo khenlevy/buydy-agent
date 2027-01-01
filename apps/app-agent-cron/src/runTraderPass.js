@@ -124,6 +124,7 @@ export async function runTraderPass(deps) {
     boardSymbols: deps.boardSymbols,
     heldSymbols: deps.heldSymbols,
     sectorHoldings: deps.sectorHoldings,
+    canTradeSymbol: deps.canTradeSymbol,
     equityUsd: deps.equityUsd,
     workingSymbols: deps.workingSymbols,
     readinessSymbol: deps.readinessSymbol,

@@ -39,6 +39,7 @@ export function rankSlate({
   prev,
   occupiedSymbolSet,
   orderAttempts = [],
+  buyBook,
 }) {
   const evictedSymbols = new Set(
     (orderAttempts || [])
@@ -65,7 +66,7 @@ export function rankSlate({
     baseBoard,
     keptCase ? [...thesisRows, keptCase] : thesisRows,
     new Date().toISOString(),
-    { heldSymbols: occupiedSymbolSet, seats: slateSeats() }
+    { heldSymbols: occupiedSymbolSet, seats: slateSeats(), buyBook }
   );
 }
 

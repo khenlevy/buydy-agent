@@ -56,6 +56,7 @@ function createPass(opts, untilStop) {
     provisionalSymbols: provisionalSeatSymbols(opts.tablePeers),
     sectorHoldings: Array.isArray(opts.sectorHoldings) ? opts.sectorHoldings : [],
     equityUsd: opts.equityUsd ?? null,
+    canTradeSymbol: opts.canTradeSymbol,
     heldSymbols: [...initialHeld],
     workingSymbols: [...initialWorking],
     readinessSymbol:
@@ -82,6 +83,7 @@ function createResearchSession({ opts, context, pass, researchStore, marketOpen 
     workingSymbols: pass.workingSymbols,
     sectorHoldings: pass.sectorHoldings,
     equityUsd: pass.equityUsd,
+    canTradeSymbol: pass.canTradeSymbol,
     lastResearchClose: null,
   };
   const reseatFrom = (callbackName) => async (caseDoc) => {
