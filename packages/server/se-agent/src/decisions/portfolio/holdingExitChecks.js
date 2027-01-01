@@ -11,6 +11,7 @@ const MAINTENANCE_UPSIDE_FLOOR = MAINTENANCE_UPSIDE_FLOOR_PCT / 100;
 /** Reasons that may justify a sell. A realized close without one of these is a missing reason. */
 export const SELL_EXIT_REASON_CODES = Object.freeze([
   "stop_loss_breached",
+  "trailing_stop_breached",
   "take_profit_reached",
   "thesis_dcf_broken",
   "cash_quality_broken",
@@ -45,6 +46,15 @@ function stopLossCheck(h) {
   if (h.brokerProtected) return null;
   if (h.activeStop == null || h.exitPrice == null || h.exitPrice > h.activeStop) return null;
   return exit("stop_loss_breached", `price ${fmtNum(h.exitPrice)} <= stop ${fmtNum(h.activeStop)}`);
+}
+
+/** Runs beside a broker stop too: that one still sits at its first, lower level. */
+function trailingStopCheck(h) {
+  if (!h.winner?.trailHit) return null;
+  return exit(
+    "trailing_stop_breached",
+    `price ${fmtNum(h.exitPrice)} <= trailing stop ${fmtNum(h.winner.trailStop)} (peak ${fmtNum(h.winner.highWater)}, cost ${fmtNum(h.winner.cost)})`
+  );
 }
 
 function takeProfitCheck(h) {
@@ -123,6 +133,7 @@ function entryEdgeHalvedCheck(h) {
 /** Exit checks in the order their reasons and details are reported. */
 const EXIT_CHECKS = Object.freeze([
   stopLossCheck,
+  trailingStopCheck,
   takeProfitCheck,
   thesisDcfCheck,
   cashQualityCheck,
@@ -131,18 +142,27 @@ const EXIT_CHECKS = Object.freeze([
   entryEdgeHalvedCheck,
 ]);
 
+/** Sales that fire because the price rose toward the fair value. A kept winner skips them. */
+const VALUATION_PROFIT_CHECKS = new Set([maintenanceFloorCheck, entryEdgeHalvedCheck]);
+
 /**
  * @param {object} holding normalized holding readings (see holdingHealth.js)
- * @returns {{ reasons: string[], details: string[] }}
+ * @returns {{ reasons: string[], details: string[], skipped: string[] }} `skipped`: sale reasons
+ *   that applied but were passed over to let a winner run
  */
 export function collectExitSignals(holding) {
   const reasons = [];
   const details = [];
+  const skipped = [];
   for (const check of EXIT_CHECKS) {
     const hit = check(holding);
     if (!hit) continue;
+    if (holding.winner?.keepsWinner && VALUATION_PROFIT_CHECKS.has(check)) {
+      skipped.push(hit.reason);
+      continue;
+    }
     reasons.push(hit.reason);
     details.push(hit.detail);
   }
-  return { reasons, details };
+  return { reasons, details, skipped };
 }

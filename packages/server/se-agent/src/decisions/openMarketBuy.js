@@ -609,6 +609,7 @@ async function readSellCase(input, ctx) {
     company,
     thesis,
     openOrders: portfolio.openOrders,
+    strategy: input.riskLimits?.strategy,
     now,
   });
   reportRejectedLivePrice(symbol, health);
@@ -631,6 +632,7 @@ async function holdOpenPosition(input, { symbol, session }, { thesis, health }) 
     ...checkedPriceFields(health),
     brokerProtected: health.brokerProtected === true,
     ...(brokerStop.reason !== "off" ? { brokerStop } : {}),
+    ...(health.skippedExitReasons ? { skippedExitReasons: health.skippedExitReasons } : {}),
     ...(health.readings ? { readings: health.readings } : {}),
   };
 }

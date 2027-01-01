@@ -22,6 +22,26 @@ export function nextHighWater(previous, price, entryPrice) {
 }
 
 /**
+ * The trailing level under the highest price since entry. Armed once the peak gain reaches
+ * `trailActivatePct`. The live rule (winnerRule.js) and the shadow check both read this.
+ *
+ * @param {{ highWater: number, entry: number, atr?: number|null }} input
+ * @param {{ trailActivatePct?: number, trailAtrMult?: number }} [settings]
+ */
+export function trailLevel({ highWater, entry, atr }, settings = {}) {
+  const activate = settings?.trailActivatePct ?? DEFAULTS.trailActivatePct;
+  const mult = settings?.trailAtrMult ?? DEFAULTS.trailAtrMult;
+  const range = finitePositive(atr);
+  const peakGainPct = (highWater / entry - 1) * 100;
+  const armed = peakGainPct >= activate;
+  return {
+    armed,
+    peakGainPct,
+    trailStop: armed && range != null ? highWater - mult * range : null,
+  };
+}
+
+/**
  * What a trailing exit would do with this holding, next to what the agent did.
  *
  * - `would_hold`: the agent sells only on valuation-profit reasons while the trend is up and the
@@ -45,11 +65,7 @@ export function trailShadow(input = {}, settings = {}) {
   if (price == null || entry == null || atr == null || highWater == null) {
     return { verdict: "unknown" };
   }
-  const activate = settings.trailActivatePct ?? DEFAULTS.trailActivatePct;
-  const mult = settings.trailAtrMult ?? DEFAULTS.trailAtrMult;
-  const peakGainPct = (highWater / entry - 1) * 100;
-  const armed = peakGainPct >= activate;
-  const trailStop = armed ? highWater - mult * atr : null;
+  const { armed, peakGainPct, trailStop } = trailLevel({ highWater, entry, atr }, settings);
   const stop = finitePositive(input.stop);
   const protect = Math.max(trailStop ?? 0, stop ?? 0) || null;
   const base = {

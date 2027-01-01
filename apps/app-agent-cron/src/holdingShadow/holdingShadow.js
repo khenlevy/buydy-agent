@@ -120,6 +120,18 @@ export function recordHoldingCheck(shadow, sellRes, { settings = {}, now, modes 
       reasons,
     });
   }
+  if (sellRes.action === "HOLD" && sellRes.skippedExitReasons?.length) {
+    // The live rule kept a winner the old rule would have sold: score what keeping it earned.
+    addEntry(shadow, {
+      id: `winner_kept:${position}`,
+      kind: "winner_kept",
+      at: now.toISOString(),
+      symbol,
+      price: readings.price,
+      protectiveStop: Math.max(trail?.protectiveStop ?? 0, readings.stop ?? 0) || null,
+      reasons: sellRes.skippedExitReasons,
+    });
+  }
   if (trail?.verdict === "would_hold") {
     addEntry(shadow, {
       id: `trail_hold:${position}`,

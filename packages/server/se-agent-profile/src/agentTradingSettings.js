@@ -35,7 +35,8 @@ const SHARED = Object.freeze({
   AGENT_PREOPEN_FOCUS_NAMES: "8",
   AGENT_STRATEGY_QUALITY_GATE: "shadow",
   AGENT_STRATEGY_MOMENTUM_GATE: "shadow",
-  AGENT_STRATEGY_TRAILING_EXIT: "shadow",
+  // The owner chose on 2027-01-01 to let winners run (se-agent winnerRule.js).
+  AGENT_STRATEGY_TRAILING_EXIT: "enforce",
   AGENT_STRATEGY_STAGNATION_ROTATION: "shadow",
   AGENT_STRATEGY_RISK_PARITY_SIZING: "shadow",
   AGENT_STRATEGY_TRAIL_ACTIVATE_PCT: "12",

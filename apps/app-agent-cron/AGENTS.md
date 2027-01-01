@@ -32,6 +32,6 @@ Customer mode starts at `launcher.mjs`. The launcher owns the tray, polls the pu
 - **Depends on:** iso-opening-hours, se-agent, se-agent-profile, se-agent-update, se-bybit, se-ibkr, se-index-catalog, se-logger, se-ollama, se-scheduler.
 - **Used by:** nothing inside the repo.
 - **Mongo collections named in src:** none.
-- **Env vars read:** `AGENT_DEPLOY_MODE`, `AGENT_LOG_MAX_DAY_FILES`, `AGENT_LOG_MAX_FILE_BYTES`, `BUYDY_AGENT_CODE`, `BUYDY_AGENT_HOME`, `BUYDY_AGENT_INSTALL`, `BUYDY_AGENT_NODE_REEXEC`, `HEADLESS`, `STOCKS_AGENT_ACCESS_TOKEN`, `STOCKS_API_URL`.
+- **Env vars read:** `AGENT_DEPLOY_MODE`, `AGENT_LOG_MAX_DAY_FILES`, `AGENT_LOG_MAX_FILE_BYTES`, `BUYDY_AGENT_CODE`, `BUYDY_AGENT_HOME`, `BUYDY_AGENT_INSTALL`, `BUYDY_AGENT_NODE_REEXEC`, `HEADLESS`, `STOCKS_API_URL`.
 - Static scan; whole graph in [WORKSPACE_MAP](../../docs/generated/WORKSPACE_MAP.md).
 <!-- ai-context:package-facts:end -->

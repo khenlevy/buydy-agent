@@ -142,6 +142,7 @@ async function main() {
       company: companies.get(symbol) || null,
       thesis,
       openOrders: [],
+      strategy: settings,
       now,
     });
     const sellRes = {

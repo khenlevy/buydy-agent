@@ -10,6 +10,7 @@ import { splitPriceFactor } from "./splitAdjust.js";
 import { extractStoredCompanyPrice } from "./storedCompanyPrice.js";
 import { isValuationWithheld, unconvertedValuation } from "./valuationCurrency.js";
 import { usdAtr } from "./usdTechnicals.js";
+import { winnerRule } from "./winnerRule.js";
 
 /** Days held before a HOLD should flag `rethesis_due` for DCF refresh (not an auto-sell). */
 export const RETHESIS_DAYS = 30;
@@ -50,6 +51,7 @@ function resolveHoldingLevels({ company, position, thesisPayload, price, referen
     atr14: atrUsd,
   });
   return {
+    splitFactor,
     entryPrice,
     atrUsd,
     activeStop: ratcheted.stop,
@@ -81,6 +83,13 @@ function readHolding(input, symbol, quantity, now) {
   const unusable = Boolean(unconverted) || withheld;
   const quality = dcf?.quality && !unusable ? String(dcf.quality).toUpperCase() : "";
   const upside = unusable ? null : finiteReading(dcf?.upsidePct);
+  const levels = resolveHoldingLevels({
+    company,
+    position,
+    thesisPayload,
+    price,
+    referencePrice,
+  });
   return {
     symbol,
     quantity,
@@ -105,13 +114,20 @@ function readHolding(input, symbol, quantity, now) {
       thesis: input.thesis || null,
       currentDcf: { quality: quality || null, upsidePct: upside },
     }),
-    ...resolveHoldingLevels({
-      company,
-      position,
-      thesisPayload,
-      price,
-      referencePrice,
-    }),
+    ...levels,
+    winner: winnerRule(
+      {
+        thesisPayload,
+        position,
+        price: exitPrice.price,
+        entryPrice: levels.entryPrice,
+        atr: levels.atrUsd,
+        fairValue: unusable ? null : price.fairValue,
+        splitFactor: levels.splitFactor,
+        now,
+      },
+      input.strategy
+    ),
   };
 }
 
@@ -128,7 +144,11 @@ function sharedOrderFields(h) {
   };
 }
 
-const PRICE_EXIT_REASONS = new Set(["stop_loss_breached", "take_profit_reached"]);
+const PRICE_EXIT_REASONS = new Set([
+  "stop_loss_breached",
+  "trailing_stop_breached",
+  "take_profit_reached",
+]);
 
 /**
  * A stop or target hit on the live price is sold at that price, in both currencies. It is the
@@ -176,6 +196,7 @@ function holdSummaryBits(h, { daysHeld, stopDist, rethesisDue }) {
   if (stopDist != null) bits.push(`stop +${fmtNum(stopDist, 1)}%`);
   if (daysHeld != null) bits.push(`held ${Math.floor(daysHeld)}d`);
   if (rethesisDue) bits.push("rethesis due");
+  if (h.winner?.trailStop != null) bits.push(`trailing stop ${fmtNum(h.winner.trailStop)}`);
   return bits;
 }
 
@@ -198,11 +219,13 @@ function holdingReadings(h, now) {
   };
 }
 
-function holdVerdict(h, now) {
+function holdVerdict(h, now, skipped = []) {
   const daysHeld = holdingDaysHeld(h.position, h.thesisPayload, now);
   const stopDist = stopDistancePct(h.exitPrice, h.activeStop);
   const rethesisDue = daysHeld != null && daysHeld > RETHESIS_DAYS;
-  const reasons = rethesisDue ? ["thesis_intact", "rethesis_due"] : ["thesis_intact"];
+  const reasons = ["thesis_intact"];
+  if (rethesisDue) reasons.push("rethesis_due");
+  if (skipped.length) reasons.push("winner_kept");
   const bits = holdSummaryBits(h, { daysHeld, stopDist, rethesisDue });
   return {
     symbol: h.symbol,
@@ -214,6 +237,8 @@ function holdVerdict(h, now) {
     nativeLimitPrice: h.nativeLimitPrice ?? h.referencePrice,
     ...sharedOrderFields(h),
     upsidePct: h.upside ?? null,
+    ...(skipped.length ? { skippedExitReasons: skipped } : {}),
+    ...(h.winner?.save ? { winnerSave: h.winner.save } : {}),
     stopDistancePct: stopDist,
     daysHeld: daysHeld != null ? Math.floor(daysHeld) : null,
   };
@@ -228,6 +253,7 @@ function holdVerdict(h, now) {
  *   company?: object|null,
  *   thesis?: object|null,
  *   openOrders?: Array<object>,
+ *   strategy?: object, strategy settings; `trailingExit: "enforce"` lets winners run (winnerRule.js)
  *   now?: Date,
  * }} input
  */
@@ -261,8 +287,11 @@ export function evaluateHoldingHealth(input = {}) {
   // A broker stop or target already guards the position, so the code does not repeat them. The thesis checks
   // (DCF, cash, entry bar) still run; a break cancels the protection first, then sells.
   const brokerProtected = working.protective.length > 0;
-  const holding = { ...readHolding(input, symbol, quantity, now), brokerProtected };
-  const { reasons, details } = collectExitSignals(holding);
+  const holding = {
+    ...readHolding(input, symbol, quantity, now),
+    brokerProtected,
+  };
+  const { reasons, details, skipped } = collectExitSignals(holding);
   const protection = {
     brokerProtected,
     cancelOrderIds: working.protectiveIds,
@@ -272,5 +301,5 @@ export function evaluateHoldingHealth(input = {}) {
   if (reasons.length > 0) {
     return { ...sellVerdict(holding, reasons, details), ...protection, readings };
   }
-  return { ...holdVerdict(holding, now), ...protection, readings };
+  return { ...holdVerdict(holding, now, skipped), ...protection, readings };
 }

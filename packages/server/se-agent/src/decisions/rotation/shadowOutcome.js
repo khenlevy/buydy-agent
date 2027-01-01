@@ -46,7 +46,8 @@ function pct(value) {
  *
  * - `rotate`: return of the name bought minus the name sold, minus round-trip costs.
  * - `trail_hold`: return after the agent's profit sale, floored at the protective stop
- *   (the path between the two reads is unknown, so this is an estimate).
+ *   (the path between the two reads is unknown, so this is an estimate). `winner_kept` is the
+ *   same for a holding the live rule kept and the old rule would have sold.
  * - `trail_sell`: the move the agent kept by holding, negated, minus one leg of costs.
  * - `sell`: the move after a real sale, for every exit reason.
  *
@@ -63,7 +64,7 @@ export function scoreOutcome(entry, prices, settings = {}) {
     const bought = change(entry.other?.price, prices[entry.other?.symbol]);
     return bought == null ? null : pct(bought - own - cost);
   }
-  if (entry.kind === "trail_hold") {
+  if (entry.kind === "trail_hold" || entry.kind === "winner_kept") {
     const floor = change(entry.price, entry.protectiveStop);
     return pct(floor != null ? Math.max(own, floor) : own);
   }

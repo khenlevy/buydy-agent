@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   advanceTransaction,
   transactionRecord,
+  withCloseBenchmarks,
   withConfirmedFills,
   agentTraderLogDir,
   readJsonState,
@@ -144,6 +145,29 @@ export function advanceStoredTransactions(snap = {}) {
   if (next !== moved) changed = true;
   if (changed) writeAll(next, snap.dir);
   return next;
+}
+
+/**
+ * Put each verified close's return against the market on its sale row.
+ *
+ * @param {Array<object>} closed outcomes after `attachCloseBenchmarks`
+ * @param {string} [dir]
+ */
+export function recordCloseBenchmarks(closed, dir) {
+  try {
+    const rows = loadTransactionRows(dir);
+    if (!rows?.length) return;
+    const next = withCloseBenchmarks(rows, closed);
+    if (next !== rows) writeAll(next, dir);
+  } catch (error) {
+    // The journal row still carries the comparison; the close must be journaled either way.
+    logger.warn("return against the market not written on the sale row", {
+      action: "closeBenchmarkWriteFailed",
+      reason: "transactions_write_failed",
+      symbols: (closed || []).map((row) => row?.buydySymbol),
+      error: error?.message || String(error),
+    });
+  }
 }
 
 /**

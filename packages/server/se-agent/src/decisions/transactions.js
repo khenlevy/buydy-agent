@@ -7,6 +7,7 @@ const BROKER_REFUSAL = /^(ibkr_|gateway_503$|account_unavailable$)/i;
 const PHRASES = {
   placed: "Placed",
   stop_loss_breached: "Stop hit",
+  trailing_stop_breached: "Trailing stop hit",
   take_profit_reached: "Take profit",
   thesis_dcf_broken: "Thesis broken",
   cash_quality_broken: "Cash quality broken",
@@ -35,6 +36,8 @@ const PHRASES = {
 const NOTES = {
   placed: "IBKR accepted the order.",
   stop_loss_breached: "The live price crossed the stored stop, so the agent sold.",
+  trailing_stop_breached:
+    "The stock was in profit and fell from its peak by more than its usual daily moves, so the agent took the gain.",
   take_profit_reached: "The live price reached the stored target, so the agent sold.",
   thesis_dcf_broken: "The DCF case is no longer HIGH, so the agent sold.",
   cash_quality_broken: "Cash return or free-cash conversion turned negative, so the agent sold.",
@@ -396,6 +399,35 @@ export function withConfirmedFills(rows, snap = {}) {
     return { ...row, filledQty: qty, filledPrice: avg };
   });
   return changed ? next : rows;
+}
+
+/**
+ * Write a close's return against the S&P 500 on the sale that closed it: the newest sell of the
+ * symbol still without one. Same array when there is nothing to write.
+ *
+ * @param {object[]} rows newest first
+ * @param {Array<{ buydySymbol?: string, benchmarkAttribution?: object }>} closed
+ */
+export function withCloseBenchmarks(rows, closed) {
+  let next = rows;
+  for (const outcome of closed || []) {
+    const global = outcome?.benchmarkAttribution?.benchmarks?.global;
+    if (finiteOrNull(global?.excessReturnPct) == null) continue;
+    const symbol = symbolOf({ symbol: outcome.buydySymbol });
+    const at = next.findIndex(
+      (row) =>
+        row.side === "SELL" &&
+        row.symbol === symbol &&
+        (row.status === "filled" || row.status === "working")
+    );
+    if (at < 0 || finiteOrNull(next[at].excessReturnPct) != null) continue;
+    next = next.with(at, {
+      ...next[at],
+      benchmarkReturnPct: global.returnPct,
+      excessReturnPct: global.excessReturnPct,
+    });
+  }
+  return next;
 }
 
 /**

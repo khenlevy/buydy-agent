@@ -1043,6 +1043,11 @@ describe("executeOpenMarketBuy characterization", () => {
         brokerStopLossPrice: null,
         brokerTakeProfitPrice: null,
         priceCurrency: "USD",
+        highWaterPrice: 100,
+        highWaterAt: NOW.toISOString(),
+        trailingActive: false,
+        trailingActivatedAt: null,
+        trailingStop: null,
       }
     );
   });

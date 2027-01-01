@@ -46,7 +46,7 @@ function saleWithoutReason(symbol, pnl) {
       job: "executeOpenMarketSell",
     },
     reasonCode: "SALE_REASON_MISSING",
-    problem: `${symbol} realized ${pnl} with no sell reason. Expected stop_loss_breached, take_profit_reached, thesis_dcf_broken, cash_quality_broken, entry_bar_lost, entry_edge_halved, maintenance_upside_floor, or upside_below_maintenance_floor.`,
+    problem: `${symbol} realized ${pnl} with no sell reason. Expected stop_loss_breached, trailing_stop_breached, take_profit_reached, thesis_dcf_broken, cash_quality_broken, entry_bar_lost, entry_edge_halved, maintenance_upside_floor, or upside_below_maintenance_floor.`,
   });
 }
 

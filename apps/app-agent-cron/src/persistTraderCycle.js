@@ -15,6 +15,7 @@ import {
   upsertTraderMemory,
 } from "@buydy/se-agent";
 import { writePicks } from "./picksFile.js";
+import { recordCloseBenchmarks } from "./transactionsFile.js";
 import { recordDecisionProblems } from "./decisionProblemsFile.js";
 import { passDecisionFacts } from "./passDecisionFacts.js";
 import { equityMarks, loadFills, loadPersistBook, mapOpenOrders } from "./persist/brokerBook.js";
@@ -223,7 +224,10 @@ async function journalTrades(s, ctx) {
   // Settle each closed thesis first, so a broker stop-out gets its exit reason and cooldown.
   const settledTheses = await settleClosedTheses(closed, fills, journalOpts).catch(() => []);
   const lastDecisionBySymbol = await readCloseContext(closed, journalOpts);
-  if (closed.length && ctx.dataProvider) await attachCloseBenchmarks(closed, ctx.dataProvider);
+  if (closed.length && ctx.dataProvider) {
+    await attachCloseBenchmarks(closed, ctx.dataProvider);
+    recordCloseBenchmarks(closed);
+  }
   await journalDecisions(s.decisions, journalOpts);
   const verifiedOutcomes = await journalOutcomes(
     closed,

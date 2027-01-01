@@ -112,6 +112,16 @@ describe("holding shadow", () => {
     assert.equal(shadow.entries[0].id, "trail_hold:W.US:100");
   });
 
+  it("logs a winner the live rule kept, once per position", () => {
+    const shadow = empty();
+    const kept = { ...hold("K.US", LEADER), skippedExitReasons: ["entry_edge_halved"] };
+    recordHoldingCheck(shadow, kept, { settings: SETTINGS, now: NOW });
+    recordHoldingCheck(shadow, kept, { settings: SETTINGS, now: NOW });
+    const entries = shadow.entries.filter((row) => row.kind === "winner_kept");
+    assert.equal(entries.length, 1);
+    assert.deepEqual(entries[0].reasons, ["entry_edge_halved"]);
+  });
+
   it("stores a holding the code is selling without a score", () => {
     const shadow = empty();
     recordHoldingCheck(

@@ -230,6 +230,12 @@ export async function saveBuyThesis(
       entryPrice: limitPrice,
       entryAt: now.toISOString(),
       entryFairValue: finiteReading(price?.fairValue),
+      // A new buy starts its own peak: an older row's peak must not sell it. A top-up saves no thesis.
+      highWaterPrice: limitPrice,
+      highWaterAt: now.toISOString(),
+      trailingActive: false,
+      trailingActivatedAt: null,
+      trailingStop: null,
       entrySnapshot: buildEntrySnapshot({ company, row, price, sizing, now }),
       status: "open",
     });

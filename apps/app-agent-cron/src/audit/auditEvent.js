@@ -275,6 +275,7 @@ export function projectSellAudit(sellRes = {}) {
     priceSource: sellRes.priceSource || undefined,
     checkedPrice: sellRes.checkedPrice ?? undefined,
     rejectedLivePrice: sellRes.rejectedLivePrice ?? undefined,
+    skippedExitReasons: sellRes.skippedExitReasons || undefined,
     cancel: sellRes.cancel || undefined,
     recentExit: sellRes.recentExit || undefined,
     order: sellOrderFacts(sellRes.order),

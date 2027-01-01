@@ -22,6 +22,7 @@ export function offlineHealth(input, company, thesis, now) {
     company,
     thesis,
     openOrders: [],
+    strategy: input.riskLimits?.strategy,
     now,
   });
 }
@@ -71,17 +72,20 @@ export async function syncBrokerStop(input, { symbol, health }) {
   }
 }
 
-/** Persist a ratcheted stop on a hold. A missed write must not turn the hold into a failure. */
+/** Persist a ratcheted stop or a new peak price on a hold. A missed write must not fail the hold. */
 export async function saveRatchetedStop(input, { symbol, health, thesis }) {
-  if (!health.stopMoved || typeof input.saveThesis !== "function") return;
   const read = (key) => thesis?.payload?.[key] ?? thesis?.[key];
+  // An exit still in flight has no open row: a write would start a bare one without its upside.
+  const winnerSave = read("status") === "open" ? health.winnerSave : null;
+  if (!(health.stopMoved || winnerSave) || typeof input.saveThesis !== "function") return;
   try {
     // Fields not sent keep their stored values (target, broker prices, reasons).
     await input.saveThesis({
       buydySymbol: symbol,
       side: "BUY",
       status: "open",
-      plannedStopLoss: health.plannedStopLoss,
+      ...(health.stopMoved ? { plannedStopLoss: health.plannedStopLoss } : {}),
+      ...winnerSave,
       entryPrice: read("entryPrice"),
       entryAt: read("entryAt"),
     });

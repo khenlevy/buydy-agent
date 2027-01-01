@@ -67,6 +67,7 @@ export {
 } from "./decisions/buyDecisionInputs.js";
 export {
   advanceTransaction,
+  withCloseBenchmarks,
   withConfirmedFills,
   transactionDecision,
   transactionOutcomeNote,
