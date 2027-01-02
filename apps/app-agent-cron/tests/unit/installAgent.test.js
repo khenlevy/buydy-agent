@@ -93,8 +93,14 @@ test("the model pull waits for Ollama to answer, and gives up after the wait", (
   };
   pullModel("m:1", spawn);
   assert.deepEqual(calls, ["list", "list", "list", "pull"]);
-  assert.equal(waitForOllama(() => ({ status: 1 }), { timeoutMs: 0, sleep() {} }), false);
-  assert.equal(waitForOllama(() => ({ error: { code: "ENOENT" } }), { sleep() {} }), false);
+  assert.equal(
+    waitForOllama(() => ({ status: 1 }), { timeoutMs: 0, sleep() {} }),
+    false
+  );
+  assert.equal(
+    waitForOllama(() => ({ error: { code: "ENOENT" } }), { sleep() {} }),
+    false
+  );
 });
 
 test("a computer under 16 GB is told the model may be slow", () => {

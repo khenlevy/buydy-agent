@@ -26,7 +26,10 @@ function pause(ms) {
  * Ollama was started a moment ago by the shell installer. `ollama pull` fails at once when its
  * server is not listening yet, so wait for `ollama list` to answer first.
  */
-export function waitForOllama(spawn = spawnSync, { timeoutMs = OLLAMA_WAIT_MS, sleep = pause } = {}) {
+export function waitForOllama(
+  spawn = spawnSync,
+  { timeoutMs = OLLAMA_WAIT_MS, sleep = pause } = {}
+) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const res = spawn("ollama", ["list"], { stdio: "ignore" });
