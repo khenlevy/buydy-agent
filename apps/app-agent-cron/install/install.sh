@@ -15,9 +15,17 @@ fail() { printf '\nBuydy agent install stopped: %s\n' "$1" >&2; exit 1; }
 [ "$(uname -s)" = "Darwin" ] || fail "this installer is for macOS. On Windows, use install.ps1."
 [ "$(uname -m)" = "arm64" ] || fail "this Mac has an Intel chip; the agent needs Apple silicon."
 
-if ! command -v brew >/dev/null 2>&1; then
-  say "Installing Homebrew (it asks for your Mac password)"
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# `curl | bash` takes up stdin, so questions read from the terminal itself. Homebrew's installer
+# without a terminal runs non-interactive: it cannot ask for the Mac password and stops on a new Mac.
+TTY_IN=/dev/null
+if (: </dev/tty) 2>/dev/null; then TTY_IN=/dev/tty; fi
+
+if [ ! -x /opt/homebrew/bin/brew ]; then
+  [ "$TTY_IN" = /dev/tty ] || fail "Homebrew is missing and this window cannot ask for your Mac password. Open Terminal and paste the line there."
+  say "Installing Homebrew. Type your Mac password when asked (nothing shows as you type), then press Return."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/tty \
+    || fail "Homebrew did not install. Read the lines above, then paste the same line again."
+  say "Homebrew is installed. Skip its \"Next steps\": this installer does them for you."
 fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
@@ -55,10 +63,7 @@ tar -xzf "$WORK/release.tar.gz" -C "$WORK/release"
 
 say "Installing the agent and the local model (the model is a few GB the first time)"
 "$NODE" "$WORK/release/packages/server/se-agent-update/bin/linkWorkspaces.js" "$WORK/release"
-# `curl | bash` takes up stdin, so the setup questions read from the terminal itself.
-INPUT=/dev/null
-if (: </dev/tty) 2>/dev/null; then INPUT=/dev/tty; fi
-BUYDY_ADDED_TOOLS="brew:${ADDED# }" "$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js" <"$INPUT"
+BUYDY_ADDED_TOOLS="brew:${ADDED# }" "$NODE" "$WORK/release/apps/app-agent-cron/src/install/installAgent.js" <"$TTY_IN"
 # installAgent.js once exited 0 without installing (it did not see it was started directly).
 INSTALL_HOME="${BUYDY_AGENT_INSTALL:-$HOME/.buydy-agent}"
 [ -e "$INSTALL_HOME/current" ] || fail "the agent was not installed ($INSTALL_HOME/current is missing)."

@@ -146,11 +146,31 @@ async function connectIbkr(deps) {
 }
 
 /**
+ * A pause set earlier (the menu's Pause) outlives a new install. Say so, and start the agent only
+ * when the person agrees: an install that says "running" over a paused agent misleads.
+ */
+async function startIfPaused(deps) {
+  const control = await deps.get("/api/control");
+  if (control.paused !== true) return true;
+  deps.say("\n        Buydy Agent is paused, so it places no new trades.");
+  const answer = await deps.ask("        Press Return to start it, or type n to keep it paused: ");
+  if (/^n/i.test(answer)) {
+    deps.say("        Kept paused. Choose Start in the Buydy menu when you are ready.");
+    return false;
+  }
+  const res = await deps.post("/api/control", { action: "resume" });
+  deps.say(
+    res.ok ? "        Started." : "        It did not start. Choose Start in the Buydy menu."
+  );
+  return res.ok;
+}
+
+/**
  * Guide the three setup steps. A step left open does not stop the install: the agent page and the
  * Buydy menu offer the same actions later.
  *
  * @param {{ port: number, deps?: object }} options
- * @returns {Promise<{ buydy: boolean, account: boolean, ibkr: boolean }>}
+ * @returns {Promise<{ buydy: boolean, account: boolean, ibkr: boolean, running: boolean }>}
  */
 export async function runTerminalSetup({ port, deps: overrides = {} }) {
   const deps = { ...defaultDeps(port), ...overrides };
@@ -164,10 +184,23 @@ export async function runTerminalSetup({ port, deps: overrides = {} }) {
   result.buydy = await connectBuydy(deps);
   result.account = await saveIbkrAccount(deps);
   if (result.account) result.ibkr = await connectIbkr(deps);
+  const ready = result.buydy && result.account && result.ibkr;
+  let running = false;
+  if (ready) {
+    try {
+      running = await startIfPaused(deps);
+    } catch {
+      // The page is restarting; the menu shows the true state.
+      running = true;
+    }
+  }
+  result.running = running;
   deps.say(
-    result.buydy && result.account && result.ibkr
-      ? "\nAll done. Buydy Agent is running. Look for the Buydy icon in the menu bar or taskbar."
-      : "\nBuydy Agent is installed. It starts trading only after all three steps are done."
+    !ready
+      ? "\nBuydy Agent is installed. It starts trading only after all three steps are done."
+      : running
+        ? "\nAll done. Buydy Agent is running. Look for the Buydy icon in the menu bar or taskbar."
+        : "\nBuydy Agent is installed and paused. Choose Start in the Buydy menu to trade."
   );
   return result;
 }
