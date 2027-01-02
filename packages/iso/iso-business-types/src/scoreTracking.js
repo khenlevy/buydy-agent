@@ -5,8 +5,18 @@
  * `assessScoreTrack`, so both show the same problems.
  */
 
-/** Followed scores. Recorded only: nothing in the agent decides, ranks or sizes on them. */
-export const TRACKED_SCORE_IDS = Object.freeze(['trees', 'elasticNet', 'pick']);
+/**
+ * Followed scores. Recorded only: nothing in the agent decides, ranks or sizes on them.
+ * `treesCashHigh` is the trees score inside the stocks whose cash quality is HIGH: the funnel
+ * backtest (2027-01-02) found that pool keeps the trees' lead while the agent's DCF bar loses
+ * it, so it is followed live before any buy rule changes.
+ */
+export const TRACKED_SCORE_IDS = Object.freeze([
+  'trees',
+  'elasticNet',
+  'pick',
+  'treesCashHigh',
+]);
 
 /** Stocks in a score's pick list, as in the backtest. */
 export const SCORE_TOP_SIZE = 24;
@@ -38,6 +48,7 @@ export const SCORE_BACKTEST_6M = Object.freeze({
     trees: Object.freeze({ lead: 0.059, ic: 0.0596 }),
     elasticNet: Object.freeze({ lead: 0.066, ic: 0.0406 }),
     pick: Object.freeze({ lead: 0.028, ic: 0.0258 }),
+    treesCashHigh: Object.freeze({ lead: 0.055, ic: 0.0851 }),
   }),
 });
 
