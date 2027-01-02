@@ -27,6 +27,11 @@ export {
 } from './dividendMetricIds.js';
 
 export {
+  DEBT_TO_EQUITY_NEGATIVE_EQUITY,
+  isNegativeEquityDebtToEquity,
+} from './debtToEquity.js';
+
+export {
   PERFORMANCE_PRICE_CHANGE_METRIC_IDS,
   PRICE_TO_EARNINGS_METRIC_IDS,
   PRICE_TO_EARNINGS_CHANGE_METRIC_IDS,

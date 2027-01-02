@@ -222,7 +222,7 @@
     "tags": ["debt", "leverage", "current"],
     "validation": {
       "min": 0,
-      "max": 100,
+      "max": 10000,
       "allowNegative": false,
       "allowNull": true
     },
