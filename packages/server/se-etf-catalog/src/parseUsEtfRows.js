@@ -65,3 +65,33 @@ export function parseUsEtfCatalogFromSymbols(symbols, exchangeCode = US_ETF_EXCH
   }
   return out;
 }
+
+/**
+ * Drop rows already listed on an earlier exchange of the same market (Toronto before
+ * NEO), so a fund counts once in its peer groups. Same ticker is a cross-listing
+ * unless both rows carry an ISIN and they differ. Adds the kept rows to `seen`.
+ *
+ * @param {ReturnType<typeof parseUsEtfCatalogRow>[]} rows
+ * @param {Map<string, string | null>} seen ticker -> ISIN of rows kept so far
+ * @returns {{ kept: NonNullable<ReturnType<typeof parseUsEtfCatalogRow>>[], dropped: string[] }}
+ */
+export function dropCrossListedEtfRows(rows, seen) {
+  const kept = [];
+  const dropped = [];
+  for (const row of rows) {
+    if (!row) continue;
+    if (seen.has(row.ticker)) {
+      const earlierIsin = seen.get(row.ticker);
+      const differentFund = Boolean(earlierIsin && row.isin && earlierIsin !== row.isin);
+      if (!differentFund) {
+        dropped.push(row.symbol);
+        continue;
+      }
+    }
+    kept.push(row);
+  }
+  for (const row of kept) {
+    if (!seen.has(row.ticker)) seen.set(row.ticker, row.isin || null);
+  }
+  return { kept, dropped };
+}

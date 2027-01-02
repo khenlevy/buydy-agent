@@ -21,3 +21,9 @@ describe('symbolToYahoo', () => {
     assert.equal(symbolToYahoo('NRC.OL'), 'NRC.OL');
   });
 });
+
+describe('symbolToYahoo Cboe Canada', () => {
+  it('maps NEO listings to Yahoo .NE', () => {
+    assert.equal(symbolToYahoo('ZSP.NEO'), 'ZSP.NE');
+  });
+});

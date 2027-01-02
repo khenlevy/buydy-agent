@@ -213,18 +213,21 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     "Performance",
     ["fundamentals", "ETF_Data", "Performance", "1y_Volatility"],
     "EODHD 1-year volatility (percent points → stored decimal)",
-    { rankingDirection: R.LOWER_IS_BETTER }
+    { rankingDirection: R.LOWER_IS_BETTER, zeroAsMissing: true, minFundAgeYears: 1 }
   ),
   // EODHD Returns_YTD and Returns_1Y are plain trailing total returns. Returns_3Y, _5Y and
   // _10Y are trailing total returns already annualized (EODHD ETF fundamentals glossary).
-  // All are in percent points.
+  // All are in percent points. EODHD sends 0 where it has no value (a fund too young for
+  // the period, or no data), so an exact 0 is read as missing: on active US ETFs 1,044 of
+  // 1,083 zero 10Y returns and 890 of 1,080 zero 1Y volatilities were on funds younger than
+  // the period, and 3y_ExpReturn is 0 on every doc. YTD keeps its zeros (real in early January).
   percentPointProvider(
     "etfReturn1Y",
     "Total return 1Y",
     "Performance",
     ["fundamentals", "ETF_Data", "Performance", "Returns_1Y"],
     "EODHD 1-year trailing total return",
-    { rankingDirection: R.HIGHER_IS_BETTER }
+    { rankingDirection: R.HIGHER_IS_BETTER, zeroAsMissing: true, minFundAgeYears: 1 }
   ),
   percentPointProvider(
     "etfReturn3Y",
@@ -232,7 +235,7 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     "Performance",
     ["fundamentals", "ETF_Data", "Performance", "Returns_3Y"],
     "EODHD 3-year trailing total return, annualized",
-    { rankingDirection: R.HIGHER_IS_BETTER, minFundAgeYears: 3 }
+    { rankingDirection: R.HIGHER_IS_BETTER, zeroAsMissing: true, minFundAgeYears: 3 }
   ),
   percentPointProvider(
     "etfReturn5Y",
@@ -240,7 +243,7 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     "Performance",
     ["fundamentals", "ETF_Data", "Performance", "Returns_5Y"],
     "EODHD 5-year trailing total return, annualized",
-    { rankingDirection: R.HIGHER_IS_BETTER }
+    { rankingDirection: R.HIGHER_IS_BETTER, zeroAsMissing: true, minFundAgeYears: 5 }
   ),
   percentPointProvider(
     "etfReturnYTD",
@@ -256,7 +259,7 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     "Performance",
     ["fundamentals", "ETF_Data", "Performance", "Returns_10Y"],
     "EODHD 10-year trailing total return, annualized",
-    { rankingDirection: R.HIGHER_IS_BETTER }
+    { rankingDirection: R.HIGHER_IS_BETTER, zeroAsMissing: true, minFundAgeYears: 10 }
   ),
   percentPointProvider(
     "etfVolatility3Y",
@@ -264,7 +267,7 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     "Performance",
     ["fundamentals", "ETF_Data", "Performance", "3y_Volatility"],
     "EODHD 3-year volatility (percent points → stored decimal)",
-    { rankingDirection: R.LOWER_IS_BETTER, minFundAgeYears: 3 }
+    { rankingDirection: R.LOWER_IS_BETTER, zeroAsMissing: true, minFundAgeYears: 3 }
   ),
   fundamentalsNumber(
     "etfSharpe3Y",
@@ -275,6 +278,7 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     {
       unit: ETF_METRIC_UNITS.RATIO,
       rankingDirection: R.HIGHER_IS_BETTER,
+      zeroAsMissing: true,
       minFundAgeYears: 3,
     }
   ),
@@ -284,7 +288,7 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     "Performance",
     ["fundamentals", "ETF_Data", "Performance", "3y_ExpReturn"],
     "EODHD 3-year expected return",
-    { rankingDirection: R.HIGHER_IS_BETTER, minFundAgeYears: 3 }
+    { rankingDirection: R.HIGHER_IS_BETTER, zeroAsMissing: true, minFundAgeYears: 3 }
   ),
   ...[
     ["etfMegaCapWeight", "Mega cap weight", "Mega"],
@@ -385,13 +389,15 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
     );
   }),
   ...[
-    ["etfEffectiveDuration", "Effective duration", "Effective Duration", ETF_METRIC_UNITS.RATIO],
-    ["etfModifiedDuration", "Modified duration", "Modified Duration", ETF_METRIC_UNITS.RATIO],
-    ["etfEffectiveMaturity", "Effective maturity", "Effective Maturity", ETF_METRIC_UNITS.RATIO],
-    ["etfCreditQuality", "Credit quality", "Credit Quality", ETF_METRIC_UNITS.RATIO],
+    // EODHD keys are camelCase (AGG.US, BND.US, AGG.TO, ZTL.NEO all use "EffectiveDuration";
+    // no stored doc has "Effective Duration"), the same keys the screener reads.
+    ["etfEffectiveDuration", "Effective duration", "EffectiveDuration", ETF_METRIC_UNITS.RATIO],
+    ["etfModifiedDuration", "Modified duration", "ModifiedDuration", ETF_METRIC_UNITS.RATIO],
+    ["etfEffectiveMaturity", "Effective maturity", "EffectiveMaturity", ETF_METRIC_UNITS.RATIO],
+    ["etfCreditQuality", "Credit quality", "CreditQuality", ETF_METRIC_UNITS.RATIO],
     ["etfCoupon", "Coupon", "Coupon", ETF_METRIC_UNITS.PERCENT],
-    ["etfBondPrice", "Bond price", "Bond Price", ETF_METRIC_UNITS.USD],
-    ["etfYieldToMaturity", "Yield to maturity", "Yield to Maturity", ETF_METRIC_UNITS.PERCENT],
+    ["etfBondPrice", "Bond price", "Price", ETF_METRIC_UNITS.USD],
+    ["etfYieldToMaturity", "Yield to maturity", "YieldToMaturity", ETF_METRIC_UNITS.PERCENT],
   ].map(([id, label, key, unit]) => {
     const extra =
       unit === ETF_METRIC_UNITS.PERCENT
@@ -408,7 +414,9 @@ export const ETF_PROVIDER_METRIC_DEFINITIONS = Object.freeze([
       "Fixed Income",
       ["fundamentals", "ETF_Data", "Fixed_Income", key, "Fund_%"],
       `EODHD ${label.toLowerCase()}`,
-      { ...extra, applicability: ETF_APPLICABILITY.BOND }
+      // EODHD sends 0 where it has no value (CreditQuality is 0 on every doc checked; BND's
+      // ModifiedDuration and Coupon are 0), so an exact 0 is read as missing.
+      { ...extra, zeroAsMissing: true, applicability: ETF_APPLICABILITY.BOND }
     );
   }),
   buydyMetric(

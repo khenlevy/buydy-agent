@@ -1,7 +1,7 @@
 import logger from "@buydy/se-logger";
 import { ETF_CATALOG_SOURCE, US_ETF_EXCHANGE_CODE } from "./constants.js";
 import { buildExchangeGeoFields } from "./exchangeGeoEnrichment.js";
-import { parseUsEtfCatalogFromSymbols } from "./parseUsEtfRows.js";
+import { dropCrossListedEtfRows, parseUsEtfCatalogFromSymbols } from "./parseUsEtfRows.js";
 
 /**
  * Upsert active US ETF rows from exchange_symbols into etf_catalog.
@@ -16,7 +16,10 @@ import { parseUsEtfCatalogFromSymbols } from "./parseUsEtfRows.js";
  *   devModeLimit?: number,
  *   devModeSymbols?: string[],
  *   skipDeactivateWhenLimited?: boolean,
+ *   crossListedTickers?: Map<string, string | null>,
  * }} params
+ *   crossListedTickers: tickers (-> ISIN) already synced from an earlier exchange of the
+ *   same market; rows for the same fund are left out and deactivated here.
  */
 export async function syncEtfCatalogFromExchangeSymbols({
   ExchangeSymbols,
@@ -27,6 +30,7 @@ export async function syncEtfCatalogFromExchangeSymbols({
   devModeLimit,
   devModeSymbols,
   skipDeactivateWhenLimited = true,
+  crossListedTickers,
 }) {
   const usDoc = await ExchangeSymbols.findOne({ exchangeCode })
     .select("exchangeCode symbols fetchedAt")
@@ -44,6 +48,17 @@ export async function syncEtfCatalogFromExchangeSymbols({
   }
 
   let parsed = parseUsEtfCatalogFromSymbols(usDoc.symbols, exchangeCode);
+  let crossListed = [];
+  if (crossListedTickers) {
+    const { kept, dropped } = dropCrossListedEtfRows(parsed, crossListedTickers);
+    parsed = kept;
+    crossListed = dropped;
+    if (dropped.length) {
+      log(
+        `ETF catalog sync: ${dropped.length} ${exchangeCode} rows already listed on an earlier exchange, left out`
+      );
+    }
+  }
 
   if (devModeSymbols?.length) {
     const allow = new Set(devModeSymbols.map((s) => s.toUpperCase()));
@@ -124,6 +139,7 @@ export async function syncEtfCatalogFromExchangeSymbols({
     exchangeCode,
     exchangeSymbolsFetchedAt: usDoc.fetchedAt || null,
     catalogRows: parsed.length,
+    crossListedSkipped: crossListed.length,
     upserted,
     deactivated,
   };

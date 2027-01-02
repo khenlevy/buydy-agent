@@ -19,6 +19,8 @@ const EODHD_TO_YAHOO_EXCHANGE = {
   US: '',
 
   TO: 'TO',
+  // Cboe Canada (formerly NEO Exchange): Yahoo suffix .NE
+  NEO: 'NE',
   OL: 'OL',
   V: 'V',
   AX: 'AX',

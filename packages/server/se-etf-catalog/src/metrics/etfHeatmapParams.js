@@ -4,6 +4,8 @@ import {
   normalizeHeatmapMetricIds,
   getEtfHeatmapBankMetricIds,
 } from "./etfHeatmapMetrics.js";
+import { parseEtfMarketParam } from "../etfMarkets.js";
+import { etfMarketHeatmapMetricIds } from "./etfMarketMetrics.js";
 
 function parseOnlyComplete(raw) {
   if (raw === true || raw === "true" || raw === "1") return true;
@@ -33,13 +35,16 @@ export function parseHeatmapLabelIdsParam(raw) {
  * @param {object} query
  */
 export function parseEtfHeatmapParams(query = {}) {
-  const uiMetricIds = normalizeHeatmapMetricIds(query.metrics);
+  // Each market is its own peer group; US unless the caller asks for CA.
+  const market = parseEtfMarketParam(query.market);
+  const uiMetricIds = etfMarketHeatmapMetricIds(market, normalizeHeatmapMetricIds(query.metrics));
   const labelIds = parseHeatmapLabelIdsParam(query.labelIds);
   const universeLabelIds = parseLabelsParam(query.universeLabels ?? query.labels);
   const excludeUniverseLabelIds = parseExcludeLabelsParam(query.excludeLabels);
   const onlyComplete = parseOnlyComplete(query.onlyComplete);
 
   return {
+    market,
     uiMetricIds,
     bankMetricIds: getEtfHeatmapBankMetricIds(uiMetricIds),
     labelIds,

@@ -22,14 +22,18 @@ import {
  */
 
 /**
- * Metrics left null for Canadian ETFs, because the inputs would make them imprecise:
- * - risk-free rate and benchmarks are US series in USD, the ETFs trade in CAD;
- * - EODHD labels no currency on total assets;
+ * Metrics left null for Canadian ETFs, because the inputs would make them imprecise
+ * or EODHD has none:
+ * - benchmarks are US series in USD, the ETFs trade in CAD (beta, alpha, tracking);
+ * - EODHD labels no currency on total assets or average market cap;
  * - EODHD returns at most 10 holdings for them (VFV's only holding is VOO), so
- *   holdings-weighted figures would describe a partial or wrapper portfolio.
+ *   holdings-based figures would describe a partial or wrapper portfolio;
+ * - EODHD sends no expense ratio for them (null on XEQT, VFV and ZSP; 17 non-zero
+ *   values in 238 stored Canadian ETFs).
+ * EODHD's own portfolio statistics (P/E, P/B, 3Y Sharpe) stay: EODHD reports them per
+ * fund, in its currency, and they do not come from the holdings list.
  */
 const CA_UNSUPPORTED_METRIC_IDS = Object.freeze([
-  "SHARPE_RATIO",
   "SORTINO_RATIO",
   "BETA_TO_BENCHMARK",
   "JENSENS_ALPHA",
@@ -39,15 +43,13 @@ const CA_UNSUPPORTED_METRIC_IDS = Object.freeze([
   "TOP_TEN_HOLDINGS_CONCENTRATION",
   "EFFECTIVE_NUMBER_OF_HOLDINGS",
   "WEIGHTED_AVERAGE_MARKET_CAP",
-  "TRAILING_PE",
-  "FORWARD_PE",
-  "PRICE_TO_BOOK",
-  "WEIGHTED_AVERAGE_ROE",
+  "NET_EXPENSE_RATIO",
   "provider:marketCap",
   "provider:etfAverageMktCap",
   "provider:etfHoldingsCount",
   "provider:etfTop10Weight",
   "provider:etfLargestHoldingWeight",
+  "provider:etfExpenseRatio",
 ]);
 
 /** @type {Readonly<Record<string, EtfMarket>>} */
