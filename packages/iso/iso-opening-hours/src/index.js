@@ -13,9 +13,11 @@ export {
 export { getLocalTime, getMarketStatus, isMarketOpen } from './marketClock.js';
 
 export {
+  closedMarketWindow,
   getSessionStatus,
   isSessionOpen,
   isWithinTradingSession,
+  lastCompletedSession,
   minutesUntilNextSessionOpen,
   minutesUntilSessionClose,
 } from './sessionClock.js';

@@ -18,6 +18,24 @@ import {
 /** @typedef {import('./sessionTypes.js').ExchangeSession} ExchangeSession */
 /** @typedef {import('./sessionTypes.js').SessionStatus} SessionStatus */
 
+const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Local YYYY-MM-DD and short weekday of a UTC-midnight date `offsetDays` from `localDateUtc`. */
+function localDayAt(localDateUtc, offsetDays) {
+  const d = new Date(localDateUtc + offsetDays * DAY_MS);
+  const year = d.getUTCFullYear();
+  const month = d.getUTCMonth() + 1;
+  const day = d.getUTCDate();
+  return {
+    year,
+    month,
+    day,
+    dateKey: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    weekday: WEEKDAY_NAMES[d.getUTCDay()],
+  };
+}
+
 /**
  * @param {ExchangeSession} session
  * @param {{ weekday: string, hour: number, minute: number }} parts
@@ -51,16 +69,16 @@ export function minutesUntilNextSessionOpen(session, after) {
     return openMinutes - currentMinutes;
   }
 
-  const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const localDateUtc = Date.UTC(parts.year, parts.month - 1, parts.day);
 
   for (let dayOffset = 1; dayOffset <= 10; dayOffset += 1) {
-    const localDay = new Date(localDateUtc + dayOffset * 24 * 60 * 60 * 1000);
-    const year = localDay.getUTCFullYear();
-    const month = localDay.getUTCMonth() + 1;
-    const day = localDay.getUTCDate();
-    const nextDateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const weekday = weekdayNames[localDay.getUTCDay()];
+    const {
+      year,
+      month,
+      day,
+      dateKey: nextDateKey,
+      weekday,
+    } = localDayAt(localDateUtc, dayOffset);
 
     if (!isTradingDay(normalized, weekday, nextDateKey)) {
       continue;
@@ -80,6 +98,66 @@ export function minutesUntilNextSessionOpen(session, after) {
   }
 
   return 60;
+}
+
+/**
+ * The most recent session that had closed by `at`: its local date and the instant it closed.
+ * Walks back over weekends and full-day holidays. Null when no session closed in two weeks.
+ * @param {ExchangeSession} session
+ * @param {Date} [at]
+ * @returns {{ dateKey: string, closedAt: Date } | null}
+ */
+export function lastCompletedSession(session, at = new Date()) {
+  const normalized = normalizeSession(session);
+  const parts = getZonedDateParts(normalized.timezone, at);
+  const localDateUtc = Date.UTC(parts.year, parts.month - 1, parts.day);
+  for (let dayOffset = 0; dayOffset <= 14; dayOffset += 1) {
+    const { year, month, day, dateKey, weekday } = localDayAt(
+      localDateUtc,
+      -dayOffset,
+    );
+    if (!isTradingDay(normalized, weekday, dateKey)) continue;
+    const close = getEffectiveCloseTime(normalized, dateKey);
+    const closedAt = zonedDateTimeToDate(normalized.timezone, {
+      year,
+      month,
+      day,
+      hour: close.hour,
+      minute: close.minute,
+    });
+    if (closedAt.getTime() <= at.getTime()) return { dateKey, closedAt };
+  }
+  return null;
+}
+
+/**
+ * The closed stretch the market is in at `at`: the session that closed last and the next
+ * open. Null while a session day is in progress (pre-close, including a lunch break), so a
+ * caller never treats a lunch break as "closed until tomorrow". Used to keep price data
+ * cached while nothing can change (se-eodhd closedMarket.js).
+ * @param {ExchangeSession} session
+ * @param {Date} [at]
+ * @returns {{ lastSessionDate: string, closedAt: Date, opensAt: Date } | null}
+ */
+export function closedMarketWindow(session, at = new Date()) {
+  const normalized = normalizeSession(session);
+  const parts = getZonedDateParts(normalized.timezone, at);
+  const todayKey = getZonedLocalDateKey(normalized.timezone, at);
+  if (isTradingDay(normalized, parts.weekday, todayKey)) {
+    const nowMinutes = minutesOfDay(parts.hour, parts.minute);
+    const openMinutes = sessionTimeToMinutes(normalized.open);
+    const closeMinutes = sessionTimeToMinutes(
+      getEffectiveCloseTime(normalized, todayKey),
+    );
+    if (nowMinutes >= openMinutes && nowMinutes < closeMinutes) return null;
+  }
+  const last = lastCompletedSession(normalized, at);
+  if (!last) return null;
+  const opensAt = new Date(
+    at.getTime() + minutesUntilNextSessionOpen(normalized, at) * 60_000,
+  );
+  if (opensAt.getTime() <= at.getTime()) return null;
+  return { lastSessionDate: last.dateKey, closedAt: last.closedAt, opensAt };
 }
 
 /**

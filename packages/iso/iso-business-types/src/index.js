@@ -184,6 +184,7 @@ export {
 export { JOB_CONFIG, getMaxAgeCutoff, getJobConfig } from './jobConfig.js';
 
 export { getStocksCycleWorkflow } from './cycleWorkflow.js';
+export { CYCLE_PAUSE_REASON, isEodhdCreditPauseReason } from './cyclePause.js';
 export {
   EODHD_CALL_PRIORITY,
   getEodhdCallLanes,
