@@ -129,9 +129,22 @@ export function buildOrderThesis(row, sizing, budget) {
     : text;
 }
 
+/**
+ * Whether the analyst consensus target may cap this order's take-profit. Until 2027-01-02 the
+ * scanner had the target for US stocks only, so only dollar-quoted orders were ever capped by
+ * it. Non-US targets now exist too (median 5% to 41% above the price by exchange); in a replay
+ * of 505 past picks a take-profit that close cut the six-month result by about 4 points (15.4%
+ * to 10.4-11.6% per buy), so they stay out of the plan until the owner decides on the cap.
+ */
+function analystCapApplies(priceCurrency) {
+  return String(priceCurrency || "USD").toUpperCase() === "USD";
+}
+
 /** Stored inputs for clampTradePlan. Never a model price. */
 export function tradePlanInput({ company, row, limitPrice, fairValue, priceCurrency, fxToUsd }) {
-  const analystUpside = finiteReading(company?.metrics?.AnalystTargetUpside);
+  const analystUpside = analystCapApplies(priceCurrency)
+    ? finiteReading(company?.metrics?.AnalystTargetUpside)
+    : null;
   // Technicals are stored in the listing currency; the plan is in USD like `limitPrice`.
   const usdPrice = { limitPrice, priceCurrency, fxToUsd };
   return {
