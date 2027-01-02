@@ -15,3 +15,6 @@ export const ETF_CATALOG_EODHD_TYPES = Object.freeze(["ETF"]);
 export function isEtfCatalogEnabled() {
   return process.env.ETF_CATALOG_ENABLED !== "false";
 }
+
+/** Mongo tag for fundamentals/metrics of Canadian-listed ETFs (Toronto and NEO, CAD units). */
+export const ETF_CA_LISTED_UNIVERSE = "etf_ca_listed_eodhd";

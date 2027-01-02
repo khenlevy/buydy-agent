@@ -1,4 +1,5 @@
 import { ETF_CATALOG_EODHD_TYPES, US_ETF_EXCHANGE_CODE } from "./constants.js";
+import { etfMarketForExchange, etfRowFitsMarket } from "./etfMarkets.js";
 
 /**
  * @param {string} code
@@ -27,6 +28,10 @@ export function parseUsEtfCatalogRow(row, exchangeCode = US_ETF_EXCHANGE_CODE) {
     .trim()
     .toUpperCase();
   if (!ETF_CATALOG_EODHD_TYPES.includes(type) || !row?.Code) {
+    return null;
+  }
+  const market = etfMarketForExchange(exchangeCode);
+  if (market && !etfRowFitsMarket(market, row)) {
     return null;
   }
   const symbol = buildUsEtfSymbol(row.Code, exchangeCode);

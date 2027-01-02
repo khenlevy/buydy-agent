@@ -1,11 +1,28 @@
 export {
   ETF_US_LISTED_UNIVERSE,
+  ETF_CA_LISTED_UNIVERSE,
   ETF_US_LISTED_UNIVERSE_LEGACY,
   ETF_CATALOG_SOURCE,
   US_ETF_EXCHANGE_CODE,
   ETF_CATALOG_EODHD_TYPES,
   isEtfCatalogEnabled,
 } from "./constants.js";
+export {
+  ETF_CATALOG_EXCHANGE_CODES,
+  ETF_LISTED_UNIVERSES,
+  ETF_MARKETS,
+  ETF_MARKET_LIST,
+  etfCatalogMarketFilter,
+  etfMarketForExchange,
+  etfMarketForLabelId,
+  etfMarketForSymbol,
+  etfRowFitsMarket,
+  isAgentEligibleEtfSymbol,
+  parseEtfMarketParam,
+  toMarketLabelIds,
+  toTaxonomyLabelId,
+  withTaxonomyLabels,
+} from "./etfMarkets.js";
 export {
   buildUsEtfSymbol,
   parseUsEtfCatalogRow,

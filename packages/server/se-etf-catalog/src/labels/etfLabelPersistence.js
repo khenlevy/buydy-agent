@@ -1,3 +1,9 @@
+import {
+  etfMarketForExchange,
+  etfMarketForSymbol,
+  toMarketLabelIds,
+  toTaxonomyLabelId,
+} from "../etfMarkets.js";
 import { computeEtfLabels } from "./etfLabelEngine.js";
 import { ETF_LABEL_TAXONOMY_VERSION } from "./etfLabelTaxonomy.js";
 
@@ -24,17 +30,22 @@ export function buildComputedLabelsDocumentPatch(computedLabels, now = new Date(
  */
 export function buildCatalogLabelFlagsPatch(computedLabels, now = new Date()) {
   return {
-    isMajorIndexLike: computedLabels.includes("major-index"),
+    isMajorIndexLike: computedLabels.map(toTaxonomyLabelId).includes("major-index"),
     updatedAt: now,
   };
 }
 
 /**
+ * Labels carry the market's prefix ("ca:bonds"), so each market is its own peer group.
+ *
  * @param {object} fundamentalsDoc
  * @param {object} [catalogEntry]
  */
 export function classifyEtfFundamentals(fundamentalsDoc, catalogEntry) {
-  const computedLabels = computeEtfLabels(fundamentalsDoc, catalogEntry);
+  const market =
+    etfMarketForExchange(catalogEntry?.listingExchange) ||
+    etfMarketForSymbol(catalogEntry?.symbol || fundamentalsDoc?.symbol);
+  const computedLabels = toMarketLabelIds(market, computeEtfLabels(fundamentalsDoc, catalogEntry));
   const patch = buildComputedLabelsDocumentPatch(computedLabels);
   return {
     computedLabels,
