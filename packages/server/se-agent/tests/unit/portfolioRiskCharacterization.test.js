@@ -81,7 +81,7 @@ describe("resolveRiskLimitsFromEnv characterization", () => {
         stockSeats: 24,
         targetAtrPct: 2,
         trailActivatePct: 12,
-        trailAtrMult: 1.5,
+        trailAtrMult: 5,
         trailingExit: "shadow",
       },
     });

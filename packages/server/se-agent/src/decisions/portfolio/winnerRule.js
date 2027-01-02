@@ -8,7 +8,9 @@ import { nextHighWater, trailLevel } from "../rotation/trailShadow.js";
  * - A sale only because the price rose toward our fair value is skipped, unless the fair value
  *   itself was cut.
  * - Once the peak gain reaches `trailActivatePct`, the stock is sold when the price falls
- *   `trailAtrMult` average daily ranges (ATR) from its peak.
+ *   `trailAtrMult` average daily ranges (ATR) from its peak. The width is 5 ranges (owner
+ *   decision 2027-01-02): a replay of 505 past buys showed a 1.5 trail shaking most winners out
+ *   early (11.4% per buy over six months against 15.4% at 5).
  *
  * At or below the average cost nothing changes. Runs only when `trailingExit` is `enforce`.
  */

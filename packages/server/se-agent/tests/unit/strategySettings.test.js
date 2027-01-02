@@ -16,7 +16,7 @@ describe("resolveStrategySettingsFromEnv", () => {
     assert.equal(settings.stagnationRotation, "shadow");
     assert.equal(settings.riskParitySizing, "shadow");
     assert.equal(settings.trailActivatePct, 12);
-    assert.equal(settings.trailAtrMult, 1.5);
+    assert.equal(settings.trailAtrMult, 5);
     assert.equal(settings.stagnationTradingDays, 20);
     assert.equal(settings.stagnationMaxGainPct, 2.5);
     assert.equal(settings.targetAtrPct, 2);

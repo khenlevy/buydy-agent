@@ -142,7 +142,8 @@ describe("trailing exit shadow", () => {
     });
     assert.equal(out.verdict, "would_hold");
     assert.equal(out.armed, true);
-    assert.equal(out.trailStop, 117);
+    // 5 daily ranges under the 120 peak (owner decision 2027-01-02).
+    assert.equal(out.trailStop, 110);
   });
 
   it("never second-guesses a thesis break or a stop", () => {
@@ -160,7 +161,7 @@ describe("trailing exit shadow", () => {
   });
 
   it("would sell a hold that fell through the armed trail", () => {
-    assert.equal(trailShadow({ ...base, price: 116.5, action: "HOLD" }).verdict, "would_sell");
+    assert.equal(trailShadow({ ...base, price: 109.5, action: "HOLD" }).verdict, "would_sell");
     assert.equal(trailShadow({ ...base, action: "HOLD" }).verdict, "trailing");
     assert.equal(
       trailShadow({ ...base, price: 105, highWater: 108, action: "HOLD" }).verdict,

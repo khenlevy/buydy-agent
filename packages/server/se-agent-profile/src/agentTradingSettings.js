@@ -40,7 +40,9 @@ const SHARED = Object.freeze({
   AGENT_STRATEGY_STAGNATION_ROTATION: "shadow",
   AGENT_STRATEGY_RISK_PARITY_SIZING: "shadow",
   AGENT_STRATEGY_TRAIL_ACTIVATE_PCT: "12",
-  AGENT_STRATEGY_TRAIL_ATR_MULT: "1.5",
+  // Widened from 1.5 on 2027-01-02 (owner decision): a replay of 505 past buys earned 15.4% per buy
+  // over six months at 5 ATR against 11.4% at 1.5, where most winners were shaken out early.
+  AGENT_STRATEGY_TRAIL_ATR_MULT: "5",
   AGENT_STRATEGY_STAGNATION_TRADING_DAYS: "20",
   AGENT_STRATEGY_STAGNATION_MAX_GAIN_PCT: "2.5",
   AGENT_ROTATION_COST_PCT: "0.8",

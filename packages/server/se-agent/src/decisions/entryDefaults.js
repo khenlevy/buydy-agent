@@ -23,7 +23,7 @@ const STRATEGY_DEFAULTS = Object.freeze({
   stagnationRotation: "shadow",
   riskParitySizing: "shadow",
   trailActivatePct: 12,
-  trailAtrMult: 1.5,
+  trailAtrMult: 5,
   stagnationTradingDays: 20,
   stagnationMaxGainPct: 2.5,
   // Holding-for-candidate rotation (shadow only: logged and scored, never traded). A rotation

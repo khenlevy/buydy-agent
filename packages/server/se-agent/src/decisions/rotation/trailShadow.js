@@ -9,7 +9,7 @@ export const PROFIT_EXIT_REASONS = Object.freeze([
 ]);
 const PROFIT_EXIT_SET = new Set(PROFIT_EXIT_REASONS);
 
-const DEFAULTS = Object.freeze({ trailActivatePct: 12, trailAtrMult: 1.5 });
+const DEFAULTS = Object.freeze({ trailActivatePct: 12, trailAtrMult: 5 });
 
 function round2(value) {
   return value == null || !Number.isFinite(value) ? null : Math.round(value * 100) / 100;
