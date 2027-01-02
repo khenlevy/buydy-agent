@@ -190,8 +190,12 @@ export async function runTerminalSetup({ port, deps: overrides = {} }) {
     try {
       running = await startIfPaused(deps);
     } catch {
-      // The page is restarting; the menu shows the true state.
-      running = true;
+      // The question was cut short (Ctrl-C) or the page is restarting: report what the agent says
+      // now, and never "running" on a guess.
+      running = await deps
+        .get("/api/control")
+        .then((control) => control.paused !== true)
+        .catch(() => false);
     }
   }
   result.running = running;

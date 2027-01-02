@@ -99,6 +99,18 @@ test("a paused agent is never called running: Return starts it, n keeps it pause
   assert.match(said, /installed and paused/);
 });
 
+test("a question cut short (Ctrl-C) over a paused agent never says running", async () => {
+  const { state, deps } = fakeAgent({ account: "U1234567", paused: true });
+  state.buydy = true;
+  state.ibkr = true;
+  deps.ask = async () => {
+    throw new Error("Aborted with Ctrl+C");
+  };
+  const result = await runTerminalSetup({ port: 3928, deps });
+  assert.equal(result.running, false);
+  assert.doesNotMatch(state.said.join("\n"), /is running/);
+});
+
 test("questions need a terminal on both ends", () => {
   assert.equal(canAskInTerminal({ isTTY: true }, { isTTY: true }), true);
   assert.equal(canAskInTerminal({}, { isTTY: true }), false);
