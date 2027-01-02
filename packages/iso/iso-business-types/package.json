@@ -11,6 +11,7 @@
     "./percentileTransform": "./src/percentileTransform.js",
     "./rankingScore": "./src/rankingScore.js",
     "./peerPercentileMath": "./src/peerPercentileMath.js",
+    "./midRankPercentile": "./src/midRankPercentile.js",
     "./jobTypes": "./src/jobTypes.json",
     "./endpointTypes": "./src/endpointTypes.json",
     "./src/metricsUtils.js": "./src/metricsUtils.js",

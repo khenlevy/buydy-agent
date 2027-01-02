@@ -11,6 +11,7 @@
     "./compare": "./src/compare/index.js"
   },
   "dependencies": {
+    "@buydy/iso-business-types": "workspace:*",
     "@buydy/se-logger": "workspace:*"
   },
   "scripts": {

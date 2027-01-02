@@ -143,6 +143,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@buydy/se-etf-catalog@workspace:packages/server/se-etf-catalog"
   dependencies:
+    "@buydy/iso-business-types": "workspace:*"
     "@buydy/se-logger": "workspace:*"
   languageName: unknown
   linkType: soft

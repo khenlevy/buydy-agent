@@ -49,6 +49,7 @@ export function makeJitteredSchedulerFn(options) {
       nextDelayMs = null;
       logger.error?.("scheduler tick failed", {
         action: "schedulerTickFailed",
+        reason: "scheduler_tick_failed",
         error: String(err?.message ?? err),
       });
     } finally {

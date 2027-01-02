@@ -9,7 +9,7 @@
  * - computePercentilesForGroup.js: every metric in one peer group
  * - peDebug.js: opt-in P/E tracing (`DEBUG_PE_MISSING=true`)
  *
- * ETF label mid-rank percentiles: @buydy/se-etf-catalog/metrics/midRankPercentile.js
+ * Mid-rank percentiles (ETF labels, heatmap views): ./midRankPercentile.js
  */
 export { calculatePercentileRank } from './peerPercentileMath/percentileRank.js';
 export { isEligibleForValuationPercentile } from './peerPercentileMath/peerValues.js';

@@ -63,10 +63,13 @@ export {
   fetchHeatmapCursorPages,
 } from './heatmapPaging.js';
 
+export { overlayViewLocalPercentiles } from './viewLocalPercentiles.js';
 export {
-  calculateViewMidRankPercentile,
-  overlayViewLocalPercentiles,
-} from './viewLocalPercentiles.js';
+  averageRaw,
+  calculateAbsoluteRank,
+  calculateMidRankPercentile,
+  computeLabelMetricPercentiles,
+} from './midRankPercentile.js';
 
 export {
   getCalculableMetrics,
