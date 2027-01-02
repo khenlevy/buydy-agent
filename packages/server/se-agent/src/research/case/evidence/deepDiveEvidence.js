@@ -5,7 +5,7 @@ import { finiteReading } from "../../../shared/numbers.js";
 import { stampFindingTimes } from "../../readingFreshness.js";
 import { BRIEFING_IDS, stockBriefingGaps } from "../briefing.js";
 import { formatCaseBuyBarLine } from "../buyBarLines.js";
-import { dcfTags, fmtDisplayReading } from "../readingFormat.js";
+import { dcfTags, displayReading, fmtDisplayReading } from "../readingFormat.js";
 
 const MISSING_CASH_QUALITY = Object.freeze({
   status: "MISSING",
@@ -87,7 +87,7 @@ function groupSentence(title, source, maxEntries = 18) {
   const entries = orderedReadingEntries(source);
   const bits = entries
     .slice(0, maxEntries)
-    .map(([id, value]) => `${metricLabel(id)} ${fmtDisplayReading(value)}`);
+    .map(([id, value]) => `${metricLabel(id)} ${displayReading(id, value)}`);
   if (!bits.length) return "";
   const more = entries.length > maxEntries ? ` (+${entries.length - maxEntries} more)` : "";
   return `${title}: ${bits.join("; ")}${more}`;

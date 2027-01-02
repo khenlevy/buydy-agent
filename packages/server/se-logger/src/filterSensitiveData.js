@@ -23,6 +23,13 @@ export const SAFE_LONG_ALPHANUM_VALUE_KEYS = new Set([
   'optoutenv',
   'reason',
   'reasons',
+  // Metric ids (`NetDebtToEBITDAChange1Y`) and schema fields name a number, never a credential;
+  // masked, `metricOutOfSchemaRange` lines could not be traced (1,073 of 3,808, prod 2027-01-02).
+  'metric',
+  'metricid',
+  'metrickey',
+  'field',
+  'dbfield',
   'failure',
   'plangap',
   'appdir',

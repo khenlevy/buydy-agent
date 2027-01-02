@@ -1,3 +1,4 @@
+import { isNegativeEquityDebtToEquity } from "@buydy/iso-business-types";
 import { finiteReading } from "../../shared/numbers.js";
 import { round2 } from "../../shared/rounding.js";
 
@@ -12,6 +13,17 @@ export function fmtDisplayReading(value) {
   if (n == null) return "";
   if (Math.abs(n) >= 1000) return String(round2(n));
   return String(Number(n.toFixed(4)));
+}
+
+/**
+ * A stored reading of one metric for a prompt line. The scanner stores zero or negative equity
+ * as a debt-to-equity marker (the schema's upper bound), which the model must not read as a ratio.
+ */
+export function displayReading(id, value) {
+  if (id === "DebtToEquityCurrent" && isNegativeEquityDebtToEquity(finiteReading(value))) {
+    return "negative equity";
+  }
+  return fmtDisplayReading(value);
 }
 
 export function formatRatio(value) {
