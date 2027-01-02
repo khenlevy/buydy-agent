@@ -1455,7 +1455,7 @@
     "key": "MultipleCompression1Y",
     "label": "1Y Multiple Compression",
     "displayName": "EV/EBITDA Compression (1Y)",
-    "description": "(current EV/EBITDA minus the average of stored yearly EV/EBITDA) divided by that average. Null when the current multiple, the yearly average, or the average is zero. A more negative reading is a deeper compression.",
+    "description": "EV/EBITDA on the latest trading day divided by EV/EBITDA twelve months earlier, minus 1. Both multiples use that day's close and share count, the net debt and trailing EBITDA published by then, and that day's exchange rate. Null when either multiple is missing or not positive, or the price series has a break in between. A more negative reading is a deeper compression.",
     "category": "valuation",
     "type": "percentage",
     "unit": "%",
