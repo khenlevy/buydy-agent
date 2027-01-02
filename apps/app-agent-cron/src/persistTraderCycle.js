@@ -18,7 +18,13 @@ import { writePicks } from "./picksFile.js";
 import { recordCloseBenchmarks } from "./transactionsFile.js";
 import { recordDecisionProblems } from "./decisionProblemsFile.js";
 import { passDecisionFacts } from "./passDecisionFacts.js";
-import { equityMarks, loadFills, loadPersistBook, mapOpenOrders } from "./persist/brokerBook.js";
+import {
+  equityMarks,
+  loadFills,
+  loadPersistBook,
+  mapOpenOrders,
+  positionCurrenciesByConid,
+} from "./persist/brokerBook.js";
 import {
   closeBaselineVerifiedAfter,
   closeDetectionGate,
@@ -216,7 +222,9 @@ async function journalTrades(s, ctx) {
   );
   await journalRecommendations(extracted.recommendations, journalOpts);
   await journalOrders(extracted.orders, toolCalls, journalOpts);
-  const fills = await loadFills(ctx.broker, book.skipLiveBrokerSnapshot);
+  const fills = await loadFills(ctx.broker, book.skipLiveBrokerSnapshot, {
+    currencyByConid: positionCurrenciesByConid(prev.openPositions, book.mappedPositions),
+  });
   // A broker switch (ibkr-paper → paper-local, or back) is not a sale: the first live snapshot
   // after it only replaces the book. An unreadable broker keeps the stored book, so the next
   // readable pass still compares against the last verified list.

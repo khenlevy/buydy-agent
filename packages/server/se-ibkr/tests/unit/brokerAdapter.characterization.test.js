@@ -358,7 +358,7 @@ describe("createIbkrBrokerAdapter characterization", () => {
       baseRoutes([[starts("/iserver/account/trades"), () => jsonResponse(200, [])]])
     );
     assert.deepEqual(await adapter.listFills(), []);
-    assert.ok(calls.some((c) => c.path === `/iserver/account/trades?accountId=${ACCOUNT}&days=30`));
+    assert.ok(calls.some((c) => c.path === `/iserver/account/trades?accountId=${ACCOUNT}&days=7`));
     assert.equal(
       calls.some((c) => c.path.endsWith("/ledger")),
       false

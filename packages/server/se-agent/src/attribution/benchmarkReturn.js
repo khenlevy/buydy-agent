@@ -57,6 +57,12 @@ export function excessReturnPct(tradeReturnPct, benchmarkReturnPct) {
  * Close attribution. Global excess uses the USD trade return. Home excess uses
  * the native price return. Unverified P&L leaves both null.
  */
+function positivePrice(value) {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 export function buildCloseAttribution(input = {}) {
   const verified = input.realizedPnlUsd != null && Number.isFinite(Number(input.realizedPnlUsd));
   const cost = Number(input.costBasisUsd);
@@ -64,12 +70,11 @@ export function buildCloseAttribution(input = {}) {
     verified && Number.isFinite(cost) && cost > 0
       ? (Number(input.realizedPnlUsd) / cost) * 100
       : null;
-  const entry = Number(input.entryPrice);
-  const exit = Number(input.exitPrice);
+  // `Number(null)` is 0: a close with no exit price must not read as a total loss.
+  const entry = positivePrice(input.entryPrice);
+  const exit = positivePrice(input.exitPrice);
   const tradeReturnPctNative =
-    Number.isFinite(entry) && entry > 0 && Number.isFinite(exit)
-      ? Math.round((exit / entry - 1) * 1000000) / 10000
-      : null;
+    entry != null && exit != null ? Math.round((exit / entry - 1) * 1000000) / 10000 : null;
   if (!verified) {
     return {
       entryAt: input.entryAt || null,

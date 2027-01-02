@@ -1,3 +1,4 @@
+import logger from "@buydy/se-logger";
 import {
   computePortfolioBudget,
   finiteReading,
@@ -19,6 +20,13 @@ export function mapOpenPositions(positions = [], prevThesesBySymbol = {}) {
       const qty = resolvePositionQuantity(p);
       const avgCost = Number(p.avgPrice || p.avgCostPrice) || 0;
       const mkt = Number(p.marketPrice || p.avgPrice) || avgCost;
+      // The contract id and currency let a later pass tell a renamed holding from a sale and
+      // price that sale's fills in the contract's own currency.
+      const conid = Number(p.conid);
+      const currency =
+        String(p.currency || "")
+          .trim()
+          .toUpperCase() || null;
       return {
         symbol,
         qty,
@@ -29,6 +37,8 @@ export function mapOpenPositions(positions = [], prevThesesBySymbol = {}) {
         sl: null,
         tp: null,
         openedAt: null,
+        ...(Number.isFinite(conid) && conid > 0 ? { conid } : {}),
+        ...(currency ? { currency } : {}),
       };
     });
 }
@@ -144,14 +154,46 @@ export function equityMarks({ prev, bookKind, equity }) {
   };
 }
 
-/** Broker fills, or [] when the snapshot was skipped, the broker has none, or the read failed. */
-export async function loadFills(broker, skipLiveBrokerSnapshot) {
+/**
+ * Broker fills, or [] when the snapshot was skipped or the broker has none. A failed read is
+ * logged and also yields []: the pass goes on with its closes unpriced, never invented.
+ *
+ * @param {object} broker
+ * @param {boolean} skipLiveBrokerSnapshot
+ * @param {{ currencyByConid?: Map<number, string> }} [opts] contract currencies for the fills
+ */
+export async function loadFills(broker, skipLiveBrokerSnapshot, opts = {}) {
   if (skipLiveBrokerSnapshot) return [];
+  if (typeof broker?.listFills !== "function") return [];
   try {
-    return broker?.listFills && typeof broker.listFills === "function"
-      ? await broker.listFills()
-      : [];
-  } catch {
+    return await broker.listFills(opts);
+  } catch (error) {
+    logger.warn("broker fills unreadable; this pass's closes stay unpriced", {
+      action: "brokerFillsUnreadable",
+      reason: "fills_read_failed",
+      error: error?.message || String(error),
+    });
     return [];
   }
+}
+
+/**
+ * IBKR contract id → currency from every stored or live position that carries both, so a
+ * sold position's fills are priced in the currency IBKR reported for that contract.
+ *
+ * @param {...Array<object>} positionLists
+ * @returns {Map<number, string>}
+ */
+export function positionCurrenciesByConid(...positionLists) {
+  const byConid = new Map();
+  for (const rows of positionLists) {
+    for (const row of Array.isArray(rows) ? rows : []) {
+      const conid = Number(row?.conid);
+      const currency = String(row?.currency || "")
+        .trim()
+        .toUpperCase();
+      if (Number.isFinite(conid) && conid > 0 && currency) byConid.set(conid, currency);
+    }
+  }
+  return byConid;
 }

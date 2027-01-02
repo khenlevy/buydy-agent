@@ -2,8 +2,11 @@ import { IBKR_EXCHANGE_TO_BUYDY_SUFFIX } from "./config.js";
 import { localAmountToUsd } from "./currencyUsd.js";
 
 /**
- * Listing venue to the currency of the trade price. Unknown venues stay unmapped
- * so a local price is never stored as dollars.
+ * Listing venue to the currency of the trade price, for venues whose quote currency is beyond
+ * doubt. IBKR's own contract currency (`currencyByConid`, from the positions it reported) wins
+ * over this table; a venue in neither stays unmapped, so a local price is never stored as
+ * dollars. Johannesburg and Tel Aviv are left out on purpose: their quote unit differs by
+ * listing, so only the contract's own currency may price them.
  */
 const LISTING_CURRENCY = Object.freeze({
   SMART: "USD",
@@ -14,13 +17,48 @@ const LISTING_CURRENCY = Object.freeze({
   BATS: "USD",
   ISLAND: "USD",
   IEX: "USD",
-  ASX: "AUD",
-  SEHK: "HKD",
-  SGX: "SGD",
   TSE: "CAD",
   VENTURE: "CAD",
   LSE: "GBP",
   LSEETF: "GBP",
+  ISE: "EUR",
+  SBF: "EUR",
+  AEB: "EUR",
+  EBR: "EUR",
+  "ENEXT.BE": "EUR",
+  IBIS: "EUR",
+  IBIS2: "EUR",
+  XETRA: "EUR",
+  FWB: "EUR",
+  BVME: "EUR",
+  BM: "EUR",
+  VSE: "EUR",
+  BVL: "EUR",
+  HEX: "EUR",
+  OMXH: "EUR",
+  EBS: "CHF",
+  SWX: "CHF",
+  SFB: "SEK",
+  OMXS: "SEK",
+  CPH: "DKK",
+  OMXC: "DKK",
+  OSE: "NOK",
+  ASX: "AUD",
+  SEHK: "HKD",
+  SEHKNTL: "CNH",
+  SEHKSZSE: "CNH",
+  SGX: "SGD",
+  TSEJ: "JPY",
+  KRX: "KRW",
+  KSE: "KRW",
+  KOSDAQ: "KRW",
+  TWSE: "TWD",
+  TPEX: "TWD",
+  NSE: "INR",
+  MEXI: "MXN",
+  BOVESPA: "BRL",
+  B3: "BRL",
+  BVMF: "BRL",
 });
 
 /**
@@ -48,11 +86,31 @@ function fillSide(side) {
 }
 
 /**
- * One IBKR execution in the shape `computeVerifiedClosePnl` already reads.
- * Returns null when the symbol, side, size, or dollar price cannot be read.
+ * The currency of a trade's price: the execution's own field when IBKR sends one, then the
+ * contract's currency as IBKR reported it on a position, then the venue table.
  *
  * @param {object} trade
- * @param {{ conidToSymbol?: Map<number, string>, fxToUsdByCurrency?: Map<string, number> }} [opts]
+ * @param {string} listing upper-cased listing venue
+ * @param {number} conid
+ * @param {Map<number, string>|undefined} currencyByConid
+ * @returns {string|null}
+ */
+function fillCurrency(trade, listing, conid, currencyByConid) {
+  const own = String(trade.currency || "")
+    .trim()
+    .toUpperCase();
+  if (own) return own;
+  const reported = Number.isFinite(conid) ? currencyByConid?.get(conid) : null;
+  if (reported) return String(reported).trim().toUpperCase();
+  return listingExchangeCurrency(listing);
+}
+
+/**
+ * One IBKR execution in the shape `verifiedClose` reads.
+ * Returns null when the symbol, side, size, currency or dollar price cannot be read.
+ *
+ * @param {object} trade
+ * @param {{ conidToSymbol?: Map<number, string>, fxToUsdByCurrency?: Map<string, number>, currencyByConid?: Map<number, string> }} [opts]
  * @returns {object|null}
  */
 export function mapIbkrTradeToFill(trade = {}, opts = {}) {
@@ -78,7 +136,7 @@ export function mapIbkrTradeToFill(trade = {}, opts = {}) {
   if (!buydySymbol || !side || !Number.isFinite(quantity) || quantity <= 0) return null;
   if (!Number.isFinite(localPrice) || localPrice <= 0) return null;
 
-  const currency = listingExchangeCurrency(listing);
+  const currency = fillCurrency(trade, listing, conid, opts.currencyByConid);
   if (!currency) return null;
   const fx = currency === "USD" ? 1 : opts.fxToUsdByCurrency?.get(currency);
   const limitPrice = localAmountToUsd(localPrice, currency, fx);

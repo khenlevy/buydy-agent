@@ -54,25 +54,9 @@ export function computePaperAccountState(fills = [], startingCashUsd = 100_000) 
   };
 }
 
-/**
- * Realized P&L for a fully closed paper symbol from fill prices.
- * Returns null when there is no later SELL, the book still holds shares, or prices are missing.
- *
- * @param {Array<Object>} fills
- * @param {string} symbol
- * @returns {number|null}
- */
-export function computeVerifiedClosePnl(fills = [], symbol) {
-  const key = String(symbol || "")
-    .trim()
-    .toUpperCase();
-  if (!key) return null;
-  let qty = 0;
-  let avgCostPrice = 0;
-  let totalCostUsd = 0;
-  let realized = 0;
-  let sawSell = false;
-
+/** The symbol's filled rows with a positive size and USD price, in fill order. */
+function pricedFillsOf(fills, key) {
+  const own = [];
   for (const fill of fills) {
     if (!fill || fill.status !== "filled") continue;
     if (
@@ -85,23 +69,102 @@ export function computeVerifiedClosePnl(fills = [], symbol) {
     const q = Number(fill.quantity) || 0;
     const price = Number(fill.limitPrice) || 0;
     if (!Number.isFinite(q) || q <= 0 || !Number.isFinite(price) || price <= 0) continue;
-    const notional = q * price;
-    if (fill.side === "BUY") {
-      totalCostUsd += notional;
+    own.push({ side: fill.side, q, price });
+  }
+  return own;
+}
+
+/** Cost from the BUY fills, sold down by the SELL fills after them. Null unless fully closed. */
+function closeFromFills(own) {
+  let qty = 0;
+  let avgCostPrice = 0;
+  let totalCostUsd = 0;
+  let realized = 0;
+  let soldQty = 0;
+  let proceeds = 0;
+  for (const { side, q, price } of own) {
+    if (side === "BUY") {
+      totalCostUsd += q * price;
       qty += q;
       avgCostPrice = qty > 0 ? totalCostUsd / qty : 0;
-    } else if (fill.side === "SELL") {
+    } else if (side === "SELL") {
       if (qty <= 0) continue;
       const sold = Math.min(q, qty);
       realized += sold * price - sold * avgCostPrice;
+      soldQty += sold;
+      proceeds += sold * price;
       qty -= sold;
       totalCostUsd = Math.max(qty * avgCostPrice, 0);
-      sawSell = true;
     }
   }
+  if (soldQty <= 0 || qty > 0) return null;
+  return {
+    realizedPnlUsd: realized,
+    exitPriceUsd: proceeds / soldQty,
+    soldQty,
+    costBasisUsd: proceeds - realized,
+    costBasis: "fills",
+  };
+}
 
-  if (!sawSell || qty > 0) return null;
-  return realized;
+/**
+ * Cost from the position the broker reported before the sale (its quantity and USD average
+ * cost), sold by the SELL fills. The sale must cover that quantity: a partial one is not a
+ * close, and a larger one means a buy this pass did not see.
+ */
+function closeFromStoredPosition(own, storedPosition) {
+  const basisQty = Number(storedPosition?.qty);
+  const avgCostUsd = Number(storedPosition?.avgCostUsd);
+  if (!(basisQty > 0) || !(avgCostUsd > 0)) return null;
+  let soldQty = 0;
+  let proceeds = 0;
+  for (const { side, q, price } of own) {
+    if (side !== "SELL") continue;
+    soldQty += q;
+    proceeds += q * price;
+  }
+  if (soldQty <= 0 || Math.abs(soldQty - basisQty) > 1e-6 * Math.max(1, basisQty)) return null;
+  return {
+    realizedPnlUsd: proceeds - soldQty * avgCostUsd,
+    exitPriceUsd: proceeds / soldQty,
+    soldQty,
+    costBasisUsd: soldQty * avgCostUsd,
+    costBasis: "stored_position",
+  };
+}
+
+/**
+ * A fully closed symbol's realized P&L in USD, from its fills. The cost is the BUY fills when
+ * the fill window holds them, else the position the broker reported before the sale
+ * (`storedPosition`), so a buy older than the broker's fill window still verifies. Null when
+ * no SELL is there, the sale does not close the position, or a price is missing: a close is
+ * never priced by guesswork.
+ *
+ * @param {Array<Object>} fills
+ * @param {string} symbol
+ * @param {{ qty?: number, avgCostUsd?: number }|null} [storedPosition]
+ * @returns {{ realizedPnlUsd: number, exitPriceUsd: number, soldQty: number, costBasisUsd: number, costBasis: "fills"|"stored_position" }|null}
+ */
+export function verifiedClose(fills = [], symbol, storedPosition = null) {
+  const key = String(symbol || "")
+    .trim()
+    .toUpperCase();
+  if (!key) return null;
+  const own = pricedFillsOf(fills, key);
+  if (own.some((fill) => fill.side === "BUY")) return closeFromFills(own);
+  return closeFromStoredPosition(own, storedPosition);
+}
+
+/**
+ * Realized P&L of `verifiedClose`, or null.
+ *
+ * @param {Array<Object>} fills
+ * @param {string} symbol
+ * @param {{ qty?: number, avgCostUsd?: number }|null} [storedPosition]
+ * @returns {number|null}
+ */
+export function computeVerifiedClosePnl(fills = [], symbol, storedPosition = null) {
+  return verifiedClose(fills, symbol, storedPosition)?.realizedPnlUsd ?? null;
 }
 
 function createFillsStore({ storeType, getDb, ledgerFilePath, ownerUserId }) {

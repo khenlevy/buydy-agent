@@ -351,6 +351,7 @@ export {
   computeVerifiedClosePnl,
   ensureAgentPaperTradesIndexes,
   createPaperBrokerAdapter,
+  verifiedClose,
 } from "./execution/createPaperBrokerAdapter.js";
 export {
   DEFAULT_VIEW_ID,

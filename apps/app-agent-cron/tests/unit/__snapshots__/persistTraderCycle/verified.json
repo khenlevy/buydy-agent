@@ -564,7 +564,7 @@
       "ibkrOrderId": null,
       "payload": {
         "entry": 10,
-        "exit": null,
+        "exit": 9,
         "holdingHours": null,
         "realizedPnlUsd": -5,
         "rMultiple": null,

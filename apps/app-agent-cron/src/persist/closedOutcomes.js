@@ -1,10 +1,10 @@
 import logger from "@buydy/se-logger";
 import {
-  computeVerifiedClosePnl,
   DEFAULT_VIEW_ID,
   journalAttribution,
   listJournalEntries,
   sellExitReasonCodes,
+  verifiedClose,
 } from "@buydy/se-agent";
 
 const UNVERIFIED_LESSON = "close unverified — do not invent P&L";
@@ -127,6 +127,13 @@ export function closeBaselineVerifiedAfter({ prev, book, marks }) {
   return true;
 }
 
+/** The stored position's quantity and USD average cost: the cost basis when the buy fill is gone. */
+function storedCostBasis(prev) {
+  const qty = quantity(prev);
+  const avgCostUsd = Number(prev?.avgCost);
+  return qty != null && Number.isFinite(avgCostUsd) && avgCostUsd > 0 ? { qty, avgCostUsd } : null;
+}
+
 /** Stored positions missing from the new book, with P&L left null until a fill verifies it. */
 function detectClosedOutcomes(prevPositions, nextPositions) {
   const nextKeys = new Set(nextPositions.map((p) => p.symbol));
@@ -147,6 +154,7 @@ function detectClosedOutcomes(prevPositions, nextPositions) {
     }
     outcomes.push({
       buydySymbol: prev.symbol,
+      storedPosition: storedCostBasis(prev),
       payload: {
         entry: prev.avgCost,
         exit: null,
@@ -160,6 +168,27 @@ function detectClosedOutcomes(prevPositions, nextPositions) {
   return outcomes;
 }
 
+const round2 = (n) => Math.round(n * 100) / 100;
+const round4 = (n) => Math.round(n * 10000) / 10000;
+
+/**
+ * The outcome priced from its SELL fills: realized USD P&L, the USD exit price, and the cost
+ * the return is measured against. Unpriced when the fills cannot verify the close.
+ */
+function priceOutcome(outcome, fills) {
+  const verified = verifiedClose(fills, outcome.buydySymbol, outcome.storedPosition);
+  if (!verified || !isFiniteNumber(verified.realizedPnlUsd)) {
+    return { ...outcome, realizedPnlUsd: null };
+  }
+  return {
+    ...outcome,
+    realizedPnlUsd: round2(verified.realizedPnlUsd),
+    costBasisUsd: round2(verified.costBasisUsd),
+    pnlBasis: verified.costBasis,
+    payload: { ...outcome.payload, exit: round4(verified.exitPriceUsd) },
+  };
+}
+
 /**
  * Closed positions with fill-verified P&L. A broker switch, a stale snapshot, or an unverified
  * whole-book wipe yields none.
@@ -170,11 +199,7 @@ export function pricedCloses({ canDetectCloses, prevPositions, mappedPositions, 
   const detected = canDetectCloses
     ? detectClosedOutcomes(prevPositions || [], mappedPositions)
     : [];
-  const priced = detected.map((outcome) => {
-    const verifiedPnl = computeVerifiedClosePnl(fills, outcome.buydySymbol);
-    const realizedPnlUsd = isFiniteNumber(verifiedPnl) ? Math.round(verifiedPnl * 100) / 100 : null;
-    return { ...outcome, realizedPnlUsd };
-  });
+  const priced = detected.map((outcome) => priceOutcome(outcome, fills));
   return isUnverifiedBookWipe(prevPositions, priced) ? [] : priced;
 }
 

@@ -1,3 +1,4 @@
+import logger from "@buydy/se-logger";
 import { ibkrError } from "../shared/ibkrError.js";
 import { mapIbkrTradeToFill } from "../mapIbkrTradeFill.js";
 import {
@@ -9,6 +10,9 @@ import {
 
 /** Wait before the second orders read while the gateway loads the order book. */
 const ORDERS_SETTLE_MS = 750;
+
+/** `/iserver/account/trades` serves at most this many days back; a larger `days` is cut to it. */
+const IBKR_TRADES_MAX_DAYS = 7;
 
 /**
  * Account summary, positions, open orders and fills (all read-only, short-cached).
@@ -126,21 +130,43 @@ export function createPortfolioReads(ctx) {
     return readCache.set("positions", mapped);
   }
 
-  async function listFills() {
+  /**
+   * Executions of the last week (IBKR's ceiling) as fills the close math reads. A buy older
+   * than that is not here; the caller prices such a close from the stored position instead.
+   *
+   * @param {{ currencyByConid?: Map<number, string> }} [opts] contract currencies from positions
+   */
+  async function listFills(opts = {}) {
     if (!accountId) return [];
     await primer.ensurePortfolioAccountsPrimed(false);
-    const rows = await requestIbkr(`/iserver/account/trades?accountId=${encodedAccount}&days=30`);
+    const rows = await requestIbkr(
+      `/iserver/account/trades?accountId=${encodedAccount}&days=${IBKR_TRADES_MAX_DAYS}`
+    );
     if (!Array.isArray(rows)) return [];
     await ensureLedgerFx();
     const fills = [];
+    const dropped = new Map();
     for (const row of rows) {
       const fill = mapIbkrTradeToFill(row, {
         conidToSymbol,
         fxToUsdByCurrency: fx.map,
+        currencyByConid: opts?.currencyByConid,
       });
-      if (!fill) continue;
+      if (!fill) {
+        const venue = String(row?.listing_exchange || row?.exchange || "unknown").toUpperCase();
+        dropped.set(venue, (dropped.get(venue) || 0) + 1);
+        continue;
+      }
       if (fill.conid) ctx.rememberConidSymbol(fill.conid, fill.buydySymbol);
       fills.push(fill);
+    }
+    if (dropped.size) {
+      logger.warn("IBKR executions left out of the fills: no symbol, currency or rate for them", {
+        action: "ibkrFillsDropped",
+        reason: "fill_unmappable",
+        droppedByVenue: Object.fromEntries(dropped),
+        kept: fills.length,
+      });
     }
     return fills;
   }
