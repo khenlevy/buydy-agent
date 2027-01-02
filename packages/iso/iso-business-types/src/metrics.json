@@ -245,7 +245,7 @@
     "tags": ["debt", "leverage", "change", "3m"],
     "validation": {
       "min": -100,
-      "max": 1000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -268,7 +268,7 @@
     "tags": ["debt", "leverage", "change", "6m"],
     "validation": {
       "min": -100,
-      "max": 1000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -291,7 +291,7 @@
     "tags": ["debt", "leverage", "change", "1y"],
     "validation": {
       "min": -100,
-      "max": 1000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -314,7 +314,7 @@
     "tags": ["debt", "leverage", "change", "2y"],
     "validation": {
       "min": -100,
-      "max": 1000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -359,8 +359,8 @@
     "priority": 16,
     "tags": ["debt", "leverage", "ebitda", "change", "3m"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -382,8 +382,8 @@
     "priority": 17,
     "tags": ["debt", "leverage", "ebitda", "change", "6m"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -405,8 +405,8 @@
     "priority": 18,
     "tags": ["debt", "leverage", "ebitda", "change", "1y"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -428,8 +428,8 @@
     "priority": 19,
     "tags": ["debt", "leverage", "ebitda", "change", "2y"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -474,8 +474,8 @@
     "priority": 21,
     "tags": ["profitability", "ebitda", "growth", "3m"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -497,8 +497,8 @@
     "priority": 22,
     "tags": ["profitability", "ebitda", "growth", "6m"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -520,8 +520,8 @@
     "priority": 23,
     "tags": ["profitability", "ebitda", "growth", "1y"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -543,8 +543,8 @@
     "priority": 24,
     "tags": ["profitability", "ebitda", "growth", "2y", "cagr"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -589,8 +589,8 @@
     "priority": 26,
     "tags": ["debt", "change", "3m"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -612,8 +612,8 @@
     "priority": 27,
     "tags": ["debt", "change", "6m"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -635,8 +635,8 @@
     "priority": 28,
     "tags": ["debt", "change", "1y"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -658,8 +658,8 @@
     "priority": 29,
     "tags": ["debt", "change", "2y"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -727,8 +727,8 @@
     "priority": 62,
     "tags": ["profitability", "margin", "ebit", "change", "1y"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },
@@ -842,8 +842,8 @@
     "priority": 67,
     "tags": ["cashflow", "fcf", "margin", "change", "1y"],
     "validation": {
-      "min": -100,
-      "max": 1000,
+      "min": -1000000,
+      "max": 1000000,
       "allowNegative": true,
       "allowNull": true
     },

@@ -28,8 +28,11 @@ export {
 
 export {
   DEBT_TO_EQUITY_NEGATIVE_EQUITY,
+  DEBT_TO_EQUITY_CHANGE_NEGATIVE_EQUITY,
   isNegativeEquityDebtToEquity,
+  isNegativeEquityDebtToEquityChange,
 } from './debtToEquity.js';
+export { SIGNED_CHANGE_PERCENT_LIMIT } from './signedChangeBounds.js';
 
 export {
   PERFORMANCE_PRICE_CHANGE_METRIC_IDS,
