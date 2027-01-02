@@ -1264,7 +1264,6 @@ describe("executeOpenMarketBuy characterization", () => {
       atr14: null,
       fair: 220,
       week52: null,
-      analyst: null,
       etf: false,
     });
     const gated = await run({

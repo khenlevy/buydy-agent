@@ -9,7 +9,6 @@ describe("clampTradePlan", () => {
       entryPrice: 100,
       atr14: 2,
       dcfFairValue: 160,
-      analystTargetPrice: 150,
     });
     assert.equal(plan.stopPrice, 92);
     assert.equal(plan.targetPrice, 128);

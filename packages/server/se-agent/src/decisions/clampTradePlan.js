@@ -15,11 +15,15 @@ function clamp(value, low, high) {
  * Stop and target from stored inputs. The model's prices are not used.
  * Missing entry, ATR, or the target input returns null.
  *
+ * A stock's target is 80% of the DCF fair value. The analyst consensus target no longer caps
+ * it (owner decision 2027-01-02): in a replay of 505 past picks a take-profit at analyst-like
+ * distances (10% to 40% above entry) cut the six-month result per buy from 15.4% to 10.4-11.6%,
+ * while the fair-value target cost 0.7 points and was touched by 2 of 505.
+ *
  * @param {{
  *   entryPrice?: number,
  *   atr14?: number,
  *   dcfFairValue?: number,
- *   analystTargetPrice?: number|null,
  *   week52High?: number|null,
  *   etf?: boolean,
  *   thesisTag?: string,
@@ -41,8 +45,7 @@ export function clampTradePlan(input = {}) {
   } else {
     const fair = positive(input.dcfFairValue);
     if (fair == null) return null;
-    const analyst = positive(input.analystTargetPrice);
-    target = Math.min(0.8 * fair, analyst ?? fair);
+    target = 0.8 * fair;
   }
   const targetPrice = round2(target);
   if (!(targetPrice > stopPrice)) return null;
