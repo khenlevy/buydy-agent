@@ -4,7 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { clientLoginPlist, registerLoginItem } from "../../src/install/loginItem.js";
-import { installAgent } from "../../src/install/installAgent.js";
+import {
+  installAgent,
+  memoryWarning,
+  pullModel,
+  waitForOllama,
+} from "../../src/install/installAgent.js";
 
 function home() {
   return { BUYDY_AGENT_INSTALL: fs.mkdtempSync(path.join(os.tmpdir(), "buydy-inst-")) };
@@ -58,6 +63,7 @@ test("install keeps dependencies, links workspaces, seeds .env once, and registe
     env,
     releaseRoot: releaseTree("sha1"),
     pull: () => steps.push("pull"),
+    memoryWarning: () => null,
     register: () => (steps.push("login"), { kind: "test" }),
   });
   assert.deepEqual(steps, ["pull", "login"]);
@@ -67,6 +73,31 @@ test("install keeps dependencies, links workspaces, seeds .env once, and registe
   }
   const envFile = path.join(result.data, ".env");
   fs.writeFileSync(envFile, "IBKR_ACCOUNT_ID=U1234567\n");
-  installAgent({ env, releaseRoot: releaseTree("sha2"), pull() {}, register: () => ({}) });
+  installAgent({
+    env,
+    releaseRoot: releaseTree("sha2"),
+    pull() {},
+    memoryWarning: () => null,
+    register: () => ({}),
+  });
   assert.equal(fs.readFileSync(envFile, "utf8"), "IBKR_ACCOUNT_ID=U1234567\n");
+});
+
+test("the model pull waits for Ollama to answer, and gives up after the wait", () => {
+  const calls = [];
+  let listed = 0;
+  const spawn = (cmd, args) => {
+    calls.push(args[0]);
+    if (args[0] === "list") return { status: ++listed >= 3 ? 0 : 1 };
+    return { status: 0 };
+  };
+  pullModel("m:1", spawn);
+  assert.deepEqual(calls, ["list", "list", "list", "pull"]);
+  assert.equal(waitForOllama(() => ({ status: 1 }), { timeoutMs: 0, sleep() {} }), false);
+  assert.equal(waitForOllama(() => ({ error: { code: "ENOENT" } }), { sleep() {} }), false);
+});
+
+test("a computer under 16 GB is told the model may be slow", () => {
+  assert.match(memoryWarning(8 * 1024 ** 3), /8 GB of memory/);
+  assert.equal(memoryWarning(16 * 1024 ** 3), null);
 });
