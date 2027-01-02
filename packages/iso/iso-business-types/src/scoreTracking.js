@@ -8,8 +8,8 @@
 /**
  * Followed scores. Recorded only: nothing in the agent decides, ranks or sizes on them.
  * `treesCashHigh` is the trees score inside the stocks whose cash quality is HIGH: the funnel
- * backtest (2027-01-02) found that pool keeps the trees' lead while the agent's DCF bar loses
- * it, so it is followed live before any buy rule changes.
+ * backtest (2027-01-02) found that pool keeps the trees' lead in more months (17 of 24) while
+ * the agent's DCF bar loses it, so it is followed live before any buy rule changes.
  */
 export const TRACKED_SCORE_IDS = Object.freeze([
   'trees',
@@ -42,13 +42,20 @@ export const SCORE_MAX_CLOSE_AGE_DAYS = 4;
 /** Picks with a known return needed before a pick list gets a result. */
 export const SCORE_MIN_MEASURED_PICKS = 20;
 
-/** Walk-forward backtest, 6-month window, by score version: what live results are held against. */
+/**
+ * Walk-forward backtest, 6-month window, by score version: what live results are held against.
+ * Restated 2027-01-02 over the stocks tradable each month (the first run chose them by today's
+ * liquidity, which flattered every basket: trees lead 0.059 then). Provisional: 196 names whose
+ * cached prices had expired (193 Korean) are missing; the next full extract after the scanner
+ * refreshes prices replaces these. Hold live results against `ic` first: across training seeds the
+ * rank correlation moved by 0.002 and the top-24 lead by 2.7 points.
+ */
 export const SCORE_BACKTEST_6M = Object.freeze({
   'backtest-2027-01-v2': Object.freeze({
-    trees: Object.freeze({ lead: 0.059, ic: 0.0596 }),
-    elasticNet: Object.freeze({ lead: 0.066, ic: 0.0406 }),
-    pick: Object.freeze({ lead: 0.028, ic: 0.0258 }),
-    treesCashHigh: Object.freeze({ lead: 0.055, ic: 0.0851 }),
+    trees: Object.freeze({ lead: 0.041, ic: 0.0503 }),
+    elasticNet: Object.freeze({ lead: 0.041, ic: 0.0248 }),
+    pick: Object.freeze({ lead: 0.032, ic: 0.0229 }),
+    treesCashHigh: Object.freeze({ lead: 0.039, ic: 0.0786 }),
   }),
 });
 

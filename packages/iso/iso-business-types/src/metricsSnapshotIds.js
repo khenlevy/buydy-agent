@@ -28,6 +28,18 @@ const AGENT_PATHS = Object.freeze([
   'QualityAdjustedUpside',
 ]);
 
+/**
+ * Analyst estimate revisions (scanner calculators/estimateRevisions.js) and insider open-market
+ * trading (calculators/insiderTrading.js): not in any score yet, stored from the first day so
+ * the next rank-model training can read their history.
+ */
+const ESTIMATE_PATHS = Object.freeze([
+  'EpsEstimateRevision30D',
+  'EpsEstimateRevision90D',
+  'EpsRevisionBreadth30D',
+  'InsiderNetBuyRatio180D',
+]);
+
 /** Raw values only: no peer rank is meaningful or stored for these. */
 export const SNAPSHOT_VALUE_ONLY_PATHS = Object.freeze([
   'AverageDailyDollarVolume20Usd',
@@ -36,7 +48,12 @@ export const SNAPSHOT_VALUE_ONLY_PATHS = Object.freeze([
 function buildRankedPaths() {
   const composite = compositeRankPaths();
   return Object.freeze([
-    ...new Set([...composite.industry, ...composite.universe, ...AGENT_PATHS]),
+    ...new Set([
+      ...composite.industry,
+      ...composite.universe,
+      ...AGENT_PATHS,
+      ...ESTIMATE_PATHS,
+    ]),
   ]);
 }
 
